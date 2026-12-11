@@ -13,7 +13,7 @@ Read these first:
 - **Don't submit a pre-built project or copy anyone's work.** Open-source libraries, frameworks, public APIs, free tiers, AI models and AI coding assistants are allowed.
 - **No commits after Sun 13 Dec, 6 PM IST** until results on Wed 16 Dec, 10 AM IST. Commits after the deadline can count against us.
 - **The live link must work without errors and stay live until Demo Day (20 Dec).** A video alone is not a demo.
-- **The repo must be PUBLIC when we submit**, with a README covering what it does, who it's for, the tech used and how to run it. The repo starts private; Ashish flips it in Settings.
+- **The repo must be PUBLIC when we submit**, with a README covering what it does, who it's for, the tech used and how to run it. It's already public (checked 11 Dec, 11:20 PM IST).
 - Never commit secrets such as API keys or `.env` files.
 
 ## Deliverables
@@ -47,5 +47,5 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 ## Status (11 Dec, 11 PM IST)
 
 - The idea isn't final yet. See `docs/ideas.md`; the recommendation is the on-device scam checker.
-- Hosting isn't chosen yet. GitHub Pages works for a static app once the repo is public. Vercel or Netlify need Ashish to sign in.
+- Hosting isn't chosen yet. The repo is already public, so GitHub Pages works now. Vercel or Netlify need Ashish to sign in.
 - The OxCode prize track is optional: for it, the code must be committed and pushed by the OxCode agent from Ashish's machine.
