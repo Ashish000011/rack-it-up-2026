@@ -1,0 +1,10 @@
+{
+  "name": "pahunch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Accessibility checks for India's digital KYC, payment and government journeys",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  }
+}
