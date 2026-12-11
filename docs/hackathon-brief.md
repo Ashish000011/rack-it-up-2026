@@ -54,7 +54,7 @@ You submit under one theme, and the Unstop form asks which. There are no fixed p
 | 16 to 17 Dec | Semi-finals, online. Refine the same project (bug fixes and new features); commits are allowed again. Resubmit on Unstop by **Thu 17 Dec, 10 PM**: updated live link, repo, video and PPT, plus a short note on what changed. Later changes are not counted. |
 | Fri 18 Dec, 8 PM | Top 5 per theme (25 finalists) announced |
 | Sat 19 Dec | Buffer day: finalists get their Demo Day slot by email and do a short tech check (screen share, audio, live link) |
-| Sun 20 Dec, 10 AM to 9 PM | Demo Day, live online to the panelists and sponsors; winners announced by 9 PM |
+| Sun 20 Dec, 10 AM to 9 PM | Demo Day, live online to the panelists and sponsors. The guidelines list two slots, 2:00 to 4:15 PM and 4:45 to 6:45 PM, with about 5 minutes of live demo and 3 minutes of Q&A per team. Winners announced by 9 PM |
 
 ## Build rules
 
@@ -100,7 +100,7 @@ Who's on the panel (from the site): the organizer, plus engineers, product manag
 
 - **Winning team:** perks worth $2,150+ per member: winner certificates, exclusive Unstop goodies, $100 Fueler Premium, 2 months of OxCode Pro, the biggest Rack'Em discount and a feature on the site and socials.
 - **Runner-up:** a winner certificate, 1 month of OxCode Pro, a free .xyz domain and a bigger Rack'Em discount.
-- **Each theme:** certificates for the winner, the runner-up and the best team in each sponsor track.
+- **No prize is tied to a theme.** The theme only decides which bracket you're shortlisted in: the top 10 per theme reach the semi-finals, and the top 5 per theme (25 teams) reach Demo Day, where one winner and one runner-up are picked across all themes. QR-verified certificates go to the top 50, semi-finalists, finalists, the winner, the runner-up and the Best Use of Adaption team.
 - Unstop still mentions cash prizes for the winner and runner-up "revealed 2 to 5 Dec", but the published prize list has no cash apart from OxCode's ₹3,000. Treat the prize list as current.
 - **Best Build with OxCode** (optional track):
   - Prize: ₹3,000 cash (paid by OxCode), 2 months of OxCode Pro and an internship opportunity. The OxCode team picks the winner.
