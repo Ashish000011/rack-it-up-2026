@@ -52,7 +52,7 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - The Worker also has `POST /page` (built by OxCode, deployed 12 Dec): it fetches a public page's HTML for the app's "Check a web address" box.
 - Measure the AI with `node scripts/eval-ai.js`; results go to `eval/results.md`. The words-in-images test set was made with Adaption's Invent a dataset (`eval/adaption/`).
 - Organizer answers (12 Dec, see `docs/hackathon-brief.md`): redeploying the same code during the freeze is fine; OxCode CLI commits count; Adaptive Data counts for Best Use of Adaption, and a deeper, more central use and showing it clearly in the demo and PPT gives a better chance.
-- Team on Unstop: "1thunder317" (2 members: Ashish Bharti and Madhukar Verma).
+- Team: **ThunderX** (Ashish asked the organizers on 12 Dec to rename the Unstop team, whose name field is locked). Members: Ashish Bharti (leader) and Madhukar Verma, whose Unstop confirmation still showed "pending" on 12 Dec. Don't put the old Unstop team name in the repo: it is part of an email address.
 
 ## OxCode (Best Build with OxCode track)
 
