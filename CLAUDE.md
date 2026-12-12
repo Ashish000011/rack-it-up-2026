@@ -44,10 +44,11 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - Test on a phone-sized screen. Judges may open the link on mobile.
 - Before Sun 6 PM, finish the README, a `docs/` folder with screenshots, the PPT and the video script. Keep the last ~3 hours as a buffer.
 
-## Status (12 Dec, 3 PM IST)
+## Status (12 Dec, 4 PM IST)
 
 - The idea is final: **Pahunch**, accessibility checks for Indian KYC, payment and government pages, in the Developer Tools & Infra theme. See `README.md`.
 - Hosting: GitHub Pages from this repo. `.github/workflows/pages.yml` runs the tests and deploys `web/` on every push to `main`. Live: https://ashish000011.github.io/rack-it-up-2026/
 - Run locally with `node scripts/serve.js`; test with `npm test`; retake screenshots with `node scripts/screenshots.js` while the server runs.
-- Still to do: the deck on the official template, the demo video script, a final phone test, and the Unstop submission (Ashish submits).
+- Done: the deck on the official template (`docs/Pahunch-RackItUp2026.pptx` and `.pdf`, 8 slides) and the demo video script (`docs/demo-video-script.md`). The deck is built with PowerPoint by a script kept outside git in `.local/deck/`.
+- Still to do: team name, members and contact email on slides 1 and 8; record the video and add its link to slide 4; a final phone test; and the Unstop submission (Ashish submits).
 - The OxCode prize track is optional: for it, the code must be committed and pushed by the OxCode agent from Ashish's machine.

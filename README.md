@@ -6,6 +6,8 @@
 
 Try a sample in one click: [bank KYC](https://ashish000011.github.io/rack-it-up-2026/#sample=bank-kyc) · [card payment OTP, already fixed](https://ashish000011.github.io/rack-it-up-2026/#sample=card-otp+fix) · [Hindi scholarship form, Listen view](https://ashish000011.github.io/rack-it-up-2026/#sample=gov-scholarship+listen)
 
+**Slides:** [PDF](docs/Pahunch-RackItUp2026.pdf) · [PowerPoint](docs/Pahunch-RackItUp2026.pptx) · **Demo video script:** [docs/demo-video-script.md](docs/demo-video-script.md)
+
 ![Pahunch's results for a fictional bank KYC page: score 0 out of 100, blocked, with five groups of people who get stopped, and the page preview beside the list of issues](docs/screenshots/results.png)
 
 *Pahunch* is Hindi for "reach" or "access". Built in 48 hours at Rack It Up 2026, in the Developer Tools & Infra theme.
