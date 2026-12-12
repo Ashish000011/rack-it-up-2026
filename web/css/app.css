@@ -108,6 +108,8 @@ h3 { font-size: 1.15rem; }
 p { margin: 0 0 1em; }
 code, pre { font-family: var(--mono); font-size: .86rem; }
 p code, li code { white-space: nowrap; }
+/* Code blocks keep wrapping, even inside list items such as the issue cards. */
+pre code { white-space: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-gap); border-radius: 4px; }
 [hidden] { display: none !important; }
 
@@ -265,7 +267,7 @@ input[type="file"]:focus-visible + .file-btn, .file-btn:has(+ input:focus-visibl
 .filters button[aria-pressed="true"] { background: var(--cta); border-color: var(--cta); color: var(--cta-ink); }
 
 .issue-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.issue { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.issue { min-width: 0; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
 .issue.is-blocker { border: 2px solid var(--critical); }
 .issue-title { font-size: 1.08rem; margin: 0 0 8px; }
 .issue-toggle { all: unset; box-sizing: border-box; display: flex; width: 100%; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 800; color: var(--ink); border-radius: 4px; }
