@@ -15,12 +15,24 @@ if (unknown.length) {
 }
 
 const results = [];
-for (const row of kept) {
+const dropped = [];
+const asLabelled = [];
+for (const row of rows) {
   const r = await auditHtml(wrapFragment(row.page, row.html));
   const s = scoreRow(row, r.issues);
+  asLabelled.push({ barrier: row.barrier, ok: s.ok });
+  if (DROPPED.has(row.n)) {
+    dropped.push({ n: row.n, page: row.page, barrier: row.barrier, why: DROPPED.get(row.n), found: s.found });
+    if (verbose) console.log(`drop #${row.n} ${row.barrier}: ${row.page} -> ${s.found.join(', ') || 'nothing'}`);
+    continue;
+  }
   results.push({ n: row.n, page: row.page, barrier: row.barrier, ok: s.ok, found: s.found, alarms: s.alarms });
   if (verbose || !s.ok) console.log(`${s.ok ? 'ok  ' : 'MISS'} #${row.n} ${row.barrier}: ${row.page} -> ${s.found.join(', ') || 'nothing'}`);
 }
+const notClean = dropped.filter(d => d.why.startsWith('Not clean'));
+const noBarrier = dropped.filter(d => !d.why.startsWith('Not clean'));
+const rawPlanted = asLabelled.filter(r => r.barrier !== 'none');
+const rawClean = asLabelled.filter(r => r.barrier === 'none');
 
 const byBarrier = Object.keys(EXPECTED).map(id => {
   const rs = results.filter(r => r.barrier === id);
@@ -36,17 +48,25 @@ const summary = {
   dropped: rows.length - kept.length,
   barriers: { rows: planted.length, found: planted.filter(r => r.ok).length },
   clean: { rows: clean.length, passed: clean.filter(r => r.ok).length },
+  notClean: { rows: notClean.length, flagged: notClean.filter(d => d.found.length).length },
+  noBarrier: noBarrier.length,
+  asLabelled: {
+    barriers: { rows: rawPlanted.length, found: rawPlanted.filter(r => r.ok).length },
+    clean: { rows: rawClean.length, passed: rawClean.filter(r => r.ok).length },
+  },
 };
 
-writeFileSync('eval/rules-results.json', JSON.stringify({ summary, byBarrier, results }, null, 2) + '\n');
+writeFileSync('eval/rules-results.json', JSON.stringify({ summary, byBarrier, results, dropped }, null, 2) + '\n');
 
 const md = [
   '# Pahunch on barrier pages invented with Adaption',
   '',
-  `Made by \`node scripts/eval-rules.js\` from \`${BARRIER_DATASET}\`: ${rows.length} short HTML fragments from fictional Indian bank, payment, insurance and government pages, invented with Adaption's Invent a dataset, each with one planted accessibility barrier or none. We read every row and dropped ${summary.dropped} (see \`eval/barriers.js\` for each reason), leaving ${kept.length}.`,
+  `Made by \`node scripts/eval-rules.js\` from \`${BARRIER_DATASET}\`: ${rows.length} short HTML fragments from fictional Indian bank, payment, insurance and government pages, invented with Adaption's Invent a dataset, each with one planted accessibility barrier or none. We read every row against WCAG and dropped ${summary.dropped} whose label was wrong (each is listed below with its reason), leaving ${kept.length}.`,
   '',
   `- **Planted barriers found: ${summary.barriers.found} of ${summary.barriers.rows} (${pct(summary.barriers.found, summary.barriers.rows)}).**`,
   `- **Pages with no barrier passed: ${summary.clean.passed} of ${summary.clean.rows} (${pct(summary.clean.passed, summary.clean.rows)}),** meaning Pahunch reported nothing that blocks a user or is critical or serious on them.`,
+  `- **${summary.notClean.rows} pages Adaption labelled clean had a real barrier anyway,** most often a visible label that isn't tied to its field. Pahunch reported an issue on ${summary.notClean.flagged} of them.`,
+  `- Scored on Adaption's labels as given, before our review: ${summary.asLabelled.barriers.found} of ${summary.asLabelled.barriers.rows} planted barriers found, ${summary.asLabelled.clean.passed} of ${summary.asLabelled.clean.rows} "clean" pages passed.`,
   '',
   '| Barrier | Rows | Found |',
   '|---|---|---|',
@@ -59,5 +79,8 @@ if (misses.length) {
   for (const m of misses) md.push(`| ${m.n} | ${m.page.replace(/\|/g, '/')} | \`${m.barrier}\` | ${(m.barrier === 'none' ? m.alarms : m.found).map(id => `\`${id}\``).join(', ') || 'nothing'} |`);
   md.push('');
 }
+md.push('## Rows we dropped', '', '| Row | Page | Labelled | Why we dropped it | Pahunch reported |', '|---|---|---|---|---|');
+for (const d of dropped) md.push(`| ${d.n} | ${d.page.replace(/\|/g, '/')} | \`${d.barrier}\` | ${d.why} | ${d.found.map(id => `\`${id}\``).join(', ') || 'nothing'} |`);
+md.push('');
 writeFileSync('eval/rules-results.md', md.join('\n'));
-console.log(`\nPlanted barriers found: ${summary.barriers.found}/${summary.barriers.rows}. Clean pages passed: ${summary.clean.passed}/${summary.clean.rows}. Wrote eval/rules-results.md`);
+console.log(`\nPlanted barriers found: ${summary.barriers.found}/${summary.barriers.rows}. Clean pages passed: ${summary.clean.passed}/${summary.clean.rows}. Not-clean "clean" pages flagged: ${summary.notClean.flagged}/${summary.notClean.rows}. As labelled: ${summary.asLabelled.barriers.found}/${summary.asLabelled.barriers.rows} and ${summary.asLabelled.clean.passed}/${summary.asLabelled.clean.rows}. Wrote eval/rules-results.md`);

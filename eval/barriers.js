@@ -13,7 +13,7 @@ export const BARRIER_DATASET = 'eval/adaption/indic_banking_a11y_html.jsonl';
 export const EXPECTED = {
   'no-label': ['label', 'aria-input-field-name', 'select-name'],
   'placeholder-only': ['placeholder-as-label'],
-  'image-no-alt': ['image-alt', 'input-image-alt'],
+  'image-no-alt': ['image-alt', 'input-image-alt', 'image-hidden-informative'],
   'icon-button': ['button-name'],
   'icon-link': ['link-name'],
   'indic-no-lang': ['indic-lang-missing'],
@@ -53,8 +53,65 @@ export const BARRIER_LABEL = {
 // accessibility help line. A fragment can't show those, so they don't count for or against it.
 export const PAGE_LEVEL = new Set(['kyc-accessibility-help-missing', 'kyc-disability-field-missing']);
 
-// Rows we read and dropped, by row number (counted from 1), with the reason.
-export const DROPPED = new Map([]);
+// Rows we read and dropped, by row number (counted from 1), with the reason. "Not clean" rows
+// are labelled none but have a real barrier anyway, so they can't test false alarms; "No
+// barrier" rows are labelled with a barrier that isn't really there. The rows were judged from
+// their HTML against WCAG, not from what Pahunch reported.
+export const DROPPED = new Map([
+  [1, "Not clean: the two payment options are clickable divs that a keyboard can't reach."],
+  [3, "Not clean: the labels aren't tied to their fields, so the fields have no name."],
+  [7, "Not clean: the Select Center label isn't tied to its list."],
+  [8, "Not clean: the label isn't tied to the file field, and its Hindi has no lang."],
+  [10, "Not clean: the documents field has no label and is taken out of the Tab order."],
+  [11, "Not clean: the labels aren't tied to their fields, and the gender radio buttons have no labels."],
+  [13, "Not clean: the label isn't tied to the file field, and its Hindi has no lang."],
+  [14, "Not clean: the labels aren't tied to their fields, and the phone field has no label at all."],
+  [15, "Not clean: the labels aren't tied to their fields."],
+  [18, "Not clean: the Loan Amount label isn't tied to the slider."],
+  [19, "Not clean: the labels aren't tied to their fields."],
+  [20, "Not clean: the PNR field has no label."],
+  [21, "Not clean: the label isn't tied to its list, and its Marathi has no lang."],
+  [22, "Not clean: the three fields have only placeholders as labels."],
+  [24, "Not clean: the file field has no label."],
+  [26, "Not clean: the Aadhaar label is a span that isn't tied to the field, and its Hindi has no lang."],
+  [28, "Not clean: the label isn't tied to its field."],
+  [29, "Not clean: the label isn't tied to its field."],
+  [30, "Not clean: the label isn't tied to its field."],
+  [31, "Not clean: the label isn't tied to its list."],
+  [33, "Not clean: the labels aren't tied to their fields, and the Hindi has no lang."],
+  [35, "Not clean: the Aadhaar label isn't tied to its field."],
+  [36, "Not clean: the state list has no label, and the income field has only a placeholder."],
+  [38, "Not clean: the label isn't tied to its field."],
+  [40, "Not clean: the labels aren't tied to their fields."],
+  [43, "Not clean: the label isn't tied to its field."],
+  [45, "Not clean: the labels aren't tied to their fields, and the button is light grey on white."],
+  [47, "Not clean: the search field has only a placeholder as its label."],
+  [51, "Not clean: the Hindi word in the label has no lang."],
+  [52, "Not clean: the consent checkbox has no label."],
+  [53, "Not clean: the label isn't tied to its list."],
+  [55, "Not clean: the Full Name label is a span that isn't tied to the field, and its Hindi has no lang."],
+  [56, "Not clean: the rider label isn't tied to its radio button."],
+  [57, "Not clean: the card and amount fields have only placeholders as labels."],
+  [60, "No barrier: the drop area has no click handler, and a real Browse Files button does the same job."],
+  [62, "No barrier: both fields have labels tied to them; the placeholders are only hints."],
+  [65, "No barrier: both fields have labels tied to them; the placeholder is only a hint."],
+  [66, "No barrier: every text field has a label tied to it; the placeholders are only hints. (Its list has no label, a different barrier.)"],
+  [73, "Not clean: the labels aren't tied to their fields."],
+  [74, "Not clean: the four account fields have only placeholders as labels."],
+  [75, "Not clean: the guardian label isn't tied to its list, and the fields inside the sentences have no labels."],
+  [77, "Not clean: the button shows \"Confirm Exit Request\" but its hidden name is \"Submit\"."],
+  [79, "Not clean: the labels aren't tied to their fields."],
+  [80, "Not clean: the joint-applicant labels aren't tied to their fields."],
+  [81, "No barrier: the only image is a loading spinner, and alt=\"\" rightly marks it as decoration."],
+  [83, "Not clean: the upload icon has no alt, and the file field has no label."],
+  [85, "Not clean: the labels aren't tied to their fields, so the placeholders are their only names."],
+  [88, "Not clean: the labels aren't tied to their fields."],
+  [89, "Not clean: the radio buttons have no labels, and the other labels aren't tied to their fields."],
+  [91, "Not clean: the fields in the table and inside the sentences have no labels."],
+  [92, "Not clean: the checkboxes have no labels, and the relative's-name label isn't tied to its field."],
+  [94, "Not clean: the three file fields have no labels."],
+  [96, "Not clean: the labels aren't tied to their fields."],
+]);
 
 // A row's prompt is a "Page: ..." line, then the HTML fragment. Split at the first tag, so it
 // works whether or not the line breaks survived.

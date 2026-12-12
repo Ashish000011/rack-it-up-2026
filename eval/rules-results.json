@@ -1,0 +1,1135 @@
+{
+  "summary": {
+    "dataset": "eval/adaption/indic_banking_a11y_html.jsonl",
+    "rows": 100,
+    "kept": 47,
+    "dropped": 53,
+    "barriers": {
+      "rows": 34,
+      "found": 33
+    },
+    "clean": {
+      "rows": 13,
+      "passed": 13
+    },
+    "notClean": {
+      "rows": 48,
+      "flagged": 48
+    },
+    "noBarrier": 5,
+    "asLabelled": {
+      "barriers": {
+        "rows": 39,
+        "found": 33
+      },
+      "clean": {
+        "rows": 61,
+        "passed": 18
+      }
+    }
+  },
+  "byBarrier": [
+    {
+      "id": "no-label",
+      "label": "Input with no label at all",
+      "rows": 4,
+      "ok": 4
+    },
+    {
+      "id": "placeholder-only",
+      "label": "Placeholder used as the only label",
+      "rows": 7,
+      "ok": 7
+    },
+    {
+      "id": "image-no-alt",
+      "label": "Informative image with no alt",
+      "rows": 9,
+      "ok": 9
+    },
+    {
+      "id": "icon-button",
+      "label": "Icon-only button with no name",
+      "rows": 3,
+      "ok": 3
+    },
+    {
+      "id": "indic-no-lang",
+      "label": "Indian-language text without its lang",
+      "rows": 4,
+      "ok": 4
+    },
+    {
+      "id": "captcha-only-image",
+      "label": "Image CAPTCHA with no alternative",
+      "rows": 1,
+      "ok": 1
+    },
+    {
+      "id": "otp-no-autocomplete",
+      "label": "OTP field without one-time-code autofill",
+      "rows": 2,
+      "ok": 2
+    },
+    {
+      "id": "meta-refresh",
+      "label": "Page refreshes or redirects by itself",
+      "rows": 1,
+      "ok": 1
+    },
+    {
+      "id": "blink-liveness",
+      "label": "Video KYC asks you to blink, no other way",
+      "rows": 1,
+      "ok": 1
+    },
+    {
+      "id": "thumb-impression",
+      "label": "Thumb impression or signature, no other way",
+      "rows": 1,
+      "ok": 0
+    },
+    {
+      "id": "div-button",
+      "label": "Clickable div or span, not a button",
+      "rows": 1,
+      "ok": 1
+    },
+    {
+      "id": "none",
+      "label": "No barrier",
+      "rows": 13,
+      "ok": 13
+    }
+  ],
+  "results": [
+    {
+      "n": 2,
+      "page": "AnganWadi Connect - Beneficiary Update",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "label",
+        "indic-lang-missing",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 4,
+      "page": "ZenithPay - Merchant Onboarding",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 5,
+      "page": "BharatPay Solutions - KYC Verification Form",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 6,
+      "page": "Sahayata Portal - Relief Fund",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "label",
+        "indic-lang-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 9,
+      "page": "VayaoVritta Pension - Life Certificate",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "label",
+        "captcha-no-alternative",
+        "image-hidden-informative",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 12,
+      "page": "ArogyaMitra Health - Insurance Top-Up",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 16,
+      "page": "SecureInsure - Term Plan",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 17,
+      "page": "GharTak Fiber - Broadband Application",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "input-button-name",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 23,
+      "page": "ApexUPI - Payment Gateway",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 25,
+      "page": "KrishiLoan Finance - Agri Loan Calculator",
+      "barrier": "icon-button",
+      "ok": true,
+      "found": [
+        "label",
+        "button-name"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 27,
+      "page": "Annadata Market - MSP Registration",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "label",
+        "indic-lang-missing",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 32,
+      "page": "AzureLife Insurance - Nominee Details",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 34,
+      "page": "KissanCredit Card - Limit Enhancement",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 37,
+      "page": "Suraksha Bima Corp - Policy Claim Portal",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 39,
+      "page": "HindPay - QR Scanner",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 41,
+      "page": "Pragati Finance - MSME Loan",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 42,
+      "page": "UpiFast India - Payment Link Generator",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "image-hidden-informative",
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 44,
+      "page": "MatsyaSampada Fish - Boat Registration",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "label",
+        "indic-lang-missing",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 46,
+      "page": "UrjaMitra Energy - Solar Subsidy Form",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "select-name",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 48,
+      "page": "Surya Power - Bill Payment",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 49,
+      "page": "MahaRera Estate - Project Registration",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 50,
+      "page": "Nilgiri Credit - UPI Registration",
+      "barrier": "none",
+      "ok": true,
+      "found": [
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 54,
+      "page": "DeshBank Digital - Net Banking Login",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "label",
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 58,
+      "page": "KisaanPay - Loan Eligibility",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 59,
+      "page": "SwachhNagar Civic - Complaint Registration",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "label",
+        "input-image-alt"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 61,
+      "page": "BharatSeva Portal - Farmer Pension Registration",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "button-name",
+        "image-alt",
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 63,
+      "page": "BharatSeva Connect - Pension Disbursement Form",
+      "barrier": "icon-button",
+      "ok": true,
+      "found": [
+        "button-name",
+        "image-alt",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 64,
+      "page": "BharatSeva Portal - Pension Application",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 67,
+      "page": "BharatSeva Portal - Farmer Scheme Registration",
+      "barrier": "otp-no-autocomplete",
+      "ok": true,
+      "found": [
+        "label",
+        "otp-autofill-missing",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 68,
+      "page": "BharatSeva Portal - Farmer Pension Registration",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "select-name",
+        "image-alt",
+        "clickable-not-keyboard",
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 69,
+      "page": "BharatSeva Portal - Aadhaar Linking Form",
+      "barrier": "icon-button",
+      "ok": true,
+      "found": [
+        "button-name",
+        "image-alt",
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 70,
+      "page": "BharatSeva Portal - Pension Scheme Registration",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 71,
+      "page": "FastPay UPI - Merchant QR Activation",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "label",
+        "image-alt",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 72,
+      "page": "KrishiCard Agri - Loan Limit Enhancement Request",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 76,
+      "page": "DigitalSeva Kendra - PM Kisan Beneficiary Update",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "captcha-no-alternative",
+        "image-hidden-informative",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 78,
+      "page": "BharatSecure Financial - KYC Individual Update Form",
+      "barrier": "none",
+      "ok": true,
+      "found": [
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 82,
+      "page": "DigitalSeva Kendra - Pension Scheme Application",
+      "barrier": "thumb-impression",
+      "ok": false,
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 84,
+      "page": "GramPanchayat Connect - Property Tax Payment",
+      "barrier": "otp-no-autocomplete",
+      "ok": true,
+      "found": [
+        "label",
+        "otp-autofill-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 86,
+      "page": "UdyogMitra Gov Portal - MSME Registration Step 1",
+      "barrier": "none",
+      "ok": true,
+      "found": [
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 87,
+      "page": "Ujala Microfinance - Loan Applicant Registration",
+      "barrier": "captcha-only-image",
+      "ok": true,
+      "found": [
+        "label",
+        "captcha-no-alternative",
+        "image-alt",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 90,
+      "page": "ArogyaSahayata - Health Claim Submission",
+      "barrier": "meta-refresh",
+      "ok": true,
+      "found": [
+        "label",
+        "auto-refresh-timeout",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 93,
+      "page": "KisanCredit Connect - Loan Limit Increase",
+      "barrier": "div-button",
+      "ok": true,
+      "found": [
+        "select-name",
+        "clickable-not-keyboard",
+        "image-alt",
+        "link-name",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 95,
+      "page": "Narmada Global Bank - Letter of Authority",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "label",
+        "image-alt",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 97,
+      "page": "Suraksha Life Insurance - Policy Purchase Portal",
+      "barrier": "blink-liveness",
+      "ok": true,
+      "found": [
+        "label",
+        "kyc-liveness-blink",
+        "video-captions-missing",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 98,
+      "page": "VahanParivahan - Driving Licence Renewal Application",
+      "barrier": "none",
+      "ok": true,
+      "found": [
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 99,
+      "page": "ShikshaSahay - Scholarship Disbursement Form",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "image-alt",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 100,
+      "page": "Bharat Global Finance - Primary Applicant Details",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "label",
+        "image-alt"
+      ],
+      "alarms": []
+    }
+  ],
+  "dropped": [
+    {
+      "n": 1,
+      "page": "IndusHealth - Premium Payment",
+      "barrier": "none",
+      "why": "Not clean: the two payment options are clickable divs that a keyboard can't reach.",
+      "found": [
+        "clickable-not-keyboard"
+      ]
+    },
+    {
+      "n": 3,
+      "page": "TaxSeva India - GST Filing Portal",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields, so the fields have no name.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 7,
+      "page": "SwasthCard Health - Vaccination Slot",
+      "barrier": "none",
+      "why": "Not clean: the Select Center label isn't tied to its list.",
+      "found": [
+        "select-name",
+        "aria-required-children"
+      ]
+    },
+    {
+      "n": 8,
+      "page": "SetuGov - Scholarship Portal",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to the file field, and its Hindi has no lang.",
+      "found": [
+        "label",
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 10,
+      "page": "ShikshaSetu Gov - Scholarship Application",
+      "barrier": "none",
+      "why": "Not clean: the documents field has no label and is taken out of the Tab order.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 11,
+      "page": "PradhanMantri Fund - Loan Application",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields, and the gender radio buttons have no labels.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 13,
+      "page": "BharatPost - Savings Account",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to the file field, and its Hindi has no lang.",
+      "found": [
+        "label",
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 14,
+      "page": "NyayaSahay Legal - Aid Application",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields, and the phone field has no label at all.",
+      "found": [
+        "label",
+        "select-name",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 15,
+      "page": "ShramikCard Labor - Benefit Claim",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 18,
+      "page": "VistaBank - Home Loan",
+      "barrier": "none",
+      "why": "Not clean: the Loan Amount label isn't tied to the slider.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 19,
+      "page": "AapdaRahat Relief - Disaster Aid Form",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields.",
+      "found": [
+        "label",
+        "select-name",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 20,
+      "page": "RailSafar Booking - Ticket Cancellation",
+      "barrier": "none",
+      "why": "Not clean: the PNR field has no label.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 21,
+      "page": "RuralAgri - Seed Subsidy",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to its list, and its Marathi has no lang.",
+      "found": [
+        "select-name",
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 22,
+      "page": "JalJeevan Auth - Connection Request",
+      "barrier": "none",
+      "why": "Not clean: the three fields have only placeholders as labels.",
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 24,
+      "page": "BharatInsure - Policy Claim",
+      "barrier": "none",
+      "why": "Not clean: the file field has no label.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 26,
+      "page": "LokKalyan - Health Card",
+      "barrier": "none",
+      "why": "Not clean: the Aadhaar label is a span that isn't tied to the field, and its Hindi has no lang.",
+      "found": [
+        "label",
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 28,
+      "page": "GangaWater - Connection Request",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to its field.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 29,
+      "page": "OmniPay - Wallet Transfer",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to its field.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 30,
+      "page": "EliteBank - Credit Card Apply",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to its field.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 31,
+      "page": "UrbanCoop Bank - Fixed Deposit",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to its list.",
+      "found": [
+        "select-name"
+      ]
+    },
+    {
+      "n": 33,
+      "page": "BhoomiRecord Land - Mutation Status",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields, and the Hindi has no lang.",
+      "found": [
+        "label",
+        "select-name",
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 35,
+      "page": "VayuBank - KYC Update",
+      "barrier": "none",
+      "why": "Not clean: the Aadhaar label isn't tied to its field.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 36,
+      "page": "NavNirman Housing - Subsidy Checker",
+      "barrier": "none",
+      "why": "Not clean: the state list has no label, and the income field has only a placeholder.",
+      "found": [
+        "select-name",
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 38,
+      "page": "Swarnim Gold Loan - Application",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to its field.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 40,
+      "page": "VidyutBoard Power - Bill Payment Gateway",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 43,
+      "page": "GraminPay - Wallet Top-up",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to its field.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 45,
+      "page": "GramSarkar Connect - Pension Scheme Registration",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields, and the button is light grey on white.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 47,
+      "page": "JanArogya - Hospital Search",
+      "barrier": "none",
+      "why": "Not clean: the search field has only a placeholder as its label.",
+      "found": [
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 51,
+      "page": "DigiSewa - Ration Card Update",
+      "barrier": "none",
+      "why": "Not clean: the Hindi word in the label has no lang.",
+      "found": [
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 52,
+      "page": "MitraCredit - Micro Loan",
+      "barrier": "none",
+      "why": "Not clean: the consent checkbox has no label.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 53,
+      "page": "DigiLocker India - Document Request",
+      "barrier": "none",
+      "why": "Not clean: the label isn't tied to its list.",
+      "found": [
+        "select-name"
+      ]
+    },
+    {
+      "n": 55,
+      "page": "JanSeva Portal - Pension Application",
+      "barrier": "none",
+      "why": "Not clean: the Full Name label is a span that isn't tied to the field, and its Hindi has no lang.",
+      "found": [
+        "label",
+        "indic-lang-missing",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 56,
+      "page": "Navodaya Insurance - Rider Selection",
+      "barrier": "none",
+      "why": "Not clean: the rider label isn't tied to its radio button.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 57,
+      "page": "SetuTransport Pass - Metro Card Recharge",
+      "barrier": "none",
+      "why": "Not clean: the card and amount fields have only placeholders as labels.",
+      "found": [
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 60,
+      "page": "DigiLocker Gov - Document Upload",
+      "barrier": "div-button",
+      "why": "No barrier: the drop area has no click handler, and a real Browse Files button does the same job.",
+      "found": []
+    },
+    {
+      "n": 62,
+      "page": "BharatSeva Portal - Farmer Pension Registration",
+      "barrier": "placeholder-only",
+      "why": "No barrier: both fields have labels tied to them; the placeholders are only hints.",
+      "found": [
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 65,
+      "page": "BharatSeva Connect - Pension Disbursement Form",
+      "barrier": "placeholder-only",
+      "why": "No barrier: both fields have labels tied to them; the placeholder is only a hint.",
+      "found": [
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 66,
+      "page": "BharatPay Solutions - UPI Merchant Registration",
+      "barrier": "placeholder-only",
+      "why": "No barrier: every text field has a label tied to it; the placeholders are only hints. (Its list has no label, a different barrier.)",
+      "found": [
+        "select-name",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 73,
+      "page": "VanijyaVyapar - SME Working Capital Form",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 74,
+      "page": "Aryavarta NRI Bank - Account Type Selection",
+      "barrier": "none",
+      "why": "Not clean: the four account fields have only placeholders as labels.",
+      "found": [
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 75,
+      "page": "Ganga NRI Services - Minor Declaration",
+      "barrier": "none",
+      "why": "Not clean: the guardian label isn't tied to its list, and the fields inside the sentences have no labels.",
+      "found": [
+        "label",
+        "select-name",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 77,
+      "page": "NPS Trust - Pension Account Exit Form",
+      "barrier": "none",
+      "why": "Not clean: the button shows \"Confirm Exit Request\" but its hidden name is \"Submit\".",
+      "found": [
+        "label-not-in-name"
+      ]
+    },
+    {
+      "n": 79,
+      "page": "Sagar Overseas Bank - Declaration Forms",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 80,
+      "page": "Hindustan NRI Services - Mode of Operation",
+      "barrier": "none",
+      "why": "Not clean: the joint-applicant labels aren't tied to their fields.",
+      "found": [
+        "label"
+      ]
+    },
+    {
+      "n": 81,
+      "page": "NavNirman Housing Finance - Home Loan Pre-Approval",
+      "barrier": "image-no-alt",
+      "why": "No barrier: the only image is a loading spinner, and alt=\"\" rightly marks it as decoration.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 83,
+      "page": "ArogyaSetu Insurance - Claim Intimation Portal",
+      "barrier": "none",
+      "why": "Not clean: the upload icon has no alt, and the file field has no label.",
+      "found": [
+        "label",
+        "image-alt",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 85,
+      "page": "ShikshaVritti - Education Loan Disbursement",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields, so the placeholders are their only names.",
+      "found": [
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 88,
+      "page": "BharatGramin Bank - Rural KYC Onboarding",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields.",
+      "found": [
+        "label",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 89,
+      "page": "Yamuna Trust Bank - Signature Mismatch",
+      "barrier": "none",
+      "why": "Not clean: the radio buttons have no labels, and the other labels aren't tied to their fields.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 91,
+      "page": "Kaveri Financial Solutions - Form 60 Declaration",
+      "barrier": "none",
+      "why": "Not clean: the fields in the table and inside the sentences have no labels.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 92,
+      "page": "Saraswati Overseas Bank - PIO/OCI Declaration",
+      "barrier": "none",
+      "why": "Not clean: the checkboxes have no labels, and the relative's-name label isn't tied to its field.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 94,
+      "page": "eDistrict Maharashtra - Caste Certificate Application",
+      "barrier": "none",
+      "why": "Not clean: the three file fields have no labels.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 96,
+      "page": "Videsh Capital Bank - NRE Funding Details",
+      "barrier": "none",
+      "why": "Not clean: the labels aren't tied to their fields.",
+      "found": [
+        "label",
+        "select-name",
+        "placeholder-as-label"
+      ]
+    }
+  ]
+}
