@@ -1,0 +1,771 @@
+// Pahunch: load a page, render it in a sandboxed preview, run the checks, and show who gets
+// stopped, what a screen reader says, and what auto-fix can repair. Nothing leaves the browser.
+import { audit, IMPACTS } from './engine/audit.js';
+import { sanitizeDocument, resolvePath, INJECTED } from './engine/dom.js';
+import { applyFixes, fixStatus } from './engine/fixes.js';
+import { readPage, LANG_NAMES } from './engine/reader.js';
+import { RULES } from './engine/rules.js';
+import { WHO, lawRefs } from './engine/refs.js';
+import { dominantScript } from './engine/scripts.js';
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const wide = () => matchMedia('(min-width: 1100px)').matches;
+
+const APP_URL = new URL('.', location.href).href;
+const AXE_URL = new URL('vendor/axe.min.js', APP_URL).href;
+const IMPACT_LABEL = { critical: 'Critical', serious: 'Serious', moderate: 'Moderate', minor: 'Minor' };
+const FIX_LABEL = { auto: 'Auto-fix', input: 'Auto-fix, then check it', manual: 'Needs a developer' };
+const FIXED_LABEL = { auto: 'Fixed', input: 'Fixed: check the wording', manual: 'Needs a developer' };
+const GRADE_CLASS = { Blocked: 'grade-blocked', 'Hard to use': 'grade-hard', 'Needs work': 'grade-needs', Good: 'grade-good' };
+const PROBLEM_LABEL = { unlabelled: 'No label', 'wrong-voice': 'Wrong voice', 'no-keyboard': 'Not really a button', silent: 'Silent' };
+const SAMPLES = {
+  'bank-kyc': 'Asha Bank account opening (fictional sample)',
+  'card-otp': 'Card payment OTP (fictional sample)',
+  'gov-scholarship': 'Scholarship form in Hindi (fictional sample)',
+};
+const HIGHLIGHT_CSS = '[data-ph-hl]{outline:4px solid #e11d48!important;outline-offset:3px!important;box-shadow:0 0 0 9px rgba(225,29,72,.28)!important}';
+
+const ui = {
+  status: $('#status'),
+  error: $('#error'),
+  results: $('#results'),
+  title: $('#results-title'),
+  source: $('#results-source'),
+  scorecard: $('#scorecard'),
+  issues: $('#panel-issues'),
+  listen: $('#panel-listen'),
+  pagePanel: $('#panel-page'),
+  frames: { before: $('#frame-before'), after: $('#frame-after') },
+  html: $('#html-input'),
+  file: $('#file-input'),
+};
+
+const state = {
+  run: 0, label: '', name: 'page', base: '', html: '',
+  before: null, after: null, fixedHtml: '', applied: [], fixes: {},
+  filter: 'all', open: new Set(), tab: 'issues', version: 'before', listenVersion: 'before', speech: null,
+};
+
+/* ---------- Messages ---------- */
+
+function say(msg) { ui.status.textContent = msg; }
+function fail(msg) {
+  ui.error.textContent = msg;
+  ui.error.hidden = false;
+  say('');
+}
+function clearError() {
+  ui.error.hidden = true;
+  ui.error.textContent = '';
+}
+
+/* ---------- Rendering a page in the sandboxed preview ---------- */
+
+// The page as the preview loads it: its scripts and handlers switched off, a policy that only
+// lets axe-core run, a <base> so its images and styles load, and a style for highlighting.
+function prepare(html, base) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  sanitizeDocument(doc);
+  const mark = el => { el.setAttribute(INJECTED, ''); return el; };
+  const csp = mark(doc.createElement('meta'));
+  csp.setAttribute('http-equiv', 'Content-Security-Policy');
+  csp.setAttribute('content', `script-src ${location.origin}; object-src 'none'; form-action 'none'`);
+  doc.head.prepend(csp);
+  const own = doc.querySelector('base[data-ph-href]');
+  const ownHref = own ? own.getAttribute('data-ph-href') : '';
+  const href = base || (/^https?:/i.test(ownHref) ? ownHref : '');
+  if (href) {
+    const b = mark(doc.createElement('base'));
+    b.setAttribute('href', href);
+    csp.after(b);
+  }
+  const style = mark(doc.createElement('style'));
+  style.textContent = HIGHLIGHT_CSS;
+  doc.head.append(style);
+  const script = mark(doc.createElement('script'));
+  script.setAttribute('src', AXE_URL);
+  doc.head.append(script);
+  return `${doc.doctype ? '<!doctype html>\n' : ''}${doc.documentElement.outerHTML}`;
+}
+
+// Load into the frame. Waits for the load event, or carries on once axe-core is ready if
+// slow images hold the load event up.
+function render(frame, src) {
+  return new Promise((resolve, reject) => {
+    let poll = 0;
+    const started = Date.now();
+    const done = ok => {
+      clearInterval(poll);
+      frame.removeEventListener('load', onLoad);
+      if (ok) resolve();
+      else reject(new Error('the page took too long to load in the preview'));
+    };
+    const onLoad = () => done(true);
+    frame.addEventListener('load', onLoad);
+    frame.srcdoc = src;
+    poll = setInterval(() => {
+      const win = frame.contentWindow;
+      const waited = Date.now() - started;
+      if (waited > 6000 && win && win.axe && win.document.readyState !== 'loading') done(true);
+      else if (waited > 25000) done(false);
+    }, 400);
+  });
+}
+
+function guardFrame(doc) {
+  // Links and forms in the preview go nowhere.
+  doc.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('a[href], area[href]')) e.preventDefault();
+  }, true);
+  doc.addEventListener('submit', e => e.preventDefault(), true);
+}
+
+async function auditFrame(frame, html, url) {
+  const doc = frame.contentDocument;
+  guardFrame(doc);
+  const result = await audit({ doc, source: html, axe: frame.contentWindow.axe || null, url });
+  return { result, doc, items: readPage(doc, result.issues) };
+}
+
+/* ---------- Checking ---------- */
+
+async function check({ html, label, name = 'page', base = '' }) {
+  const run = ++state.run;
+  stopSpeech();
+  clearError();
+  if (!html || !/<[a-z!]/i.test(html)) {
+    fail('That doesn\'t look like HTML. Paste the page\'s source code, which starts with <!doctype html> or <html>.');
+    return;
+  }
+  Object.assign(state, {
+    label, name, base, html, before: null, after: null, fixedHtml: '', applied: [], fixes: {},
+    filter: 'all', open: new Set(), listenVersion: 'before',
+  });
+  say(`Checking ${label}…`);
+  ui.results.hidden = false;
+  ui.results.setAttribute('aria-busy', 'true');
+  ui.source.textContent = label;
+  ui.scorecard.innerHTML = '<p>Checking the page…</p>';
+  ui.issues.innerHTML = '';
+  ui.listen.innerHTML = '';
+  setVersion('before');
+  try {
+    await render(ui.frames.before, prepare(html, base));
+    if (run !== state.run) return;
+    state.before = await auditFrame(ui.frames.before, html, base);
+    if (run !== state.run) return;
+    const fixDoc = new DOMParser().parseFromString(html, 'text/html');
+    state.applied = applyFixes(fixDoc, state.before.result.issues);
+    state.fixes = fixStatus(state.before.result.issues, state.applied);
+    state.fixedHtml = `${fixDoc.doctype ? '<!doctype html>\n' : ''}${fixDoc.documentElement.outerHTML}`;
+  } catch (err) {
+    if (run !== state.run) return;
+    ui.results.removeAttribute('aria-busy');
+    ui.results.hidden = true;
+    fail(`Pahunch couldn't check this page: ${(err && err.message) || err}.`);
+    return;
+  }
+  ui.results.removeAttribute('aria-busy');
+  renderScorecard();
+  renderIssues();
+  renderListen();
+  selectTab('issues');
+  const r = state.before.result;
+  say(`Checked ${label}. Score ${r.score} out of 100, ${r.grade}. ${plural(r.issues.length, 'issue')}${r.blockers ? `, ${plural(r.blockers, 'blocker')}` : ''}.`);
+  ui.title.focus();
+}
+
+async function autoFix() {
+  if (!state.before || state.after || !state.fixedHtml) return;
+  const run = state.run;
+  const btn = $('#fix-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Fixing…';
+  }
+  say('Applying fixes and checking the page again…');
+  try {
+    await render(ui.frames.after, prepare(state.fixedHtml, state.base));
+    if (run !== state.run) return;
+    state.after = await auditFrame(ui.frames.after, state.fixedHtml, state.base);
+  } catch (err) {
+    if (run !== state.run) return;
+    fail(`Auto-fix couldn't finish: ${(err && err.message) || err}.`);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Fix automatically';
+    }
+    return;
+  }
+  if (run !== state.run) return;
+  stopSpeech();
+  state.listenVersion = 'after';
+  renderScorecard();
+  renderIssues();
+  renderListen();
+  setVersion('after');
+  const a = state.after.result;
+  const toCheck = state.applied.filter(x => x.needsInput).length;
+  say(`Auto-fix made ${plural(state.applied.length, 'change')}. The score went from ${state.before.result.score} to ${a.score}.${toCheck ? ` ${toCheck} of the changes need you to check or finish them.` : ''}`);
+  const next = $('#download-fixed');
+  if (next) next.focus();
+}
+
+/* ---------- Score card ---------- */
+
+function summaryLine(r) {
+  const others = r.issues.length - r.blockers;
+  if (r.blockers) {
+    return `${plural(r.blockers, 'barrier')} ${r.blockers === 1 ? 'stops' : 'stop'} people from finishing this page${others ? `, and ${plural(others, 'more issue')} ${others === 1 ? 'makes' : 'make'} it harder` : ''}.`;
+  }
+  if (r.issues.length) return `Nothing stops people outright, but ${plural(r.issues.length, 'issue')} ${r.issues.length === 1 ? 'makes' : 'make'} the page harder to use.`;
+  return 'The automated checks found no problems. Test with disabled users too: tools can\'t find everything.';
+}
+
+function ring(score, grade, label) {
+  const cls = GRADE_CLASS[grade] || 'grade-hard';
+  return `<div class="ring ${cls}" style="--p:${score}" role="img" aria-label="${esc(label)}: ${score} out of 100">
+      <div class="ring-inner"><div><span class="ring-num">${score}</span><span class="ring-of">out of 100</span></div></div>
+    </div>`;
+}
+
+function renderScorecard() {
+  const r = state.before.result;
+  const a = state.after && state.after.result;
+  const cls = GRADE_CLASS[r.grade] || 'grade-hard';
+  const fixable = Object.values(state.fixes).filter(s => s !== 'manual').length;
+  const needInput = state.applied.filter(x => x.needsInput).length;
+  const counts = IMPACTS.filter(k => r.counts[k]).map(k => `<li class="badge ${k}">${r.counts[k]} ${IMPACT_LABEL[k].toLowerCase()}</li>`).join('');
+  const who = r.who.length
+    ? `<ul class="who-list">${r.who.map(w => `<li class="${w.blockers ? 'stopped' : ''}">${esc(w.label)}${w.blockers ? ' <span class="visually-hidden">(</span>· blocked<span class="visually-hidden">)</span>' : ''}</li>`).join('')}</ul>`
+    : '<p>No one, as far as automated checks can tell.</p>';
+  const axeNote = r.checks.axe ? '' : '<p class="note">The WCAG checks couldn\'t run here, so only the India rules ran.</p>';
+  ui.scorecard.innerHTML = `
+    <div class="score-main">
+      ${ring(r.score, r.grade, 'Score')}
+      <div class="score-text">
+        <p class="grade ${cls}">${esc(r.grade)}</p>
+        <p class="score-sum">${esc(summaryLine(r))}</p>
+        ${counts ? `<ul class="counts" aria-label="Issues by impact">${counts}</ul>` : ''}
+        ${axeNote}
+      </div>
+    </div>
+    <div class="who"><h3>Who gets stopped</h3>${who}</div>
+    ${a ? `<div class="after-score">
+      <div class="pair">
+        <div>${ring(r.score, r.grade, 'Before')}<span class="cap" aria-hidden="true">Before</span></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div>${ring(a.score, a.grade, 'After auto-fix')}<span class="cap" aria-hidden="true">After</span></div>
+      </div>
+      <p><strong>Auto-fix: ${esc(a.grade)}${a.blockers ? `, ${plural(a.blockers, 'blocker')} left` : ', no blockers left'}.</strong> ${plural(state.applied.length, 'change')} made${needInput ? `; ${needInput} need you to check or finish them, marked "check the wording" below` : ''}. Download the fixed page to see every change.</p>
+    </div>` : ''}
+    <div class="actions">
+      ${a ? '<button type="button" class="btn primary" id="download-fixed">Download the fixed page</button>'
+    : `<button type="button" class="btn primary" id="fix-btn"${fixable ? '' : ' disabled'}>Fix automatically${fixable ? ` (${plural(fixable, 'issue')})` : ''}</button>`}
+      <button type="button" class="btn" id="download-report">Download report</button>
+      <button type="button" class="btn" id="copy-report">Copy report as Markdown</button>
+    </div>`;
+}
+
+/* ---------- Issues ---------- */
+
+const FILTERS = [
+  ['all', 'All', () => true],
+  ['blockers', 'Blockers', i => i.blocks],
+  ['india', 'India rules', i => i.source === 'pahunch'],
+  ['fixable', 'Auto-fixable', i => state.fixes[i.id] !== 'manual'],
+];
+
+function renderIssues() {
+  const r = state.before.result;
+  if (!r.issues.length) {
+    ui.issues.innerHTML = '<p>The automated checks found no issues on this page.</p>';
+    return;
+  }
+  const [, , test] = FILTERS.find(f => f[0] === state.filter) || FILTERS[0];
+  const shown = r.issues.filter(test);
+  ui.issues.innerHTML = `
+    <div class="filters" role="group" aria-label="Show issues">
+      ${FILTERS.map(([key, label, t]) => `<button type="button" data-filter="${key}" aria-pressed="${state.filter === key}">${label} (${r.issues.filter(t).length})</button>`).join('')}
+    </div>
+    ${shown.length ? `<ol class="issue-list">${shown.map(i => issueCard(i, r.issues.indexOf(i))).join('')}</ol>` : '<p>No issues of this kind.</p>'}`;
+}
+
+function fixBadge(issue) {
+  const st = state.fixes[issue.id] || 'manual';
+  if (!state.after) return `<span class="badge fix-${st}">${FIX_LABEL[st]}</span>`;
+  if (st === 'manual') return `<span class="badge">${FIXED_LABEL.manual}</span>`;
+  const still = state.after.result.issues.some(i => i.id === issue.id);
+  if (still) return '<span class="badge fix-input">Partly fixed</span>';
+  return `<span class="badge fix-${st}">${FIXED_LABEL[st]}</span>`;
+}
+
+function issueCard(issue, idx) {
+  const id = `issue-${idx}`;
+  const open = state.open.has(id);
+  const nodes = issue.nodes.slice(0, 6);
+  const places = nodes.map(n => `<li>
+      <pre><code>${esc(n.snippet)}</code></pre>
+      ${n.note ? `<p class="note">${esc(n.note)}</p>` : ''}
+      ${n.path && !/^html$|^html > head/.test(n.path) ? `<p class="place-actions"><button type="button" class="btn small show-on-page" data-path="${esc(n.path)}">Show on page</button></p>` : ''}
+    </li>`).join('');
+  const mine = state.applied.filter(a => a.issue === issue.id);
+  const diffs = mine.slice(0, 3).map(a => `<div class="diff">
+      ${a.before ? `<p class="diff-label">Before</p><pre class="del"><code>${esc(a.before)}</code></pre>` : ''}
+      ${a.after ? `<p class="diff-label">After</p><pre class="ins"><code>${esc(a.after)}</code></pre>` : '<p class="diff-label">Removed</p>'}
+      ${a.note ? `<p class="note">${esc(a.note)}</p>` : ''}
+    </div>`).join('');
+  const refs = [
+    ...issue.wcag.map(w => `<li><a href="${esc(w.url)}">WCAG ${esc(w.sc)} ${esc(w.title)}</a>${w.level ? ` (Level ${esc(w.level)})` : ''}</li>`),
+    ...issue.law.map(l => `<li>${l.url ? `<a href="${esc(l.url)}">${esc(l.label)}</a>` : esc(l.label)}: ${esc(l.text)}</li>`),
+    ...(issue.helpUrl ? [`<li><a href="${esc(issue.helpUrl)}">axe-core rule ${esc(issue.id)}</a></li>`] : []),
+  ].join('');
+  return `<li class="issue impact-${issue.impact}${issue.blocks ? ' is-blocker' : ''}">
+    <h3 class="issue-title"><button type="button" class="issue-toggle" aria-expanded="${open}" aria-controls="${id}-body" data-id="${id}">${esc(issue.title)}</button></h3>
+    <p class="badges">
+      <span class="badge impact">${IMPACT_LABEL[issue.impact] || issue.impact}</span>
+      ${issue.blocks ? '<span class="badge blocker">Blocks the journey</span>' : ''}
+      <span class="badge">${plural(issue.nodes.length, 'place')}</span>
+      <span class="badge">${issue.source === 'pahunch' ? 'India rule' : 'WCAG check'}</span>
+      ${fixBadge(issue)}
+    </p>
+    <p class="issue-why">${esc(issue.why)}</p>
+    <div class="issue-body" id="${id}-body"${open ? '' : ' hidden'}>
+      <h4>Who it stops</h4>
+      <p>${issue.who.map(w => esc(WHO[w] || w)).join('; ')}.</p>
+      <h4>Where</h4>
+      <ul class="places">${places}</ul>
+      ${issue.nodes.length > nodes.length ? `<p class="more">…and ${issue.nodes.length - nodes.length} more.</p>` : ''}
+      <h4>How to fix it</h4>
+      <p>${esc(issue.fix)}</p>
+      ${diffs ? `<h4>Pahunch's fix</h4>${diffs}${mine.length > 3 ? `<p class="more">…and ${mine.length - 3} more changes like these.</p>` : ''}` : ''}
+      ${refs ? `<h4>Standards and law</h4><ul class="refs">${refs}</ul>` : ''}
+    </div>
+  </li>`;
+}
+
+function showOnPage(path, version = 'before') {
+  setVersion(version);
+  if (!wide()) selectTab('page');
+  const frame = ui.frames[version];
+  const doc = frame.contentDocument;
+  const el = doc && resolvePath(doc, path);
+  if (!el) {
+    say('Pahunch couldn\'t find that element in the preview.');
+    return;
+  }
+  highlight(frame, el);
+  if (wide()) ui.pagePanel.scrollIntoView({ block: 'nearest' });
+  say('Highlighted in the page preview.');
+}
+
+function highlight(frame, el, scroll = true) {
+  const doc = frame.contentDocument;
+  if (!doc) return;
+  for (const n of doc.querySelectorAll('[data-ph-hl]')) n.removeAttribute('data-ph-hl');
+  if (!el) return;
+  el.setAttribute('data-ph-hl', '');
+  if (!scroll) return;
+  const win = frame.contentWindow;
+  const box = el.getBoundingClientRect();
+  win.scrollTo({ top: Math.max(0, box.top + win.scrollY - win.innerHeight / 3), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+/* ---------- Listen: what a screen reader says ---------- */
+
+const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let voices = [];
+function loadVoices() {
+  voices = synth ? synth.getVoices() : [];
+  const note = $('.voice-note', ui.listen);
+  if (note && state[state.listenVersion]) note.textContent = voiceNote(state[state.listenVersion].items);
+}
+if (synth) {
+  loadVoices();
+  if (synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices);
+}
+
+function voiceFor(lang) {
+  const norm = v => v.lang.toLowerCase().replace('_', '-');
+  const pool = voices.filter(v => norm(v).split('-')[0] === lang);
+  return pool.find(v => norm(v) === `${lang}-in`) || pool[0] || null;
+}
+
+function voiceNote(items) {
+  if (!synth) return 'This browser can\'t speak, but the transcript shows what a screen reader would say.';
+  const langs = [...new Set(items.filter(i => i.say).map(i => i.lang || 'en'))];
+  if (!voices.length) return `Voices needed: ${langs.map(l => LANG_NAMES[l] || l).join(', ')}.`;
+  const missing = langs.filter(l => !voiceFor(l));
+  const have = langs.filter(l => voiceFor(l));
+  return `${have.length ? `Voices: ${have.map(l => LANG_NAMES[l] || l).join(', ')}.` : ''}${missing.length ? ` This device has no ${missing.map(l => LANG_NAMES[l] || l).join(' or ')} voice, so those lines may be skipped.` : ''}`.trim();
+}
+
+function renderListen() {
+  const v = state.listenVersion;
+  const data = state[v];
+  if (!data) return;
+  const items = data.items;
+  const problems = items.filter(i => i.problem).length;
+  ui.listen.innerHTML = `
+    <p class="panel-intro">What a screen reader says as it reads this page from top to bottom, and which language's voice it uses. It's a simplified model of NVDA and TalkBack. Lines in red are problems.</p>
+    <div class="listen-bar">
+      <div class="seg" role="group" aria-label="Which version to hear">
+        <button type="button" data-listen="before" aria-pressed="${v === 'before'}">Original</button>
+        <button type="button" data-listen="after" aria-pressed="${v === 'after'}"${state.after ? '' : ' disabled'}>After auto-fix</button>
+      </div>
+      <button type="button" class="btn primary small" id="play-all"${synth ? '' : ' disabled'}>${state.speech ? 'Stop' : 'Play from the top'}</button>
+    </div>
+    <p class="voice-note">${esc(voiceNote(items))}</p>
+    <p><strong>${plural(problems, 'problem')}</strong> in ${plural(items.length, 'line')}.</p>
+    <ol class="transcript">${items.map(transcriptItem).join('')}</ol>`;
+}
+
+function transcriptItem(it, i) {
+  const ds = it.say ? dominantScript(it.say, 2) : null;
+  const textLang = ds ? ds.script.lang : 'en';
+  const voice = LANG_NAMES[it.lang] || it.lang;
+  let meta = '';
+  if (it.problem) meta = `<p class="t-meta">${esc(PROBLEM_LABEL[it.problem] || 'Problem')}: ${esc(it.hint)}</p>`;
+  else if (it.hint) meta = `<p class="t-meta ok">${esc(it.hint)}</p>`;
+  else if (it.lang && it.lang !== 'en') meta = `<p class="t-meta ok">Read with a ${esc(voice)} voice</p>`;
+  return `<li class="${it.problem ? 'has-problem' : ''}" data-i="${i}">
+    <button type="button" class="t-play" data-i="${i}" aria-label="Play line ${i + 1}">▶</button>
+    <p class="t-say">${it.kind === 'silent' || !it.say ? '<span class="silent">(silence)</span>' : `<span lang="${esc(textLang)}">${esc(it.say)}</span>`}</p>
+    ${meta}
+  </li>`;
+}
+
+function markSpeaking(i) {
+  for (const li of $$('.transcript li.speaking', ui.listen)) li.classList.remove('speaking');
+  const v = state.listenVersion;
+  if (i < 0) {
+    if (state[v]) highlight(ui.frames[v], null);
+    return;
+  }
+  const li = $(`.transcript li[data-i="${i}"]`, ui.listen);
+  if (li) {
+    li.classList.add('speaking');
+    li.scrollIntoView({ block: 'nearest' });
+  }
+  const it = state[v] && state[v].items[i];
+  if (it && state.version === v) highlight(ui.frames[v], resolvePath(ui.frames[v].contentDocument, it.path));
+}
+
+function play(start, single = false) {
+  if (!synth || !state[state.listenVersion]) return;
+  stopSpeech();
+  const items = state[state.listenVersion].items;
+  const token = { i: start, timer: 0, u: null };
+  state.speech = token;
+  updatePlayButton();
+  const step = () => {
+    if (state.speech !== token) return;
+    if (token.i >= items.length || (single && token.i > start)) {
+      endSpeech(token);
+      return;
+    }
+    const it = items[token.i];
+    markSpeaking(token.i);
+    if (!it.say) {
+      token.i++;
+      token.timer = setTimeout(step, 800);
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(it.say);
+    const lang = it.lang || 'en';
+    u.lang = `${lang}-IN`;
+    const voice = voiceFor(lang);
+    if (voice) u.voice = voice;
+    u.onend = () => {
+      if (state.speech !== token) return;
+      token.i++;
+      step();
+    };
+    u.onerror = u.onend;
+    token.u = u;
+    synth.speak(u);
+  };
+  step();
+}
+
+function stopSpeech() {
+  const t = state.speech;
+  state.speech = null;
+  if (t) clearTimeout(t.timer);
+  if (synth) synth.cancel();
+  markSpeaking(-1);
+  updatePlayButton();
+}
+
+function endSpeech(token) {
+  if (state.speech !== token) return;
+  state.speech = null;
+  markSpeaking(-1);
+  updatePlayButton();
+}
+
+function updatePlayButton() {
+  const btn = $('#play-all');
+  if (btn) btn.textContent = state.speech ? 'Stop' : 'Play from the top';
+}
+
+/* ---------- Tabs and the page preview ---------- */
+
+const TABS = ['issues', 'listen', 'page'];
+
+function selectTab(name, focus = false) {
+  if (name === 'page' && wide()) name = 'issues';
+  state.tab = name;
+  for (const t of TABS) {
+    const tab = $(`#tab-${t}`);
+    const on = t === name;
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+    if (t === 'page') ui.pagePanel.classList.toggle('mobile-hidden', !on);
+    else $(`#panel-${t}`).hidden = !on;
+  }
+  if (name !== 'listen' && state.speech) stopSpeech();
+  if (focus) $(`#tab-${name}`).focus();
+}
+
+function setVersion(v) {
+  state.version = v;
+  ui.frames.before.classList.toggle('offstage', v !== 'before');
+  ui.frames.after.classList.toggle('offstage', v !== 'after');
+  for (const b of $$('.page-toolbar [data-version]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.version === v));
+    if (b.dataset.version === 'after') b.disabled = !state.after;
+  }
+}
+
+/* ---------- Reports and downloads ---------- */
+
+function download(filename, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function reportMarkdown() {
+  const r = state.before.result;
+  const a = state.after && state.after.result;
+  const L = [
+    '# Pahunch accessibility report', '',
+    `- Page: ${state.label}`,
+    `- Checked: ${new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`,
+    `- Score: ${r.score}/100 (${r.grade})`,
+    `- Issues: ${r.issues.length}, of which ${plural(r.blockers, 'blocker')} (${IMPACTS.map(k => `${r.counts[k]} ${k}`).join(', ')})`,
+  ];
+  if (a) L.push(`- After auto-fix: ${a.score}/100 (${a.grade}), ${plural(state.applied.length, 'change')}, ${state.applied.filter(x => x.needsInput).length} to check or finish`);
+  L.push('', '## Who gets stopped', '');
+  r.who.forEach(w => L.push(`- ${w.label}: ${plural(w.issues, 'issue')}${w.blockers ? `, ${plural(w.blockers, 'blocker')}` : ''}`));
+  L.push('', '## Issues', '');
+  r.issues.forEach((i, n) => {
+    L.push(`### ${n + 1}. ${i.title}`, '',
+      `- Impact: ${i.impact}${i.blocks ? ', blocks the journey' : ''}`,
+      `- Who it stops: ${i.who.map(w => WHO[w] || w).join('; ')}`,
+      `- Why it matters: ${i.why}`,
+      `- How to fix it: ${i.fix}`,
+      `- Auto-fix: ${FIX_LABEL[state.fixes[i.id] || 'manual']}`);
+    if (i.wcag.length) L.push(`- WCAG: ${i.wcag.map(w => `${w.sc} ${w.title}${w.level ? ` (Level ${w.level})` : ''}`).join('; ')}`);
+    if (i.law.length) L.push(`- Law and policy: ${i.law.map(l => l.label).join('; ')}`);
+    L.push('', `Found in ${plural(i.nodes.length, 'place')}:`, '');
+    i.nodes.slice(0, 5).forEach(nd => L.push('```html', nd.snippet, '```', ''));
+    if (i.nodes.length > 5) L.push(`…and ${i.nodes.length - 5} more.`, '');
+  });
+  L.push('---', '', `Made with Pahunch (${APP_URL}). Automated checks find many barriers but not all of them; this is not a certified accessibility audit. Test with disabled users too.`);
+  return L.join('\n');
+}
+
+/* ---------- The rules list ---------- */
+
+function renderRules() {
+  const list = $('#rules-list');
+  if (!list) return;
+  list.innerHTML = RULES.map(rule => {
+    const refs = [...rule.wcag.map(sc => `WCAG ${sc}`), ...lawRefs(rule.law, rule.wcag).map(l => l.label)];
+    return `<li>
+      <h3>${esc(rule.title)}</h3>
+      <p><span class="badge ${rule.impact}">${IMPACT_LABEL[rule.impact]}</span>${rule.blocks ? ' <span class="badge blocker">Blocks the journey</span>' : ''}</p>
+      <p>${esc(rule.why)}</p>
+      ${refs.length ? `<p>${refs.map(esc).join(' · ')}</p>` : ''}
+    </li>`;
+  }).join('');
+}
+
+/* ---------- The bookmarklet ---------- */
+
+function bookmarkletHref() {
+  const code = `(()=>{const a=${JSON.stringify(APP_URL)},o=${JSON.stringify(location.origin)};const w=window.open(a+'#from-bookmarklet','_blank');if(!w){alert('Pahunch: allow pop-ups for this site, then try again.');return}const h=(document.doctype?'<!doctype html>\\n':'')+document.documentElement.outerHTML,u=location.href;const f=e=>{if(e.source===w&&e.origin===o&&e.data==='pahunch-ready'){removeEventListener('message',f);w.postMessage({type:'pahunch-page',html:h,url:u},o)}};addEventListener('message',f)})()`;
+  return `javascript:${encodeURIComponent(code)}`;
+}
+
+function nameFromUrl(url) {
+  try {
+    const u = new URL(url);
+    const last = u.pathname.split('/').filter(Boolean).pop() || 'home';
+    return `${u.hostname}-${last}`.replace(/\.[a-z0-9]+$/i, '').replace(/[^\w-]+/g, '-').slice(0, 60);
+  } catch {
+    return 'page';
+  }
+}
+
+function listenForBookmarklet() {
+  if (location.hash !== '#from-bookmarklet' || !window.opener) return;
+  say('Getting the page from the bookmarklet…');
+  const onMessage = e => {
+    const d = e.data;
+    if (e.source !== window.opener || !d || d.type !== 'pahunch-page' || typeof d.html !== 'string') return;
+    removeEventListener('message', onMessage);
+    history.replaceState(null, '', location.pathname + location.search);
+    const url = typeof d.url === 'string' && /^https?:/i.test(d.url) ? d.url : '';
+    check({ html: d.html, label: url || 'Page from the bookmarklet', name: nameFromUrl(url), base: url });
+  };
+  addEventListener('message', onMessage);
+  window.opener.postMessage('pahunch-ready', '*');
+}
+
+/* ---------- Wiring ---------- */
+
+async function runSample(name, btn) {
+  if (!SAMPLES[name]) return;
+  if (btn) btn.setAttribute('aria-busy', 'true');
+  try {
+    const url = new URL(`samples/${name}.html`, APP_URL).href;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`the server answered ${res.status}`);
+    await check({ html: await res.text(), label: SAMPLES[name], name, base: url });
+  } catch (err) {
+    fail(`Couldn't load the sample: ${(err && err.message) || err}.`);
+  } finally {
+    if (btn) btn.removeAttribute('aria-busy');
+  }
+}
+
+function wire() {
+  for (const btn of $$('.sample')) btn.addEventListener('click', () => runSample(btn.dataset.sample, btn));
+
+  $('#own-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const html = ui.html.value.trim();
+    if (!html) {
+      fail('Paste a page\'s HTML into the box first.');
+      ui.html.focus();
+      return;
+    }
+    check({ html, label: 'Pasted HTML', name: 'pasted-page' });
+  });
+
+  ui.file.addEventListener('change', async () => {
+    const f = ui.file.files[0];
+    if (!f) return;
+    ui.file.value = '';
+    if (f.size > 5e6) {
+      fail('That file is over 5 MB. Pahunch checks one HTML page at a time.');
+      return;
+    }
+    check({ html: await f.text(), label: f.name, name: f.name.replace(/\.[^.]+$/, '') });
+  });
+
+  const bm = $('#bookmarklet');
+  if (bm) {
+    bm.href = bookmarkletHref();
+    bm.addEventListener('click', e => {
+      e.preventDefault();
+      say('Drag the "Check with Pahunch" button to your bookmarks bar instead of clicking it here.');
+    });
+  }
+
+  ui.scorecard.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t || !state.before) return;
+    if (t.id === 'fix-btn') autoFix();
+    else if (t.id === 'download-fixed') download(`${state.name}-fixed.html`, state.fixedHtml, 'text/html');
+    else if (t.id === 'download-report') download(`${state.name}-pahunch-report.md`, reportMarkdown(), 'text/markdown');
+    else if (t.id === 'copy-report') {
+      navigator.clipboard.writeText(reportMarkdown()).then(
+        () => say('Report copied as Markdown.'),
+        () => say('Couldn\'t copy here. Use Download report instead.'),
+      );
+    }
+  });
+
+  ui.issues.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.filter) {
+      state.filter = t.dataset.filter;
+      renderIssues();
+      $(`[data-filter="${t.dataset.filter}"]`, ui.issues).focus();
+    } else if (t.classList.contains('issue-toggle')) {
+      const open = t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', String(open));
+      $(`#${t.getAttribute('aria-controls')}`).hidden = !open;
+      if (open) state.open.add(t.dataset.id);
+      else state.open.delete(t.dataset.id);
+    } else if (t.classList.contains('show-on-page')) {
+      showOnPage(t.dataset.path, 'before');
+    }
+  });
+
+  ui.listen.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.listen) {
+      stopSpeech();
+      state.listenVersion = t.dataset.listen;
+      if (state.after) setVersion(state.listenVersion);
+      renderListen();
+      $(`[data-listen="${t.dataset.listen}"]`, ui.listen).focus();
+    } else if (t.id === 'play-all') {
+      if (state.speech) stopSpeech();
+      else play(0);
+    } else if (t.classList.contains('t-play')) {
+      play(Number(t.dataset.i), true);
+    }
+  });
+
+  for (const b of $$('.page-toolbar [data-version]')) b.addEventListener('click', () => setVersion(b.dataset.version));
+
+  const tablist = $('.tabs');
+  tablist.addEventListener('click', e => {
+    const t = e.target.closest('[role="tab"]');
+    if (t) selectTab(t.id.replace('tab-', ''));
+  });
+  tablist.addEventListener('keydown', e => {
+    const tabs = $$('[role="tab"]', tablist).filter(t => t.offsetParent !== null);
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    let j = null;
+    if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') j = 0;
+    else if (e.key === 'End') j = tabs.length - 1;
+    if (j === null) return;
+    e.preventDefault();
+    selectTab(tabs[j].id.replace('tab-', ''), true);
+  });
+  matchMedia('(min-width: 1100px)').addEventListener('change', () => selectTab(state.tab));
+
+  addEventListener('pagehide', stopSpeech);
+}
+
+renderRules();
+wire();
+selectTab('issues');
+listenForBookmarklet();
+// Links such as #sample=bank-kyc open straight into a sample's results.
+function openDeepLink() {
+  const m = /^#sample=([\w-]+)$/.exec(location.hash);
+  if (m && SAMPLES[m[1]]) runSample(m[1], $(`.sample[data-sample="${m[1]}"]`));
+}
+addEventListener('hashchange', openDeepLink);
+openDeepLink();

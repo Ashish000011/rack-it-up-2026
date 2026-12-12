@@ -3,24 +3,203 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pahunch: accessibility checks for India's KYC and payment journeys</title>
-  <meta name="description" content="Pahunch checks Indian banking, KYC, payment and government web journeys for barriers that stop blind, low-vision and disabled users.">
-  <style>
-    :root { color-scheme: light dark; --ink: #1b1b1f; --muted: #55555f; --bg: #fbfaf7; --accent: #0b5d4b; }
-    @media (prefers-color-scheme: dark) { :root { --ink: #ececf1; --muted: #b4b4bd; --bg: #151517; --accent: #63d0b2; } }
-    body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; color: var(--ink); background: var(--bg); }
-    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; }
-    h1 { font-size: 2.2rem; margin: 0 0 .5rem; }
-    h1 span { color: var(--accent); }
-    p { margin: .75rem 0; }
-    .note { color: var(--muted); font-size: .95rem; }
-  </style>
+  <title>Pahunch: accessibility checks for India's KYC and payment pages</title>
+  <meta name="description" content="Pahunch finds the barriers that stop blind and disabled people on Indian KYC, payment and government web pages, plays the page the way a screen reader user hears it, and fixes most problems automatically. Everything runs in your browser.">
+  <meta name="theme-color" content="#0b5d4b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Pahunch <span lang="hi">पहुँच</span></h1>
-    <p>Accessibility checks for India's digital KYC, payment and government journeys: the barriers that stop blind, low-vision and disabled people from opening a bank account or paying online.</p>
-    <p class="note">Being built live at Rack It Up 2026 (11 to 13 Dec). The checker will appear here as it's built.</p>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28"> Pahunch <span lang="hi" class="brand-hi">पहुँच</span></a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#check">Check a page</a></li>
+          <li><a href="#rules">What it checks</a></li>
+          <li><a href="#law">The law</a></li>
+          <li><a href="#developers">For developers</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <p class="eyebrow">Accessibility checks for India's KYC, payment and government pages</p>
+        <h1 id="hero-title">Can a blind person open a bank account on your website?</h1>
+        <p class="lede">Pahunch finds the barriers that lock disabled people out of Indian KYC, payment and government journeys, lets you hear your page the way a screen reader user does, and fixes most of the problems for you.</p>
+        <ul class="hero-points">
+          <li><strong>15 India rules</strong> built on the Supreme Court's 2025 accessible-KYC judgment, on top of axe-core's WCAG checks</li>
+          <li><strong>Hear the page</strong> the way a screen reader user does, with the right voice for Hindi and other Indian languages</li>
+          <li><strong>Fix it in one click</strong>, download the fixed page, and see the law behind every fix</li>
+        </ul>
+        <p class="privacy">Everything runs in your browser. The pages you check never leave your device.</p>
+        <p><a class="btn primary big" href="#check">Check a page</a></p>
+      </div>
+    </section>
+
+    <section id="check" class="check" aria-labelledby="check-title">
+      <div class="wrap">
+        <h2 id="check-title">Check a page</h2>
+        <div class="check-grid">
+          <div class="samples">
+            <h3>Try a fictional sample</h3>
+            <ul class="sample-list">
+              <li>
+                <button type="button" class="sample" data-sample="bank-kyc">
+                  <span class="sample-title">Bank account opening (KYC)</span>
+                  <span class="sample-desc">The selfie, signature and details step at the fictional Asha Bank</span>
+                  <span class="sample-tags">Blink check · CAPTCHA · Hindi text</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="sample" data-sample="card-otp">
+                  <span class="sample-title">Card payment OTP</span>
+                  <span class="sample-desc">Six OTP boxes, a 30-second timer and a rupee icon</span>
+                  <span class="sample-tags">Paste blocked · Timer · ₹ icon</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="sample" data-sample="gov-scholarship">
+                  <span class="sample-title">Scholarship form in Hindi</span>
+                  <span class="sample-desc">A disability scholarship form that blind students can't fill in</span>
+                  <span class="sample-tags">Hindi read as English · Video · Labels</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <form id="own-form" class="own" novalidate>
+            <h3>Or check your own page</h3>
+            <label for="html-input">Paste the page's HTML</label>
+            <p class="hint" id="html-hint">Open the page, press Ctrl+U to view its source, copy everything and paste it here.</p>
+            <textarea id="html-input" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="html-hint"></textarea>
+            <div class="own-actions">
+              <button type="submit" class="btn primary">Check this HTML</button>
+              <span class="or">or</span>
+              <label class="btn file-btn" for="file-input">Open an HTML file</label>
+              <input type="file" id="file-input" accept=".html,.htm,text/html" class="visually-hidden">
+            </div>
+            <details class="bookmarklet">
+              <summary>Check a live page, even one behind a login</summary>
+              <p>Drag this button to your bookmarks bar: <a id="bookmarklet" class="btn bm" href="#check">Check with Pahunch</a></p>
+              <p>Then open the page you want to check and click the bookmark. Pahunch opens in a new tab with a copy of that page's HTML. Nothing is uploaded. This works in desktop browsers.</p>
+            </details>
+          </form>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <div id="error" class="error" role="alert" hidden></div>
+      </div>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="results-title" hidden>
+      <div class="wrap">
+        <div class="results-head">
+          <h2 id="results-title" tabindex="-1">Results</h2>
+          <p id="results-source" class="results-source"></p>
+        </div>
+        <div id="scorecard" class="scorecard"></div>
+        <div class="results-body">
+          <div class="results-main">
+            <div class="tabs" role="tablist" aria-label="Result views">
+              <button type="button" role="tab" id="tab-issues" aria-controls="panel-issues" aria-selected="true">Issues</button>
+              <button type="button" role="tab" id="tab-listen" aria-controls="panel-listen" aria-selected="false" tabindex="-1">Listen</button>
+              <button type="button" role="tab" id="tab-page" aria-controls="panel-page" aria-selected="false" tabindex="-1">Page</button>
+            </div>
+            <div id="panel-issues" class="panel" role="tabpanel" aria-labelledby="tab-issues"></div>
+            <div id="panel-listen" class="panel" role="tabpanel" aria-labelledby="tab-listen" hidden></div>
+          </div>
+          <div id="panel-page" class="page-panel" role="tabpanel" aria-labelledby="tab-page">
+            <div class="page-toolbar">
+              <div class="seg" role="group" aria-label="Which version to show">
+                <button type="button" data-version="before" aria-pressed="true">Original</button>
+                <button type="button" data-version="after" aria-pressed="false" disabled>After auto-fix</button>
+              </div>
+              <span class="frame-note">Page scripts are switched off in this preview.</span>
+            </div>
+            <div class="frames">
+              <iframe id="frame-before" title="Preview of the original page" sandbox="allow-scripts allow-same-origin"></iframe>
+              <iframe id="frame-after" class="offstage" title="Preview of the page after auto-fix" sandbox="allow-scripts allow-same-origin"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" class="rules" aria-labelledby="rules-title">
+      <div class="wrap">
+        <h2 id="rules-title">What Pahunch checks</h2>
+        <p>Generic checkers miss most of what stops people on Indian KYC and payment pages. Pahunch runs 15 India rules, each tied to the WCAG criterion and the Supreme Court direction or regulation it comes from, together with axe-core's WCAG 2.2 Level A and AA checks.</p>
+        <ul id="rules-list" class="rules-list"></ul>
+        <noscript><p>Turn on JavaScript to see the list of rules.</p></noscript>
+      </div>
+    </section>
+
+    <section id="law" class="law" aria-labelledby="law-title">
+      <div class="wrap">
+        <h2 id="law-title">The law, in one minute</h2>
+        <div class="law-grid">
+          <article>
+            <h3>Supreme Court, 30 April 2025</h3>
+            <p>In <a href="https://www.verdictum.in/pdf_upload/2025-insc-599-1708300.pdf">Pragya Prasun v. Union of India</a>, brought by acid-attack survivors and a blind petitioner who couldn't complete digital KYC, the Court held that digital access is part of the right to life under Article 21. It issued 20 directions, including:</p>
+            <ul>
+              <li>ways to prove "liveness" other than blinking, and video KYC where blinking isn't required (iii, iv)</li>
+              <li>accepting a thumb impression during digital KYC (vi)</li>
+              <li>WCAG 2.1 and GIGW compliance for all websites and apps (xiii)</li>
+              <li>regular accessibility audits, with blind people testing new apps and features (ii)</li>
+              <li>accessibility helplines and a human review of KYC rejected because of a barrier (xvi, xvii)</li>
+            </ul>
+          </article>
+          <article>
+            <h3>Regulators followed</h3>
+            <ul>
+              <li><a href="https://www.sebi.gov.in/legal/circulars/sep-2025/compliance-guidelines-for-digital-accessibility-circular-rights-of-persons-with-disabilities-act-2016-and-rules-made-thereunder-mandatory-compliance-by-all-regulated-entities-dated-july-31-2025-_96862.html">SEBI's circular of 31 July 2025</a> makes digital accessibility mandatory for every SEBI-regulated entity, with audits.</li>
+              <li>RBI <a href="https://moneylife.in/article/supreme-court-mandates-barrierfree-banking-for-disabled-persons-rbi-issues-compliance-circular/77987.html">told banks and other regulated entities</a> on 14 August 2025 to comply with the judgment.</li>
+              <li><a href="https://guidelines.india.gov.in/new-features-of-gigw-3-0/">GIGW 3.0</a> requires government websites and apps to meet WCAG 2.1 Level AA.</li>
+            </ul>
+            <p class="note">Pahunch is a first check you can run on every change, before and between certified audits. It is not a certified accessibility audit, and an automated tool can't find every barrier.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="developers" class="developers" aria-labelledby="dev-title">
+      <div class="wrap">
+        <h2 id="dev-title">For developers</h2>
+        <div class="dev-grid">
+          <article>
+            <h3>Command line</h3>
+            <p>Check HTML files or URLs from your terminal. Needs Node.js 20 or later.</p>
+            <pre><code>npx --yes github:Ashish000011/rack-it-up-2026 page.html</code></pre>
+            <p>Add <code>--json</code> for machine-readable output, or <code>--fail-on=serious</code> to exit with an error when serious or critical issues are found.</p>
+          </article>
+          <article>
+            <h3>In CI</h3>
+            <p>Stop accessibility regressions before they ship. In a GitHub Actions job:</p>
+            <pre><code>- uses: actions/checkout@v4
+- run: npx --yes github:Ashish000011/rack-it-up-2026 \
+    dist/*.html --fail-on=serious</code></pre>
+          </article>
+          <article>
+            <h3>Open source</h3>
+            <p>The rules, fixes and screen-reader model are plain JavaScript modules with tests. Read them, or add a rule, on <a href="https://github.com/Ashish000011/rack-it-up-2026">GitHub</a>.</p>
+            <p>The colour-contrast and tap-target checks need a real browser, so they run on this website but not on the command line.</p>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Pahunch (<span lang="hi">पहुँच</span>, "reach" or "access") was built at Rack It Up 2026. The sample pages, banks and portals in it are fictional.</p>
+      <p>WCAG checks by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). <a href="https://github.com/Ashish000011/rack-it-up-2026">Source on GitHub</a>.</p>
+    </div>
+  </footer>
 </body>
 </html>
