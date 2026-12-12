@@ -181,7 +181,8 @@ async function check({ html, label, name = 'page', base = '' }) {
   renderListen();
   selectTab('issues');
   const r = state.before.result;
-  say(`Checked ${label}. Score ${r.score} out of 100, ${r.grade}. ${plural(r.issues.length, 'issue')}${r.blockers ? `, ${plural(r.blockers, 'blocker')}` : ''}.`);
+  say(r.empty ? `Checked ${label}. Nothing to check: the page has no text or controls.`
+    : `Checked ${label}. Score ${r.score} out of 100, ${r.grade}. ${plural(r.issues.length, 'issue')}${r.blockers ? `, ${plural(r.blockers, 'blocker')}` : ''}.`);
   ui.title.focus();
 }
 
@@ -315,6 +316,8 @@ function renderScorecard() {
     ? `<ul class="who-list">${r.who.map(w => `<li class="${w.blockers ? 'stopped' : ''}">${esc(w.label)}${w.blockers ? ' <span class="visually-hidden">(</span>· blocked<span class="visually-hidden">)</span>' : ''}</li>`).join('')}</ul>`
     : '<p>No one, as far as automated checks can tell.</p>';
   const axeNote = r.checks.axe ? '' : '<p class="note">The WCAG checks couldn\'t run here, so only the India rules ran.</p>';
+  // A page built by JavaScript arrives as an empty shell: a score of 100 would mean nothing.
+  const emptyNote = r.empty ? '<p class="note">The page has no text or controls. It probably builds itself with JavaScript, which Pahunch never runs, so a score would mean nothing. Open the page in your browser and check it with the bookmarklet instead.</p>' : '';
   const ai = state.ai;
   const aiSum = !a || !ai ? ''
     : ai.error ? `<p class="note">AI naming didn't work this time (${esc(ai.error)}), so these names are Pahunch's own guesses.</p>`
@@ -326,15 +329,15 @@ function renderScorecard() {
       </label>`;
   ui.scorecard.innerHTML = `
     <div class="score-main">
-      ${ring(r.score, r.grade, 'Score')}
+      ${r.empty ? '' : ring(r.score, r.grade, 'Score')}
       <div class="score-text">
-        <p class="grade ${cls}">${esc(r.grade)}</p>
-        <p class="score-sum">${esc(summaryLine(r))}</p>
+        <p class="grade ${r.empty ? '' : cls}">${r.empty ? 'Nothing to check' : esc(r.grade)}</p>
+        ${r.empty ? emptyNote : `<p class="score-sum">${esc(summaryLine(r))}</p>`}
         ${counts ? `<ul class="counts" aria-label="Issues by impact">${counts}</ul>` : ''}
         ${axeNote}
       </div>
     </div>
-    <div class="who"><h3>Who gets stopped</h3>${who}</div>
+    ${r.empty ? '' : `<div class="who"><h3>Who gets stopped</h3>${who}</div>`}
     ${a ? `<div class="after-score">
       <div class="pair">
         <div>${ring(r.score, r.grade, 'Before')}<span class="cap" aria-hidden="true">Before</span></div>
@@ -347,7 +350,8 @@ function renderScorecard() {
     ${aiChoice}
     <div class="actions">
       ${a ? '<button type="button" class="btn primary" id="download-fixed">Download the fixed page</button>'
-    : `<button type="button" class="btn primary" id="fix-btn"${fixable ? '' : ' disabled'}>Fix automatically${fixable ? ` (${plural(fixable, 'issue')})` : ''}</button>`}
+    : r.empty ? ''
+      : `<button type="button" class="btn primary" id="fix-btn"${fixable ? '' : ' disabled'}>Fix automatically${fixable ? ` (${plural(fixable, 'issue')})` : ''}</button>`}
       <button type="button" class="btn" id="download-report">Download report</button>
       <button type="button" class="btn" id="copy-report">Copy report as Markdown</button>
     </div>`;
@@ -365,7 +369,7 @@ const FILTERS = [
 function renderIssues() {
   const r = state.before.result;
   if (!r.issues.length) {
-    ui.issues.innerHTML = '<p>The automated checks found no issues on this page.</p>';
+    ui.issues.innerHTML = r.empty ? '<p>Nothing to check: the page has no text or controls.</p>' : '<p>The automated checks found no issues on this page.</p>';
     return;
   }
   const [, , test] = FILTERS.find(f => f[0] === state.filter) || FILTERS[0];
@@ -646,7 +650,7 @@ function reportMarkdown() {
     '# Pahunch accessibility report', '',
     `- Page: ${state.label}`,
     `- Checked: ${new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`,
-    `- Score: ${r.score}/100 (${r.grade})`,
+    r.empty ? '- Score: none. The page had no text or controls to check; it probably builds itself with JavaScript.' : `- Score: ${r.score}/100 (${r.grade})`,
     `- Issues: ${r.issues.length}, of which ${plural(r.blockers, 'blocker')} (${IMPACTS.map(k => `${r.counts[k]} ${k}`).join(', ')})`,
   ];
   if (a) L.push(`- After auto-fix: ${a.score}/100 (${a.grade}), ${plural(state.applied.length, 'change')}, ${state.applied.filter(x => x.needsInput).length} to check or finish`);
