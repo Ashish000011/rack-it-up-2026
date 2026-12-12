@@ -65,14 +65,10 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 
 ## Next steps, in order (keep this list current)
 
-If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (84 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
+If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (87 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
 
-1. **Fix two UI bugs the new screenshots showed** (not done yet):
-   - In `web/css/app.css`, the redesign's `p code, li code { white-space: nowrap; }` also hits `<pre><code>` inside issue cards (each card is an `li`), so long "After" code pushes the card into the preview. Add `pre code { white-space: inherit; }` right after it, and `min-width: 0` to `.issue`.
-   - In `web/js/engine/axe-map.js`, `input-button-name` has no plain wording, so raw axe text shows on `#sample=adaption-17`, the page the video uses. Add it to `AXE_PLAIN` like `button-name` (blocks: true). Also add plain wording for other common WCAG A/AA axe rules: svg-img-alt, role-img-alt, aria-command-name, aria-toggle-field-name, aria-required-attr, aria-allowed-attr, aria-valid-attr-value, aria-valid-attr, aria-roles, aria-required-children, aria-required-parent, aria-prohibited-attr, link-in-text-block, form-field-multiple-labels, th-has-data-cells, td-headers-attr, object-alt, area-alt, bypass, meta-refresh, blink, marquee, no-autoplay-audio, summary-name, css-orientation-lock. Test it in a new `test/axe-map.test.js`.
-   - Then `npm test`, and check `#sample=gov-scholarship+fix` with the AI-named issue open at 1440 and 375 px.
-2. **Retake the screenshots** (`node scripts/serve.js`, then `node scripts/screenshots.js`; it now also takes `web-address.png` and `adaption.png`) and commit them with the `scripts/screenshots.js` change. Add the two new shots to the README.
-3. **OxCode tasks 3 and 4** (see the OxCode section): review each push, deploy the Worker if it changed, and add both to the README's "Built with OxCode". Then set the README's test count to the new total (84 now).
+1. **Done (3:10 AM):** code in issue cards wraps again, 26 more axe-core checks have plain words, and the screenshots are retaken, including `web-address.png` and `adaption.png`. Still to do: add those two shots to the README.
+3. **OxCode tasks 3 and 4** (see the OxCode section): review each push, deploy the Worker if it changed, and add both to the README's "Built with OxCode". Then set the README's test count to the new total (87 now).
 4. **Deck** (`powershell -ExecutionPolicy Bypass -File .local\deck\build-deck.ps1`): set `$Tests` to the final count, re-tune the slide 7 crop (`Save-Crop "$Shots\ai-names.png" ...`) for the new screenshot, consider the Adaption screenshot on slide 8, rebuild, and check every PDF page for overflow. Then build Ashish's submission copy with `-OutDir` outside `docs/` and `-Email` set to both members' emails (Ashish has them). Never commit emails.
 5. **Second Adaption dataset** `indian_web_a11y_barriers`: use it only if the dashboard shows Success and it adds barrier types the first lacks; otherwise skip it.
 6. Test the live site on a phone-sized screen and a desktop.
