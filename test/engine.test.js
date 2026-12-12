@@ -172,3 +172,25 @@ test('the walkthrough reads what a screen reader would say', async () => {
   assert.equal(items.find(i => i.say === 'Button').problem, 'unlabelled');
   assert.equal(items.find(i => i.say === 'Next').problem, 'no-keyboard');
 });
+
+test('a UPI QR code or CAPTCHA marked as decoration is flagged, a decorative spinner is not', async () => {
+  const qr = await auditHtml(page('<h1>Pay with UPI</h1><img src="/img/upi-qr.png" alt=""><p>Scan to pay</p>'));
+  assert.ok(ids(qr).includes('image-hidden-informative'));
+  const captcha = await auditHtml(page('<img src="/generate-captcha.php" alt=""><label for="c">Enter the code</label><input id="c">'));
+  assert.ok(ids(captcha).includes('image-hidden-informative'));
+  const named = await auditHtml(page('<img src="/img/upi-qr.png" alt="UPI QR code to pay Ramesh Stores">'));
+  assert.ok(!ids(named).includes('image-hidden-informative'));
+  const spinner = await auditHtml(page('<img src="loading_spinner.gif" alt=""><p>Loading</p>'));
+  assert.ok(!ids(spinner).includes('image-hidden-informative'));
+});
+
+test('a button whose aria-label drops the words on it is flagged, one that keeps them is not', async () => {
+  const bad = await auditHtml(page('<form><label>PRAN <input name="pran"></label><button type="button" aria-label="Submit">Confirm Exit Request</button></form>'));
+  assert.ok(ids(bad).includes('label-not-in-name'));
+  assert.match(issue(bad, 'label-not-in-name').nodes[0].note, /Confirm Exit Request/i);
+  const good = await auditHtml(page('<a href="/s" aria-label="Read more about scholarships">Read more</a>'
+    + '<button aria-label="Close"><span aria-hidden="true">×</span></button>'
+    + '<button aria-label="Download PDF">Download <span class="sr-only">the annual report as</span> PDF</button>'
+    + '<button aria-label="Search"><svg><title>Magnifier</title></svg></button>'));
+  assert.ok(!ids(good).includes('label-not-in-name'), JSON.stringify(issue(good, 'label-not-in-name')?.nodes));
+});

@@ -179,6 +179,28 @@ function secondsIn(text) {
 
 const announced = el => Boolean(el.closest('[aria-live], [role="timer"], [role="status"], [role="alert"]'));
 const fmtSecs = s => (s < 60 ? `${s} seconds` : s % 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s / 60} minute${s === 60 ? '' : 's'}`);
+// A UPI QR code or a CAPTCHA, going by its file name, id or class.
+const INFORMATIVE_IMG_RE = /(?:^|[^a-z0-9])(captcha|qr(?:[-_ ]?code)?)(?:[^a-z0-9]|$)/i;
+// Class names sites use for text that only screen readers get.
+const SR_ONLY_RE = /(?:^|\s)(?:sr-only|visually-hidden|screen-reader-text|screenreader-only|sr-text|u-visually-hidden|hidden-accessible)(?:\s|$)/i;
+const wordsOf = text => String(text).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+// The words a sighted person sees on a control: its text, minus hidden parts, icons and
+// screen-reader-only text. Images add nothing, because what shows is a picture, not words.
+function shownWords(el) {
+  if (tagOf(el) === 'INPUT') return wordsOf(el.getAttribute('value') || '');
+  const walk = node => {
+    let out = '';
+    for (const n of node.childNodes) {
+      if (n.nodeType === 3) { out += n.nodeValue; continue; }
+      if (n.nodeType !== 1 || selfHidden(n) || ['SVG', 'IMG'].includes(tagOf(n)) || SR_ONLY_RE.test(n.getAttribute('class') || '')) continue;
+      out += ` ${walk(n)} `;
+    }
+    return out;
+  };
+  return wordsOf(walk(el));
+}
+
 const attrText = el => ['id', 'class', 'name', 'src', 'alt', 'title', 'aria-label', 'style'].map(a => el.getAttribute(a)).filter(Boolean).join(' ');
 
 export const RULES = [
@@ -395,6 +417,51 @@ export const RULES = [
         if (ac && ac !== 'on' && ac !== 'off') continue;
         const token = purposeOf(el);
         if (token) hits.push({ el, note: `Add autocomplete="${token}"`, data: { token } });
+      }
+      return hits;
+    },
+  },
+  {
+    id: 'image-hidden-informative',
+    title: 'A QR code or CAPTCHA is hidden from screen readers',
+    why: 'The image has an empty alt, which tells screen readers to skip it as decoration. Blind people never learn there is a UPI QR code to pay with, or a CAPTCHA in their way.',
+    impact: 'serious', blocks: false, who: ['blind'], wcag: ['1.1.1'],
+    law: [],
+    fix: 'Give the image alt text that says what it is, such as "UPI QR code to pay Rs 500 to Ramesh Stores" or "CAPTCHA image", and put the UPI ID or an audio or OTP option next to it.',
+    check(ctx) {
+      const hits = [];
+      for (const el of ctx.doc.querySelectorAll('img, input')) {
+        if (tagOf(el) === 'INPUT' && (el.getAttribute('type') || '').toLowerCase() !== 'image') continue;
+        const alt = el.getAttribute('alt');
+        const role = (el.getAttribute('role') || '').trim().toLowerCase();
+        const decorative = (alt !== null && !alt.trim()) || role === 'presentation' || role === 'none';
+        if (!decorative || isHidden(el) || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title')) continue;
+        const what = INFORMATIVE_IMG_RE.exec(['src', 'id', 'class', 'name'].map(a => el.getAttribute(a) || '').join(' '));
+        if (what) hits.push({ el, note: /captcha/i.test(what[1]) ? 'A CAPTCHA image with alt=""' : 'A QR code image with alt=""' });
+      }
+      return hits;
+    },
+  },
+  {
+    id: 'label-not-in-name',
+    title: 'A button\'s hidden name doesn\'t match the words on it',
+    why: 'Its aria-label replaces the words people see. Someone using voice control who says the words on the button gets nothing, and a screen reader announces a different name.',
+    impact: 'serious', blocks: false, who: ['motor', 'blind'], wcag: ['2.5.3'],
+    law: [], covers: ['label-content-name-mismatch'],
+    fix: 'Start the aria-label with the words shown on the button, or remove the aria-label so the visible words become its name.',
+    check(ctx) {
+      const hits = [];
+      const sel = 'button[aria-label], a[href][aria-label], input[aria-label], [role="button"][aria-label], [role="link"][aria-label], [role="tab"][aria-label], [role="menuitem"][aria-label]';
+      for (const el of ctx.doc.querySelectorAll(sel)) {
+        if (tagOf(el) === 'INPUT' && !/^(submit|button|reset)$/i.test(el.getAttribute('type') || '')) continue;
+        if (isHidden(el)) continue;
+        const shown = shownWords(el);
+        const named = wordsOf(el.getAttribute('aria-label'));
+        if (!named.length || shown.join('').length < 2) continue;
+        if (` ${named.join(' ')} `.includes(` ${shown.join(' ')} `)) continue;
+        // Only a clear mismatch: no word of three letters or more is shared.
+        if (shown.some(w => w.length >= 3 && named.includes(w))) continue;
+        hits.push({ el, note: `Shows "${shown.join(' ').slice(0, 40)}", but its name is "${el.getAttribute('aria-label').trim().slice(0, 40)}"` });
       }
       return hits;
     },
