@@ -29,6 +29,11 @@ const SHOTS = [
     prep: "document.querySelector('.issue-toggle').click(); document.querySelector('.issue-list').scrollIntoView()",
   },
   {
+    // The Hindi form after auto-fix: open the first issue with an AI-written name and show that name.
+    name: 'ai-names', hash: '#sample=gov-scholarship+fix', view: desktop, ready: '.ai-made',
+    prep: "const m = document.querySelector('.ai-made'); const card = m.closest('.issue'); const t = card.querySelector('.issue-toggle'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); card.scrollIntoView()",
+  },
+  {
     name: 'listen', hash: '#sample=gov-scholarship+listen', view: desktop, ready: '.transcript',
     prep: "document.querySelector('.tabs').scrollIntoView()",
   },

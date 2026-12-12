@@ -101,6 +101,8 @@ flowchart LR
 
 Pahunch's AI service (`ai-worker/`) is a Cloudflare Worker. For each image or icon that auto-fix can only guess a name for, the browser draws the picture to a small PNG and sends it with the text around it and clues from the page's code; the Worker asks Llama 4 Scout, a vision model on Cloudflare Workers AI. The Worker only answers Pahunch's own site, limits requests per minute, and caches answers for 30 days, so checking the same sample again uses no AI quota. Pahunch's rules (`web/js/engine/ai-names.js`) check every answer: they turn down vague names ("image", "click here"), file names, names that are too long and "decoration" on a button, keep a CAPTCHA's characters out, and set the name's language from its script, adding a `lang` attribute so the right voice reads it.
 
+![The Hindi scholarship form after auto-fix: the image button now has alt="आवेदन जमा करें" and lang="hi", marked "Named by AI: check it"](docs/screenshots/ai-names.png)
+
 We measure it on two test sets in `eval/`, with `node scripts/eval-ai.js` (full results: [eval/results.md](eval/results.md)):
 
 | Test set | Cases | Result |
