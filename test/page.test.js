@@ -100,6 +100,10 @@ async function withFetch(stub, run) {
   try { return await run(); } finally { globalThis.fetch = real; }
 }
 
+// A page fetch looks its host up first, and that lookup goes through the same stubbed fetch:
+// these are the page's own calls, without the DNS lookups.
+const pageCalls = seen => seen.filter(s => !String(s.url || s).includes('dns-query'));
+
 const htmlPage = (html = '<!doctype html><html lang="hi"><body><h1>आवेदन</h1></body></html>', type = 'text/html; charset=utf-8') =>
   new Response(html, { status: 200, headers: { 'Content-Type': type } });
 
@@ -119,12 +123,13 @@ test('a page comes back as its address and its HTML, and nothing else', async ()
   assert.equal(body.url, 'https://www.example.gov.in/apply');
   assert.match(body.html, /आवेदन/);
 
-  assert.equal(seen.length, 1);
-  assert.equal(seen[0].init.redirect, 'manual');
-  assert.equal(seen[0].init.credentials, 'omit');
-  assert.equal(seen[0].init.headers['User-Agent'], 'PahunchBot/1.0 (accessibility check; +https://ashish000011.github.io/rack-it-up-2026/)');
-  assert.equal(seen[0].init.headers.Accept, 'text/html,application/xhtml+xml');
-  assert.equal(JSON.stringify(seen[0].init.headers).includes('session=secret'), false, "the browser's cookies are never forwarded");
+  const calls = pageCalls(seen);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].init.redirect, 'manual');
+  assert.equal(calls[0].init.credentials, 'omit');
+  assert.equal(calls[0].init.headers['User-Agent'], 'PahunchBot/1.0 (accessibility check; +https://ashish000011.github.io/rack-it-up-2026/)');
+  assert.equal(calls[0].init.headers.Accept, 'text/html,application/xhtml+xml');
+  assert.equal(JSON.stringify(calls[0].init.headers).includes('session=secret'), false, "the browser's cookies are never forwarded");
 });
 
 test('redirects are followed, each Location checked, up to five', async () => {
@@ -137,7 +142,7 @@ test('redirects are followed, each Location checked, up to five', async () => {
   }, () => askPage({ url: 'https://www.example.gov.in/apply' }));
 
   assert.equal(res.status, 200);
-  assert.deepEqual(seen, ['https://www.example.gov.in/apply', 'https://www.example.gov.in/kyc', 'https://apply.example.gov.in/form']);
+  assert.deepEqual(pageCalls(seen), ['https://www.example.gov.in/apply', 'https://www.example.gov.in/kyc', 'https://apply.example.gov.in/form']);
   assert.equal((await res.json()).url, 'https://apply.example.gov.in/form', 'the final address is reported');
 });
 
@@ -152,7 +157,7 @@ test('a redirect to a private address is refused, not followed', async () => {
   const body = await res.json();
   assert.equal(body.error, 'bad_url');
   assert.match(body.reason, /redirected.*private or local/);
-  assert.equal(seen.length, 1, 'the private address was never fetched');
+  assert.equal(pageCalls(seen).length, 1, 'the private address was never fetched');
 });
 
 test('six redirects are too many', async () => {
@@ -264,4 +269,97 @@ test('at most 10 page fetches a minute for one IP', async () => {
   });
   assert.deepEqual(statuses.slice(0, 10), Array(10).fill(200));
   assert.equal(statuses[10], 429);
+});
+
+// ---- what the security review added --------------------------------------------------------
+
+test('a trailing dot cannot hide a private or local name', () => {
+  assert.match(refused('http://127.0.0.1./'), /private or local/);
+  assert.match(refused('http://10.1.2.3./'), /private or local/);
+  assert.match(refused('http://localhost./'), /localhost/);
+  assert.equal(accepted('https://example.gov.in./kyc'), 'https://example.gov.in./kyc', 'a public name with a trailing dot is the same public page');
+});
+
+test('reserved, documentation and multicast addresses are refused', () => {
+  const v4 = ['192.0.0.8', '192.0.2.5', '198.18.0.1', '198.19.255.254', '198.51.100.7', '203.0.113.9', '224.0.0.1', '239.255.255.250', '240.0.0.1', '255.255.255.255'];
+  for (const ip of v4) assert.match(refused(`http://${ip}/`), /private or local/);
+});
+
+test('names that only exist on a local or reserved network are refused', () => {
+  for (const name of ['metadata.google.internal', 'printer.local', 'router.home.arpa', 'intranet.lan', 'box.corp', 'site.test', 'nowhere.invalid', 'something.example']) {
+    assert.match(refused(`http://${name}/`), /private or reserved/);
+  }
+});
+
+// The DNS-over-HTTPS answer the service reads before it fetches a name.
+const dnsJson = (addrs, type = 1) => new Response(JSON.stringify({
+  Status: 0,
+  Answer: addrs.map(data => ({ name: 'x', type, TTL: 60, data })),
+}), { status: 200, headers: { 'Content-Type': 'application/dns-json' } });
+
+const isDns = url => String(url).includes('dns-query');
+const isV6 = url => String(url).includes('type=AAAA');
+
+test('a name that resolves to a private address is refused, not fetched', async () => {
+  const seen = [];
+  const res = await withFetch(async url => {
+    seen.push(String(url));
+    if (isDns(url)) return isV6(url) ? dnsJson([], 28) : dnsJson(['10.1.2.3']);
+    return htmlPage();
+  }, () => askPage({ url: 'https://kyc.hidden-target.example.net/apply' }));
+
+  assert.equal(res.status, 400);
+  const body = await res.json();
+  assert.equal(body.error, 'bad_url');
+  assert.match(body.reason, /private or local/);
+  assert.equal(pageCalls(seen).length, 0, 'the private address was never fetched');
+});
+
+test('a name that resolves to a public address is fetched', async () => {
+  const seen = [];
+  const res = await withFetch(async url => {
+    seen.push(String(url));
+    if (isDns(url)) return isV6(url) ? dnsJson(['2606:4700::1111'], 28) : dnsJson(['93.184.216.34']);
+    return htmlPage();
+  }, () => askPage({ url: 'https://public-target.example.net/kyc' }));
+
+  assert.equal(res.status, 200);
+  assert.equal(seen.filter(isDns).length, 2, 'both A and AAAA are looked up');
+  assert.equal(pageCalls(seen).length, 1);
+});
+
+test('a name whose lookup fails is still fetched, so a DNS hiccup cannot stop the demo', async () => {
+  const res = await withFetch(async url => {
+    if (isDns(url)) throw new Error('dns is down');
+    return htmlPage();
+  }, () => askPage({ url: 'https://no-lookup.example.net/' }));
+  assert.equal(res.status, 200);
+});
+
+test('a redirect to a name that resolves to a private address is refused', async () => {
+  const seen = [];
+  const res = await withFetch(async url => {
+    const u = String(url);
+    seen.push(u);
+    if (isDns(u)) {
+      if (!u.includes('hidden-redirect.example.net')) return isV6(u) ? dnsJson([], 28) : dnsJson(['93.184.216.34']);
+      return isV6(u) ? dnsJson([], 28) : dnsJson(['127.0.0.1']);
+    }
+    if (u.includes('start-page.example.net')) return new Response(null, { status: 302, headers: { Location: 'https://hidden-redirect.example.net/kyc' } });
+    return htmlPage();
+  }, () => askPage({ url: 'https://start-page.example.net/' }));
+
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).reason, /private or local/);
+  assert.equal(seen.filter(u => u.includes('hidden-redirect.example.net') && !isDns(u)).length, 0, 'the redirect target was never fetched');
+});
+
+test('a body that says it is over 4 MB is refused before it is read', async () => {
+  const res = await worker.fetch(new Request(PAGE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: ORIGIN, 'CF-Connecting-IP': '203.0.113.201', 'Content-Length': '5000000' },
+    body: JSON.stringify({ url: 'https://www.example.gov.in/' }),
+  }), {}, { waitUntil() {} });
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, 'too_big');
 });
