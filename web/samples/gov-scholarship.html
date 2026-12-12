@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>दिव्यांग छात्रवृत्ति आवेदन | Sample State Services Portal</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif; background: #f6f5ef; color: #1c2b1f; }
+  .demo-note { background: #fff4ce; color: #5c4400; font-size: 13px; padding: 6px 16px; text-align: center; }
+  .portal { display: flex; align-items: center; gap: 12px; background: #14532d; color: #fef3c7; padding: 12px 20px; }
+  .portal small { color: #d9e8d0; }
+  main { max-width: 640px; margin: 0 auto; padding: 8px 20px 30px; }
+  h1 { font-size: 24px; color: #14532d; }
+  h2 { font-size: 18px; margin-top: 26px; }
+  video { width: 100%; border-radius: 10px; background: #0f3d22; }
+  .apply { background: #fff; border-radius: 12px; padding: 4px 18px 20px; box-shadow: 0 4px 16px rgba(20, 83, 45, .1); }
+  .apply label { display: block; margin-top: 14px; font-weight: 600; }
+  .apply input[type=text], .apply input[type=tel], .apply select { width: 100%; padding: 10px; border: 1px solid #b9c7b4; border-radius: 8px; font: inherit; }
+  .note { font-size: 13px; color: #8c978a; }
+  footer { text-align: center; font-size: 13px; color: #6b766a; padding-bottom: 30px; }
+</style>
+</head>
+<body>
+<div class="demo-note">Fictional sample page made for the Pahunch demo. This is not a real government portal or scheme.</div>
+<header class="portal">
+  <img src="img/portal-logo.svg" alt="Sample State Services Portal" width="44" height="44">
+  <div><strong>Sample State Services Portal</strong><br><small>Department of Social Welfare (fictional)</small></div>
+</header>
+<main>
+  <h1>दिव्यांग छात्रवृत्ति योजना 2026-27</h1>
+  <p>कक्षा 9 से स्नातकोत्तर तक के दिव्यांग विद्यार्थी आवेदन कर सकते हैं। अंतिम तिथि: 31 जनवरी 2027।</p>
+  <h2>आवेदन कैसे करें</h2>
+  <video controls poster="img/video-poster.svg"></video>
+  <form class="apply">
+    <h2>आवेदन पत्र</h2>
+    <label>आवेदक का नाम *</label>
+    <input type="text" name="name">
+    <label>मोबाइल नंबर *</label>
+    <input type="tel" name="mobile">
+    <label>ज़िला *</label>
+    <select name="district">
+      <option>-- चुनें --</option>
+      <option>उत्तर ज़िला</option>
+      <option>दक्षिण ज़िला</option>
+    </select>
+    <label>दिव्यांगता का प्रकार *</label>
+    <select name="disability">
+      <option>-- चुनें --</option>
+      <option>दृष्टि बाधित</option>
+      <option>श्रवण बाधित</option>
+      <option>चलन बाधित</option>
+      <option>अन्य</option>
+    </select>
+    <label>UDID कार्ड अपलोड करें *</label>
+    <input type="file" name="udid">
+    <p class="note">* सभी फ़ील्ड अनिवार्य हैं</p>
+    <input type="image" src="img/submit-hi.svg" width="220" height="52">
+  </form>
+</main>
+<footer>Sample State Services Portal (fictional) · Made for the Pahunch demo</footer>
+</body>
+</html>

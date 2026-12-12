@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="120;url=payment-timeout.html">
+<title>Verify payment | Asha Bank SecurePay</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", sans-serif; background: #f3f0ea; color: #1f1d1a; }
+  .demo-note { background: #fff4ce; color: #5c4400; font-size: 13px; padding: 6px 16px; text-align: center; }
+  .sheet { max-width: 440px; margin: 24px auto; background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 8px 28px rgba(60, 40, 10, .12); }
+  .merchant { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #4a443c; }
+  h1 { font-size: 20px; margin: 16px 0 0; }
+  .amount { font-size: 30px; font-weight: 700; margin: 4px 0 10px; display: flex; align-items: center; gap: 2px; }
+  .fa-inr { display: inline-block; width: .6em; height: .85em; background: url(img/rupee.svg) center / contain no-repeat; }
+  .pay .fa-inr { filter: invert(1); width: .55em; height: .8em; vertical-align: -1px; }
+  .otp { display: flex; gap: 8px; margin: 12px 0 6px; }
+  .otp input { width: 44px; height: 52px; text-align: center; font-size: 22px; border: 1.5px solid #cbbfae; border-radius: 10px; }
+  .timer { color: #a39682; font-size: 13px; margin: 4px 0; }
+  .resend { color: #b5aa98; font-size: 13px; cursor: pointer; }
+  .warn { background: #fff4e5; border-radius: 10px; padding: 10px 12px; color: #7a4b00; margin-top: 14px; }
+  .pay { display: block; margin-top: 16px; background: #22a554; color: #fff; text-align: center; padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+  .secure { font-size: 12px; color: #a39682; display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="demo-note">Fictional sample page made for the Pahunch demo. Asha Bank and ChaiCart are not real.</div>
+<main class="sheet">
+  <div class="merchant"><img src="img/chaicart-logo.svg" alt="ChaiCart" width="32" height="32"> Paying ChaiCart</div>
+  <h1>Verify your payment</h1>
+  <p class="amount"><i class="fa fa-inr"></i>1,250.00</p>
+  <p>Enter the 6-digit OTP sent to your mobile number ending 4410.</p>
+  <div class="otp">
+    <input type="text" maxlength="1" onpaste="return false">
+    <input type="text" maxlength="1" onpaste="return false">
+    <input type="text" maxlength="1" onpaste="return false">
+    <input type="text" maxlength="1" onpaste="return false">
+    <input type="text" maxlength="1" onpaste="return false">
+    <input type="text" maxlength="1" onpaste="return false">
+  </div>
+  <p class="timer">OTP valid for 30 seconds</p>
+  <a class="resend" onclick="resendOtp()">Resend OTP</a>
+  <p class="warn">ओटीपी किसी के साथ साझा न करें। बैंक कभी भी फ़ोन पर ओटीपी नहीं माँगता।</p>
+  <a class="pay" onclick="pay()">Pay <i class="fa fa-inr"></i>1,250.00</a>
+  <p class="secure"><img src="img/lock.svg" width="14" height="14"> Secured by Asha Bank SecurePay</p>
+</main>
+<script>
+  const boxes = [...document.querySelectorAll('.otp input')];
+  boxes.forEach((box, i) => box.addEventListener('input', () => { if (box.value && boxes[i + 1]) boxes[i + 1].focus(); }));
+  function resendOtp() {}
+  function pay() { alert('Demo only: no payment is made.'); }
+</script>
+</body>
+</html>

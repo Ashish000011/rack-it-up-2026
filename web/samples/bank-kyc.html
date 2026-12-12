@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Open a savings account | Asha Bank</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", sans-serif; background: #eef2f8; color: #1d2433; }
+  .demo-note { background: #fff4ce; color: #5c4400; font-size: 13px; padding: 6px 16px; text-align: center; }
+  .top { display: flex; align-items: center; gap: 10px; background: #0b3d91; color: #fff; padding: 12px 20px; }
+  .bank-name { font-weight: 700; font-size: 18px; }
+  .tag { margin-left: auto; font-size: 13px; color: #c9d6f2; }
+  .card { max-width: 560px; margin: 20px auto; background: #fff; border-radius: 14px; padding: 22px 22px 26px; box-shadow: 0 6px 24px rgba(11, 61, 145, .12); }
+  .steps { font-size: 12px; color: #9aa3b5; text-transform: uppercase; letter-spacing: .6px; }
+  h1 { font-size: 22px; margin: 6px 0 4px; }
+  h2 { font-size: 16px; margin: 24px 0 8px; color: #0b3d91; }
+  .camera { height: 170px; border-radius: 12px; background: #1d2433; display: grid; place-items: center; }
+  .oval { width: 110px; height: 140px; border: 3px dashed #ffb300; border-radius: 50%; }
+  .icon-btn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: #ffb300; display: grid; place-items: center; margin: 10px auto 0; cursor: pointer; }
+  .hi { color: #444c5e; }
+  .upload { border: 2px dashed #c4cde0; border-radius: 10px; padding: 12px 14px; color: #56607a; }
+  .upload p { margin: 0 0 8px; }
+  .field { margin: 12px 0; }
+  .lbl { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=text], input[type=tel] { width: 100%; padding: 11px 12px; border: 1px solid #c4cde0; border-radius: 8px; font: inherit; }
+  .captcha-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .refresh { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; background: #eef2f8; }
+  .timer { font-size: 13px; color: #c0392b; }
+  .btn-primary { margin-top: 16px; background: #ff8a1f; color: #fff; text-align: center; font-weight: 700; padding: 13px; border-radius: 10px; cursor: pointer; }
+  .fine { font-size: 12px; color: #b0b7c6; margin-top: 14px; }
+  footer { text-align: center; font-size: 12px; color: #8a93a6; padding: 6px 0 30px; }
+</style>
+</head>
+<body>
+<div class="demo-note">Fictional sample page made for the Pahunch demo. Asha Bank is not a real bank.</div>
+<header class="top">
+  <img class="logo" src="img/asha-logo.svg" width="36" height="36">
+  <span class="bank-name">Asha Bank</span>
+  <span class="tag">Digital account opening</span>
+</header>
+<main class="card">
+  <div class="steps">Step 3 of 4 · Selfie and signature</div>
+  <h1>Open your savings account in 5 minutes</h1>
+  <p>Complete your digital KYC from home. Keep your Aadhaar and PAN card ready.</p>
+
+  <h2>Take a live selfie</h2>
+  <div class="camera"><div class="oval"></div></div>
+  <p>Look at the camera and blink twice so we know it's really you.</p>
+  <p class="hi">कैमरे की ओर देखें और दो बार पलक झपकाएँ।</p>
+  <button class="icon-btn camera" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d2433" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+
+  <h2>Upload your signature</h2>
+  <div class="upload">
+    <p>Sign on plain white paper and upload a clear photo of your signature.</p>
+    <input type="file" id="sig" accept="image/*" aria-label="Signature photo">
+  </div>
+
+  <h2>Your details</h2>
+  <form>
+    <div class="field"><div class="lbl">Full name (as on PAN)</div><input type="text" name="fullname"></div>
+    <div class="field"><div class="lbl">Mobile number</div><input type="tel" name="mobile"></div>
+    <div class="field"><input type="text" name="dob" placeholder="Date of birth (DD/MM/YYYY)"></div>
+    <div class="field"><input type="text" name="pincode" placeholder="PIN code"></div>
+    <div class="field">
+      <div class="lbl">Security check</div>
+      <div class="captcha-row">
+        <img class="captcha-img" src="img/captcha.svg" width="160" height="52">
+        <a href="#" class="refresh" onclick="newCaptcha(); return false;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b3d91" stroke-width="2.4"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></a>
+      </div>
+      <input type="text" name="captcha" placeholder="Enter the characters shown above">
+    </div>
+    <p class="timer">Session expires in <span id="countdown">0:45</span></p>
+    <div class="btn-primary" onclick="submitKyc()">Proceed</div>
+  </form>
+  <p class="fine">By proceeding you agree to the account terms and consent to Aadhaar-based verification.</p>
+</main>
+<footer>© 2026 Asha Bank (fictional) · Made for the Pahunch demo</footer>
+<script>
+  let left = 45;
+  const countdown = document.getElementById('countdown');
+  setInterval(() => {
+    left = Math.max(0, left - 1);
+    countdown.textContent = `0:${String(left).padStart(2, '0')}`;
+  }, 1000);
+  document.querySelector('[name="mobile"]').addEventListener('paste', e => e.preventDefault());
+  function newCaptcha() {}
+  function submitKyc() { alert('Demo only: nothing is submitted.'); }
+</script>
+</body>
+</html>
