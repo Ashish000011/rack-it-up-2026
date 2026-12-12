@@ -1,0 +1,450 @@
+[
+  {
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "rows": [
+      {
+        "id": "sample-bank-logo",
+        "group": "Sample pages",
+        "answer": {
+          "id": "sample-bank-logo",
+          "text": "Asha Bank logo",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Asha Bank logo"
+      },
+      {
+        "id": "sample-captcha",
+        "group": "Sample pages",
+        "answer": {
+          "id": "sample-captcha",
+          "text": "CAPTCHA image",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "CAPTCHA image"
+      },
+      {
+        "id": "sample-camera",
+        "group": "Sample pages",
+        "answer": {
+          "id": "sample-camera",
+          "text": "Take selfie",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Take selfie"
+      },
+      {
+        "id": "sample-captcha-refresh",
+        "group": "Sample pages",
+        "answer": {
+          "id": "sample-captcha-refresh",
+          "text": "Get new characters",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Get new characters"
+      },
+      {
+        "id": "sample-merchant-logo",
+        "group": "Sample pages",
+        "answer": {
+          "id": "sample-merchant-logo",
+          "text": "ChaiCart logo",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "ChaiCart logo"
+      },
+      {
+        "id": "sample-lock",
+        "group": "Sample pages",
+        "answer": {
+          "id": "sample-lock",
+          "text": "Secure payment",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Secure payment"
+      },
+      {
+        "id": "sample-portal-logo",
+        "group": "Sample pages",
+        "answer": {
+          "id": "sample-portal-logo",
+          "text": "पहुँच लोगो",
+          "lang": "hi",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": false,
+        "why": "wrong name",
+        "final": "पहुँच लोगो"
+      },
+      {
+        "id": "sample-hindi-submit",
+        "group": "Sample pages",
+        "answer": {
+          "id": "sample-hindi-submit",
+          "text": "आवेदन जमा करें",
+          "lang": "hi",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "आवेदन जमा करें"
+      },
+      {
+        "id": "icon-show-password",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-show-password",
+          "text": "Show password",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Show password"
+      },
+      {
+        "id": "icon-voice-search",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-voice-search",
+          "text": "Search by voice",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Search by voice"
+      },
+      {
+        "id": "icon-audio-captcha",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-audio-captcha",
+          "text": "Hear CAPTCHA",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Hear CAPTCHA"
+      },
+      {
+        "id": "icon-upload",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-upload",
+          "text": "Upload file",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Upload file"
+      },
+      {
+        "id": "icon-download",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-download",
+          "text": "Download statement",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Download statement"
+      },
+      {
+        "id": "icon-close",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-close",
+          "text": "Close",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Close"
+      },
+      {
+        "id": "icon-menu",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-menu",
+          "text": "Open menu",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Open menu"
+      },
+      {
+        "id": "icon-more-info",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-more-info",
+          "text": "More information",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "More information"
+      },
+      {
+        "id": "icon-share-receipt",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-share-receipt",
+          "text": "Share",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Share"
+      },
+      {
+        "id": "icon-print",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-print",
+          "text": "Print receipt",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Print receipt"
+      },
+      {
+        "id": "icon-back",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-back",
+          "text": "Go back",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Go back"
+      },
+      {
+        "id": "icon-search-hindi",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-search-hindi",
+          "text": "खोजें",
+          "lang": "hi",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "खोजें"
+      },
+      {
+        "id": "icon-home-hindi",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-home-hindi",
+          "text": "मुख पृष्ठ",
+          "lang": "hi",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "मुख पृष्ठ"
+      },
+      {
+        "id": "icon-mic-hindi",
+        "group": "Icons",
+        "answer": {
+          "id": "icon-mic-hindi",
+          "text": "बोलकर भेजें",
+          "lang": "hi",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "बोलकर भेजें"
+      },
+      {
+        "id": "words-verify-otp",
+        "group": "Words in images",
+        "answer": {
+          "id": "words-verify-otp",
+          "text": "Verify OTP",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Verify OTP"
+      },
+      {
+        "id": "words-pay-hindi",
+        "group": "Words in images",
+        "answer": {
+          "id": "words-pay-hindi",
+          "text": "भुगतान करें",
+          "lang": "hi",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "भुगतान करें"
+      },
+      {
+        "id": "words-proceed-hindi",
+        "group": "Words in images",
+        "answer": {
+          "id": "words-proceed-hindi",
+          "text": "आगे बढ़ें",
+          "lang": "hi",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "आगे बढ़ें"
+      },
+      {
+        "id": "words-tamil-submit",
+        "group": "Words in images",
+        "answer": {
+          "id": "words-tamil-submit",
+          "text": "சமர்ப்பிக்கவும்",
+          "lang": "ta",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "சமர்ப்பிக்கவும்"
+      },
+      {
+        "id": "words-bengali-apply",
+        "group": "Words in images",
+        "answer": {
+          "id": "words-bengali-apply",
+          "text": "আবেদন করুন",
+          "lang": "bn",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "আবেদন করুন"
+      },
+      {
+        "id": "words-helpline",
+        "group": "Words in images",
+        "answer": {
+          "id": "words-helpline",
+          "text": "Helpline 1800 123 4567",
+          "lang": "en",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": true,
+        "final": "Helpline 1800 123 4567"
+      },
+      {
+        "id": "words-last-date-hindi",
+        "group": "Words in images",
+        "answer": {
+          "id": "words-last-date-hindi",
+          "text": "नोटिस",
+          "lang": "hi",
+          "decorative": false,
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "cached": true
+        },
+        "pass": false,
+        "why": "wrong name",
+        "final": "नोटिस"
+      }
+    ],
+    "batchMs": [
+      561,
+      1619,
+      2976
+    ]
+  }
+]
