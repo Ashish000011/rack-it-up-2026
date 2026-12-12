@@ -39,3 +39,21 @@ test('the test set invented with Adaption keeps 69 of its 100 rows, and says why
   assert.equal(new Set(cases.map(c => normWords(c.expect) + c.lang)).size, cases.length, 'no duplicates');
   for (const c of [...CASES, ...cases]) assert.ok(existsSync(join(root, 'eval', 'images', `${c.id}.png`)), `${c.id} has a picture`);
 });
+
+test('a barrier row splits into its page and fragment, and scores against the planted barrier', async () => {
+  const { parseRow, wrapFragment, scoreRow } = await import('../eval/barriers.js');
+  const row = parseRow(JSON.stringify({ prompt: 'Page: Sahyadri Bank - Video KYC\n<form>\n<input name="pan">\n</form>', completion: ' no-label ' }), 7);
+  assert.deepEqual({ n: row.n, page: row.page, barrier: row.barrier }, { n: 7, page: 'Sahyadri Bank - Video KYC', barrier: 'no-label' });
+  assert.ok(row.html.startsWith('<form>'));
+  assert.equal(parseRow(JSON.stringify({ prompt: 'Page: A & B <form></form>', completion: 'none' }), 1).page, 'A & B');
+
+  const page = wrapFragment('A & B', '<meta http-equiv="refresh" content="30"><p>Hi</p>');
+  assert.match(page, /<title>A &amp; B<\/title>\n<meta http-equiv="refresh" content="30">\n<\/head>/);
+  assert.match(page, /<main>\n<p>Hi<\/p>\n<\/main>/);
+
+  const issue = (id, impact = 'serious', blocks = false) => ({ id, impact, blocks });
+  assert.equal(scoreRow({ barrier: 'no-label' }, [issue('label', 'critical', true)]).ok, true);
+  assert.equal(scoreRow({ barrier: 'no-label' }, [issue('image-alt')]).ok, false);
+  assert.equal(scoreRow({ barrier: 'none' }, [issue('input-purpose-missing', 'moderate'), issue('kyc-accessibility-help-missing', 'serious')]).ok, true);
+  assert.deepEqual(scoreRow({ barrier: 'none' }, [issue('label', 'critical', true)]).alarms, ['label']);
+});
