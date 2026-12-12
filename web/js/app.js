@@ -225,7 +225,7 @@ async function autoFix() {
   const a = state.after.result;
   const toCheck = state.applied.filter(x => x.needsInput).length;
   const aiSaid = state.ai ? (state.ai.error ? ' AI naming wasn\'t available, so Pahunch used its own guesses.' : ` AI wrote ${plural(state.ai.named, 'name')}.`) : '';
-  say(`Auto-fix made ${plural(state.applied.length, 'change')}. The score went from ${state.before.result.score} to ${a.score}.${aiSaid}${toCheck ? ` ${toCheck} of the changes need you to check or finish them.` : ''}`);
+  say(`Auto-fix made ${plural(state.applied.length, 'change')}. The score went from ${state.before.result.score} to ${a.score}.${aiSaid}${toCheck ? (toCheck === 1 ? ' 1 of the changes needs you to check or finish it.' : ` ${toCheck} of the changes need you to check or finish them.`) : ''}`);
   const next = $('#download-fixed');
   if (next) next.focus();
 }
@@ -341,7 +341,7 @@ function renderScorecard() {
         <span class="arrow" aria-hidden="true">→</span>
         <div>${ring(a.score, a.grade, 'After auto-fix')}<span class="cap" aria-hidden="true">After</span></div>
       </div>
-      <p><strong>Auto-fix: ${esc(a.grade)}${a.blockers ? `, ${plural(a.blockers, 'blocker')} left` : ', no blockers left'}.</strong> ${plural(state.applied.length, 'change')} made${needInput ? `; ${needInput} need you to check or finish them, marked "check the wording" below` : ''}. Download the fixed page to see every change.</p>
+      <p><strong>Auto-fix: ${esc(a.grade)}${a.blockers ? `, ${plural(a.blockers, 'blocker')} left` : ', no blockers left'}.</strong> ${plural(state.applied.length, 'change')} made${needInput ? `; ${needInput === 1 ? '1 needs you to check or finish it' : `${needInput} need you to check or finish them`}, marked "check the wording" below` : ''}. Download the fixed page to see every change.</p>
       ${aiSum}
     </div>` : ''}
     ${aiChoice}

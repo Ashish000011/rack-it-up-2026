@@ -41,9 +41,9 @@
 
 ### 1:30–2:05 · Fix it in one click, with AI
 
-**Show:** go back to **Issues**. Point at the ticked box **Let AI name the 2 images and icons that auto-fix can only guess at**, then click **Fix automatically**. Point at the before and after scores and the line **AI wrote 2 names**. Open **Buttons have no name** and point at the camera button's new name, **Take a photo**, marked **Named by AI: check it**.
+**Show:** go back to **Issues**. Point at the ticked box **Let AI name the 2 images and icons that auto-fix can only guess at**, then click **Fix automatically**. Point at the before and after scores and the line **Llama 4 Scout on Cloudflare Workers AI wrote 2 of 2 names**. Open **Buttons have no name** and point at the camera button's new name, **Take camera selfie**, marked **Named by AI: check it**.
 
-**Say:** "One click fixes most of it: labels, alt text, the Hindi language tag, an alternative to the blink test, an audio CAPTCHA and more time. For icons that rules can only guess at, AI looks at the picture and the text around it: this camera icon becomes 'Take a photo'. Pahunch's own rules check every name the AI writes, and mark it for a person to confirm. Then it checks the fixed page again: zero to ninety-six."
+**Say:** "One click fixes most of it: labels, alt text, the Hindi language tag, an alternative to the blink test, an audio CAPTCHA and more time. For icons that rules can only guess at, AI looks at the picture and the text around it: this camera icon becomes 'Take camera selfie'. Pahunch's own rules check every name the AI writes, and mark it for a person to confirm. Then it checks the fixed page again: zero to ninety-six."
 
 ### 2:05–2:30 · AI reads Hindi inside an image
 
