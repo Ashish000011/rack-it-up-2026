@@ -193,4 +193,11 @@ test('a button whose aria-label drops the words on it is flagged, one that keeps
     + '<button aria-label="Download PDF">Download <span class="sr-only">the annual report as</span> PDF</button>'
     + '<button aria-label="Search"><svg><title>Magnifier</title></svg></button>'));
   assert.ok(!ids(good).includes('label-not-in-name'), JSON.stringify(issue(good, 'label-not-in-name')?.nodes));
+  // Words under an icon count; Hindi words keep their vowel signs; a name in another script may be the same word.
+  const iconAndWord = await auditHtml(page('<button aria-label="Accessibility Options"><svg aria-hidden="true"></svg><p>More</p></button>'));
+  assert.ok(ids(iconAndWord).includes('label-not-in-name'));
+  const hindiBad = await auditHtml(page('<button aria-label="सबमिट">आगे बढ़ें</button>', { lang: 'hi' }));
+  assert.ok(ids(hindiBad).includes('label-not-in-name'));
+  const hindiGood = await auditHtml(page('<a href="/hi" aria-label="हिंदी में पढ़ें">हिंदी</a><a href="/hi2" aria-label="Change language to Hindi">हिंदी</a>'));
+  assert.ok(!ids(hindiGood).includes('label-not-in-name'), JSON.stringify(issue(hindiGood, 'label-not-in-name')?.nodes));
 });

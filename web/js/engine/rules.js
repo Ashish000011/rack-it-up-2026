@@ -183,12 +183,13 @@ const fmtSecs = s => (s < 60 ? `${s} seconds` : s % 60 ? `${Math.floor(s / 60)} 
 const INFORMATIVE_IMG_RE = /(?:^|[^a-z0-9])(captcha|qr(?:[-_ ]?code)?)(?:[^a-z0-9]|$)/i;
 // Class names sites use for text that only screen readers get.
 const SR_ONLY_RE = /(?:^|\s)(?:sr-only|visually-hidden|screen-reader-text|screenreader-only|sr-text|u-visually-hidden|hidden-accessible)(?:\s|$)/i;
-const wordsOf = text => String(text).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// Words, keeping the vowel signs of Indian scripts (\p{M}) inside them.
+const wordsOf = text => String(text).toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
 
 // The words a sighted person sees on a control: its text, minus hidden parts, icons and
 // screen-reader-only text. Images add nothing, because what shows is a picture, not words.
-function shownWords(el) {
-  if (tagOf(el) === 'INPUT') return wordsOf(el.getAttribute('value') || '');
+function shownText(el) {
+  if (tagOf(el) === 'INPUT') return el.getAttribute('value') || '';
   const walk = node => {
     let out = '';
     for (const n of node.childNodes) {
@@ -198,7 +199,7 @@ function shownWords(el) {
     }
     return out;
   };
-  return wordsOf(walk(el));
+  return walk(el).replace(/\s+/g, ' ').trim();
 }
 
 const attrText = el => ['id', 'class', 'name', 'src', 'alt', 'title', 'aria-label', 'style'].map(a => el.getAttribute(a)).filter(Boolean).join(' ');
@@ -455,13 +456,17 @@ export const RULES = [
       for (const el of ctx.doc.querySelectorAll(sel)) {
         if (tagOf(el) === 'INPUT' && !/^(submit|button|reset)$/i.test(el.getAttribute('type') || '')) continue;
         if (isHidden(el)) continue;
-        const shown = shownWords(el);
+        const text = shownText(el);
+        const shown = wordsOf(text);
         const named = wordsOf(el.getAttribute('aria-label'));
         if (!named.length || shown.join('').length < 2) continue;
         if (` ${named.join(' ')} `.includes(` ${shown.join(' ')} `)) continue;
+        // Words in one script and a name in another (हिंदी and "Hindi") may be the same word.
+        const scriptOf = words => (dominantScript(words.join(' '), 1) || { script: { name: 'Latin' } }).script.name;
+        if (scriptOf(shown) !== scriptOf(named)) continue;
         // Only a clear mismatch: no word of three letters or more is shared.
         if (shown.some(w => w.length >= 3 && named.includes(w))) continue;
-        hits.push({ el, note: `Shows "${shown.join(' ').slice(0, 40)}", but its name is "${el.getAttribute('aria-label').trim().slice(0, 40)}"` });
+        hits.push({ el, note: `Shows "${text.slice(0, 40)}", but its name is "${el.getAttribute('aria-label').trim().slice(0, 40)}"` });
       }
       return hits;
     },
