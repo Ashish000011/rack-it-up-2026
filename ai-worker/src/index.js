@@ -1,8 +1,12 @@
 // Pahunch AI: writes accessible names for images and icons that have none, for Pahunch's
-// auto-fix. It asks Gemma 4 on Adaption's hosted inference when an Adaption API key is set,
-// and Llama 4 Scout on Cloudflare Workers AI otherwise or if Adaption fails. Pahunch's own
-// rules check every answer before the app uses it, and the app falls back to its rule-based
-// fixes whenever this service is slow, down or out of quota.
+// auto-fix. It asks Llama 4 Scout on Cloudflare Workers AI. Pahunch's own rules check every
+// answer before the app uses it, and the app falls back to its rule-based fixes whenever this
+// service is slow, down or out of quota.
+//
+// Gemma 4 on Adaption's hosted inference is built in but off: on 12 Dec 2026 Adaption's API
+// answered every request from Cloudflare Workers with a bare 403, even one with no key, while
+// the same request from a PC got Adaption's normal reply. It is used only when ADAPTION = "on"
+// in wrangler.toml and an ADAPTION_API_KEY secret is set.
 //
 // POST /describe  { tasks: [{ id, kind, lang, page, context, hint, image? }], provider? }
 //   -> { results: [{ id, text, lang, decorative, provider, model, cached } | { id, error }] }
@@ -108,11 +112,11 @@ function messages(task) {
 async function askAdaption(task, env) {
   const res = await fetch(PROVIDERS.adaption.url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.ADAPTION_API_KEY}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.ADAPTION_API_KEY.trim()}`, 'User-Agent': 'pahunch-ai/1.0' },
     body: JSON.stringify({ model: PROVIDERS.adaption.model, messages: messages(task), max_tokens: 120, temperature: 0.1 }),
     signal: AbortSignal.timeout(ADAPTION_TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`adaption_${res.status}`);
+  if (!res.ok) throw new Error(`adaption_${res.status}: ${(await res.text()).slice(0, 200)}`);
   const data = await res.json();
   return data?.choices?.[0]?.message?.content ?? '';
 }
@@ -124,9 +128,10 @@ async function askCloudflare(task, env) {
 
 const ASK = { adaption: askAdaption, cloudflare: askCloudflare };
 
-// Adaption first when its key is set; a request can pin one provider, for comparing them.
+// Adaption first when it is switched on and has a key; a request can pin one provider, for
+// comparing them.
 export function providerOrder(env, pinned) {
-  const available = Object.keys(PROVIDERS).filter(p => p !== 'adaption' || env.ADAPTION_API_KEY);
+  const available = Object.keys(PROVIDERS).filter(p => p !== 'adaption' || (env.ADAPTION === 'on' && env.ADAPTION_API_KEY));
   if (pinned) return available.includes(pinned) ? [pinned] : [];
   return available;
 }
@@ -153,6 +158,7 @@ async function describe(task, env, ctx, order) {
       return { id: task.id, ...answer, provider, model, cached: false };
     } catch (e) {
       lastError = e;
+      console.log(`${provider} failed: ${String(e && e.message || e).slice(0, 400)}`);
     }
   }
   return { id: task.id, error: errorCode(lastError) };

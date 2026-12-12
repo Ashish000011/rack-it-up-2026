@@ -4,9 +4,9 @@
 
 Run on 2026-12-12 with `node scripts/eval-ai.js`.
 
-| Model | Right | Sample pages | Icons | Words in images | Indian-language cases | Fixed by Pahunch's checks | Turned down by the checks | Time per batch of 12 |
-|---|---|---|---|---|---|---|---|---|
-| Llama 4 Scout on Cloudflare Workers AI | **27/29 (93%)** | 7/8 | 14/14 | 6/7 | 8/10 | 0 | 0 | 1.6 s |
+| Model | Right | Sample pages | Icons | Words in images | Indian-language cases | Fixed by Pahunch's checks | Turned down by the checks | Time per batch of 12 | Answers from the cache |
+|---|---|---|---|---|---|---|---|---|---|
+| Llama 4 Scout on Cloudflare Workers AI | **27/29 (93%)** | 7/8 | 14/14 | 6/7 | 8/10 | 0 | 0 | not measured (cached) | 29 of 29 |
 
 ## Every case
 

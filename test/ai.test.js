@@ -134,9 +134,11 @@ test('the AI service reads JSON answers even when wrapped in prose or code fence
   assert.deepEqual(parseAnswer({ text: 'Logo', lang: 'english', decorative: 'yes' }), { text: 'Logo', lang: '', decorative: false });
 });
 
-test('the AI service asks Adaption first only when its key is set', () => {
+test('the AI service asks Adaption first only when it is switched on and has a key', () => {
   assert.deepEqual(providerOrder({}), ['cloudflare']);
-  assert.deepEqual(providerOrder({ ADAPTION_API_KEY: 'k' }), ['adaption', 'cloudflare']);
-  assert.deepEqual(providerOrder({ ADAPTION_API_KEY: 'k' }, 'cloudflare'), ['cloudflare']);
+  assert.deepEqual(providerOrder({ ADAPTION_API_KEY: 'k' }), ['cloudflare'], 'Adaption stays off without ADAPTION = on');
+  assert.deepEqual(providerOrder({ ADAPTION: 'on' }), ['cloudflare'], 'and without a key');
+  assert.deepEqual(providerOrder({ ADAPTION: 'on', ADAPTION_API_KEY: 'k' }), ['adaption', 'cloudflare']);
+  assert.deepEqual(providerOrder({ ADAPTION: 'on', ADAPTION_API_KEY: 'k' }, 'cloudflare'), ['cloudflare']);
   assert.deepEqual(providerOrder({}, 'adaption'), []);
 });

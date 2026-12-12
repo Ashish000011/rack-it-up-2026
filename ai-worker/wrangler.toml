@@ -12,3 +12,8 @@ binding = "AI"
 [[kv_namespaces]]
 binding = "CACHE"
 id = "97a57c29fcab405d99b0dde736cfcd73"
+
+# Gemma 4 on Adaption is off: Adaption's API turns away requests from Cloudflare Workers
+# (see src/index.js). Set to "on", with an ADAPTION_API_KEY secret, to try it again.
+[vars]
+ADAPTION = "off"

@@ -46,11 +46,11 @@ async function run(provider) {
   for (let i = 0; i < CASES.length; i += BATCH) {
     if (i) await sleep(PAUSE_MS);
     const { results, ms } = await ask(provider, CASES.slice(i, i + BATCH).map(taskOf));
-    times.push(ms);
+    if (results.every(r => !r.cached)) times.push(ms); // time only batches the AI really answered
     for (const r of results) answers.set(r.id, r);
   }
   const rows = CASES.map(c => ({ id: c.id, group: c.group, answer: answers.get(c.id) || null, ...score(c, answers.get(c.id)) }));
-  return { provider, model: rows.find(r => r.answer && r.answer.model)?.answer.model || '', rows, batchMs: times };
+  return { provider, model: rows.find(r => r.answer && r.answer.model)?.answer.model || '', rows, batchMs: times, cached: rows.filter(r => r.answer && r.answer.cached).length };
 }
 
 const pct = (n, d) => (d ? `${Math.round((100 * n) / d)}%` : '-');
@@ -63,16 +63,16 @@ function report(runs) {
   const L = ['# Pahunch AI naming: test results', '',
     `${CASES.length} unnamed images and icons, each sent the way the app sends them: the picture, the text around it, and clues from the page's code. A name counts as right only if it passes Pahunch's checks and says what the case's accepted answers say, in the right language. The cases are in [cases.js](cases.js) and the pictures in [images/](images/).`, '',
     `Run on ${new Date().toISOString().slice(0, 10)} with \`node scripts/eval-ai.js\`.`, '',
-    '| Model | Right | ' + groups.join(' | ') + ' | Indian-language cases | Fixed by Pahunch\'s checks | Turned down by the checks | Time per batch of 12 |',
-    '|---|---|' + groups.map(() => '---|').join('') + '---|---|---|---|'];
+    '| Model | Right | ' + groups.join(' | ') + ' | Indian-language cases | Fixed by Pahunch\'s checks | Turned down by the checks | Time per batch of 12 | Answers from the cache |',
+    '|---|---|' + groups.map(() => '---|').join('') + '---|---|---|---|---|'];
   for (const r of runs) {
     const right = r.rows.filter(x => x.pass).length;
     const g = groups.map(name => { const rs = r.rows.filter(x => x.group === name); return `${rs.filter(x => x.pass).length}/${rs.length}`; });
     const ind = r.rows.filter(x => indic.includes(x.id));
     const fixed = r.rows.filter(x => x.checked && x.checked.ok && x.checked.fixes.length).length;
     const down = r.rows.filter(x => x.checked && !x.checked.ok && x.answer && !x.answer.error).length;
-    const ms = r.batchMs.slice().sort((a, b) => a - b)[Math.floor(r.batchMs.length / 2)];
-    L.push(`| ${LABEL[r.provider] || r.provider} | **${right}/${r.rows.length} (${pct(right, r.rows.length)})** | ${g.join(' | ')} | ${ind.filter(x => x.pass).length}/${ind.length} | ${fixed} | ${down} | ${(ms / 1000).toFixed(1)} s |`);
+    const ms = r.batchMs.length ? r.batchMs.slice().sort((a, b) => a - b)[Math.floor(r.batchMs.length / 2)] : null;
+    L.push(`| ${LABEL[r.provider] || r.provider} | **${right}/${r.rows.length} (${pct(right, r.rows.length)})** | ${g.join(' | ')} | ${ind.filter(x => x.pass).length}/${ind.length} | ${fixed} | ${down} | ${ms === null ? 'not measured (cached)' : `${(ms / 1000).toFixed(1)} s`} | ${r.cached} of ${r.rows.length} |`);
   }
   L.push('', '## Every case', '', `| Case | Accepted | ${runs.map(r => LABEL[r.provider] || r.provider).join(' | ')} |`, `|---|---|${runs.map(() => '---|').join('')}`);
   for (const c of CASES) {
