@@ -109,6 +109,18 @@ test('KYC pages need accessibility help and a way to record needs', async () => 
   assert.ok(!ids(ok).includes('kyc-disability-field-missing'));
 });
 
+test('a page that only links to KYC, with two yes/no questions, is not a KYC form', async () => {
+  // Like a bank's home page: links to its Video KYC pages, and two consent pop-ups with radio buttons.
+  const yesNo = n => `<p>Do you agree?</p><label><input type="radio" name="${n}" value="yes"> Yes</label><label><input type="radio" name="${n}" value="no"> No</label>`;
+  const home = `<a href="/vkyc">Open a savings account (Video KYC)</a>${yesNo('nps')}${yesNo('agree')}`;
+  const r = await auditHtml(page(home));
+  assert.ok(!ids(r).includes('kyc-disability-field-missing'));
+  // Three real questions on a KYC page still count, radio groups included.
+  const form = `<form><label>Name <input></label><label>PAN <input></label>${yesNo('resident')}</form>`;
+  const kyc = await auditHtml(page(`${KYC}${form}`));
+  assert.ok(ids(kyc).includes('kyc-disability-field-missing'));
+});
+
 test('axe-core results come back in plain language with Indian references', async () => {
   const r = await auditHtml(page('<img src="photo-of-card.png">'));
   const i = issue(r, 'image-alt');

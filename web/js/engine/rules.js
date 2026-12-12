@@ -451,7 +451,20 @@ export const RULES = [
     check(ctx) {
       if (!ctx.kyc) return [];
       const fields = [...ctx.doc.querySelectorAll(FIELD_SELECTOR)].filter(el => tagOf(el) !== 'INPUT' || !NON_TEXT_INPUTS.has((el.getAttribute('type') || 'text').toLowerCase()) || /^(file|checkbox|radio)$/i.test(el.getAttribute('type') || ''));
-      if (fields.length < 3 || ACCESS_NEEDS_RE.test(ctx.text)) return [];
+      // Count questions, not inputs: radio buttons (or checkboxes) that share a name answer one
+      // question. Without this, two yes/no consent pop-ups on a bank's home page that only links
+      // to its KYC pages looked like a four-field KYC form.
+      const groups = new Set();
+      const questions = fields.filter(el => {
+        const type = (el.getAttribute('type') || '').toLowerCase();
+        const name = el.getAttribute('name');
+        if (tagOf(el) !== 'INPUT' || !/^(radio|checkbox)$/.test(type) || !name) return true;
+        const key = `${type}:${name}`;
+        if (groups.has(key)) return false;
+        groups.add(key);
+        return true;
+      });
+      if (questions.length < 3 || ACCESS_NEEDS_RE.test(ctx.text)) return [];
       return [{ el: ctx.doc.querySelector('form') || ctx.doc.querySelector('main') || ctx.doc.body }];
     },
   },
