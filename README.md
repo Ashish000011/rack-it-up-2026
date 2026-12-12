@@ -188,7 +188,7 @@ The colour-contrast and tap-target checks need a real browser, so they run on th
 - The screen-reader view is a simplified model of NVDA and TalkBack, and speech depends on the voices installed on your device.
 - Auto-fix inserts placeholders that need you, such as your real helpline number, a real audio CAPTCHA and a captions file. Pahunch marks these "check the wording".
 - AI names can be wrong, so each one is marked "Named by AI: check it". The AI can't read Odia yet (0 of 3 in our test set). The AI service runs on Cloudflare's free tier, which has a daily limit; when it runs out, Pahunch uses its rule-based fixes until the next day.
-- The bookmarklet needs pop-ups allowed, and a few sites block it. Pasting the page's HTML always works.
+- The bookmarklet needs pop-ups allowed, and a few sites block it. Pasting the page's HTML works when the HTML holds the page; a page that builds itself with JavaScript arrives empty, and Pahunch says "Nothing to check" rather than giving it a score.
 - The banks, merchants and portals in the samples are fictional.
 
 ## Credits
