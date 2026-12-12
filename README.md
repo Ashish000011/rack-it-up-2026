@@ -97,7 +97,7 @@ flowchart LR
 - **Screen-reader model** (`reader.js`): walks the page as NVDA or TalkBack would, announcing role, name and state for each control and using the effective `lang` of each line to choose the voice. The Web Speech API reads it aloud with an Indian English, Hindi or other Indian-language voice when the device has one.
 - **Auto-fix** (`fixes.js`): applies fixes to a fresh parse of the page as its author wrote it (scripts intact), then renders and checks the result again, so the "after" score is measured, not assumed. Low-contrast text is darkened until it meets the WCAG ratio that axe-core reports.
 - **AI naming** (`ai-names.js`, `web/js/ai.js`, `ai-worker/`): see [AI naming, measured](#ai-naming-measured).
-- **Tests**: 44 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, and the AI service's input checks. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
+- **Tests**: 73 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, and the AI service's input checks. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
 
 ## Rules, measured on pages Adaption invented
 
