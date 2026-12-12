@@ -1,0 +1,13 @@
+{
+  "name": "pahunch-ai",
+  "private": true,
+  "description": "Pahunch's AI service: writes accessible names for images and icons with Cloudflare Workers AI.",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,14 @@
+# Pahunch AI on Cloudflare Workers AI. Deploy with: npx wrangler deploy
+name = "pahunch-ai"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[ai]
+binding = "AI"
+
+# Caches answers for 30 days, so checking the same image again uses no AI quota.
+[[kv_namespaces]]
+binding = "CACHE"
+id = "97a57c29fcab405d99b0dde736cfcd73"
