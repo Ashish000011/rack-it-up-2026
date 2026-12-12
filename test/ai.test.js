@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { applyFixes, fixStatus } from '../web/js/engine/fixes.js';
 import { cssPath } from '../web/js/engine/dom.js';
-import { aiCandidates, buildTask, checkName, applyName, contextOf, hintsOf, kindOf } from '../web/js/engine/ai-names.js';
+import { aiCandidates, buildTask, checkName, applyName, contextOf, hintsOf, kindOf, langOfName } from '../web/js/engine/ai-names.js';
 import { cleanTask, parseAnswer, providerOrder, userPrompt } from '../ai-worker/src/index.js';
 
 const docOf = html => new JSDOM(html).window.document;
@@ -70,6 +70,14 @@ test('good AI names pass, and their language is found from the script', () => {
   const hi = checkName({ text: 'आवेदन जमा करें', lang: 'en' }, { kind: 'image-button' });
   assert.equal(hi.ok, true);
   assert.equal(hi.lang, 'hi');
+});
+
+test('a name keeps a more exact language when the script allows it', () => {
+  assert.equal(langOfName('अर्ज सादर करा', 'mr', 'en'), 'mr', 'Marathi, as the AI says');
+  assert.equal(langOfName('अर्ज सादर करा', 'hi', 'mr'), 'mr', 'the page language wins');
+  assert.equal(langOfName('আবেদন করুন', 'hi', 'as'), 'as', 'Assamese in Bengali script');
+  assert.equal(langOfName('आवेदन जमा करें', 'ta', 'en'), 'hi', 'a code that does not fit the script is ignored');
+  assert.equal(langOfName('Pay now', 'hi', 'hi'), 'en');
 });
 
 test('Pahunch fixes small slips in AI names', () => {

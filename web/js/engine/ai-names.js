@@ -149,8 +149,16 @@ export function checkName(answer, task) {
     text = 'CAPTCHA image';
     fixes.push('kept the CAPTCHA\'s characters out of the name');
   }
+  return { ok: true, text, lang: langOfName(text, answer.lang, task.lang), decorative: false, fixes };
+}
+
+// The script of the name sets its language. One script can write several languages
+// (Devanagari writes Hindi and Marathi), so keep the page's language, or else the AI's,
+// when it is written in that script.
+export function langOfName(text, aiLang, pageLang) {
   const ds = dominantScript(text, 2);
-  return { ok: true, text, lang: ds ? ds.script.lang : 'en', decorative: false, fixes };
+  if (!ds) return 'en';
+  return [primaryLang(pageLang), primaryLang(aiLang)].find(l => l && ds.script.langs.includes(l)) || ds.script.lang;
 }
 
 // Put a checked name on the element, marking its language if a voice for the page's own
