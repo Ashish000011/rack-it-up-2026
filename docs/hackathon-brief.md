@@ -25,6 +25,12 @@ All times are IST.
   - **OxCode is not compulsory.** It's only needed for the Best Build with OxCode prize, and any AI agent is fine (organizers, 6:30 PM and 7:03 PM). A 10 Dec post called the OxCode workshop "mandatory" and said projects are "expected to incorporate" its concepts; that conflicts with the pinned clarification and the later answers, so treat sponsor tools as optional.
   - OxCode perks: 70% off any plan with a promo code posted in Announcements, and a free upgrade until the hack ends for participants who review OxCode on the VS Code Marketplace. The OxCode workshop recording is on YouTube (link in Announcements).
   - Code of conduct: misconduct can mean immediate disqualification and a ban from future Karma Enterprises events.
+- **Organizer answers to our questions (WhatsApp, Sat 12 Dec, 8:17 PM):**
+  - **During the freeze** (Sun 6 PM to Wed 10 AM), redeploying the same code (same last commit, no code changes) to bring the demo back is fine. Don't push any new commits.
+  - **OxCode:** commits made with the OxCode agent count the same whether they come from the CLI or the VS Code extension.
+  - **Best Use of Adaption:** using Adaption meaningfully in the project counts, including Adaptive Data. Show clearly in the demo and the PPT how and where it's used. A deeper, more central use gives a better chance. The Adaption team judges this track.
+  - **Demo video:** an unlisted YouTube link or a Google Drive link are both fine, as long as anyone with the link can open it without asking for access.
+  - Full submissions only: no milestone-based submissions (organizer reply to another team, 7:29 PM).
 
 ## Basics
 
@@ -108,7 +114,7 @@ Who's on the panel (from the site): the organizer, plus engineers, product manag
   - Other AI tools may be used alongside it; the more you build with OxCode, the better your chances.
   - OxCode gives 10 free runs a day. For more, sign up at oxcode.ai and email hello@oxcode.ai.
 - **Best Use of Adaption** (optional track):
-  - Prize: $1,000 in Adaption credits, Builder access and Adaption goodies per member (perks worth $3,050+ per member, counting everyone's perks). Unstop says Adaption judges it from the final submissions; an earlier note said it's judged on Adaption's own leaderboard.
+  - Prize: $1,000 in Adaption credits, Builder access and Adaption goodies per member (perks worth $3,050+ per member, counting everyone's perks). The Adaption team judges it from the final submissions, and Adaptive Data counts (organizer answer, 12 Dec): show clearly in the demo and PPT how and where Adaption is used.
   - Adaption (adaptionlabs.ai) offers dataset tools ("Invent a Dataset", Adaptive Data) and fine-tuning (AutoScientist). Credits came via the 9 Dec workshop and the referral link on the site.
 - **Everyone who submits:** perks worth $2,050+ each: a certificate of participation, the $800 Fueler Digital Bundle, $1,250 in Adaption credits, 70% off OxCode and Rack'Em server discounts. The top 10 teams get 1 month of OxCode Starter, and the top 50 teams get free first-year .xyz domains.
 - **Lucky draw:** 3 participants win Unstop goodies. To enter, your team must submit and you must follow @karmaenterprises.in on Instagram.
