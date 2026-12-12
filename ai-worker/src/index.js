@@ -10,6 +10,9 @@
 //
 // POST /describe  { tasks: [{ id, kind, lang, page, context, hint, image? }], provider? }
 //   -> { results: [{ id, text, lang, decorative, provider, model, cached } | { id, error }] }
+// POST /page      { url } -> { url, html }
+//   Fetches a public page for the app, which cannot read another site's HTML itself because of
+//   CORS. http and https only, 10 fetches a minute per IP, 3 MB and 12 seconds at most.
 // GET  /          -> { ok, providers }
 
 export const PROVIDERS = {
@@ -29,6 +32,14 @@ const MAX_TEXT = 400;
 const RATE_PER_MINUTE = 60;          // tasks per IP per minute, per Worker instance
 const CACHE_SECONDS = 60 * 60 * 24 * 30;
 const ADAPTION_TIMEOUT_MS = 15_000;
+const PAGE_RATE_PER_MINUTE = 10;     // page fetches per IP per minute, per Worker instance
+const MAX_URL_CHARS = 2_000;
+const MAX_PAGE_BYTES = 3_000_000;    // bytes of HTML; a bigger page is refused, not truncated
+const PAGE_TIMEOUT_MS = 12_000;      // for the whole fetch, every redirect and the body
+const PAGE_REDIRECTS = 5;
+const SELF_HOST = 'pahunch-ai.pahunch.workers.dev';
+const PAGE_USER_AGENT = 'PahunchBot/1.0 (accessibility check; +https://ashish000011.github.io/rack-it-up-2026/)';
+const PAGE_ACCEPT = 'text/html,application/xhtml+xml';
 
 export const KINDS = {
   img: 'an image. Write its alt text.',
@@ -189,6 +200,157 @@ function json(body, status, headers) {
   return new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
+// ---- POST /page: fetch a public page for the app -------------------------------------------
+// The app cannot read another site's HTML itself, because the browser's CORS rules stop it, so
+// the Worker fetches the page and sends back only its address and its HTML: never the page's own
+// headers or cookies, and the browser's cookies and headers are never sent to the page.
+
+const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+
+// The IPv4 ranges Pahunch must never reach: 10/8, 127/8, 169.254/16, 172.16/12, 192.168/16,
+// 100.64/10 and 0/8 (which holds 0.0.0.0). The browser has already turned a written address
+// such as 2130706433 or 0x7f.1 into 127.0.0.1, so this catches those forms too.
+function blockedIpv4(host) {
+  const m = IPV4.exec(host);
+  if (!m) return false;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  return a === 0 || a === 10 || a === 127
+    || (a === 169 && b === 254)
+    || (a === 172 && b >= 16 && b <= 31)
+    || (a === 192 && b === 168)
+    || (a === 100 && b >= 64 && b <= 127);
+}
+
+// ::1, ::, fc00::/7 and fe80::/10. Only called for a hostname in brackets, so an ordinary domain
+// can never match. Every IPv6 literal is refused in the end, because no IPv6 address has a dot;
+// this check is what says why.
+function blockedIpv6(host) {
+  const h = host.replace(/^\[|\]$/g, '').toLowerCase();
+  if (h === '::' || h === '::1') return true;
+  if (/^f[cd]/.test(h)) return true;              // fc00::/7, unique local
+  return /^fe[89ab]/.test(h);                     // fe80::/10, link-local
+}
+
+// A page Pahunch may fetch: a public http or https address, on its default port, without a
+// username or password. Returns { ok: true, url } with the normalised address, or
+// { ok: false, reason } saying in plain words why it was refused.
+export function checkPageUrl(raw) {
+  const text = typeof raw === 'string' ? raw.trim() : '';
+  if (!text) return { ok: false, reason: 'send {"url": "<address>"} with an http or https address' };
+  if (text.length > MAX_URL_CHARS) return { ok: false, reason: `the address is longer than ${MAX_URL_CHARS} characters` };
+  let url;
+  try { url = new URL(text); } catch { return { ok: false, reason: 'that is not a valid web address' }; }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return { ok: false, reason: 'only http and https addresses can be checked' };
+  if (url.username || url.password) return { ok: false, reason: 'the address must not contain a username or password' };
+  if (url.port) return { ok: false, reason: 'the address must be on the default port' };
+  const host = url.hostname.toLowerCase();
+  if (host === 'localhost' || host.endsWith('.localhost')) return { ok: false, reason: 'localhost cannot be checked: Pahunch checks public pages' };
+  if (host === SELF_HOST) return { ok: false, reason: 'that is Pahunch\'s own AI service' };
+  if (host.startsWith('[') ? blockedIpv6(host) : blockedIpv4(host)) return { ok: false, reason: 'the address is on a private or local network' };
+  if (!host.includes('.')) return { ok: false, reason: 'the address must name a public website, such as example.gov.in' };
+  return { ok: true, url: url.href };
+}
+
+const pageHits = new Map();
+function pageOverLimit(ip) {
+  const now = Date.now();
+  const h = pageHits.get(ip);
+  if (!h || now > h.reset) { pageHits.set(ip, { count: 1, reset: now + 60_000 }); return false; }
+  h.count += 1;
+  return h.count > PAGE_RATE_PER_MINUTE;
+}
+
+class PageError extends Error {
+  constructor(code, status = 502, reason = '') {
+    super(reason || code);
+    this.code = code;
+    this.status = status;
+    this.reason = reason;
+  }
+}
+
+// Reads the body as a stream and stops as soon as it passes 3 MB, so a huge page is refused
+// instead of filling the Worker's memory. The charset comes from the Content-Type when
+// TextDecoder knows it, otherwise UTF-8.
+async function readHtml(res, contentType) {
+  if (!res.body) throw new PageError('fetch_failed');
+  const charset = /charset\s*=\s*"?([^";\s]+)/i.exec(contentType)?.[1];
+  let decoder;
+  try { decoder = new TextDecoder(charset || 'utf-8'); } catch { decoder = new TextDecoder('utf-8'); }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_PAGE_BYTES) {
+      await reader.cancel().catch(() => {});
+      throw new PageError('too_large');
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) { bytes.set(chunk, at); at += chunk.byteLength; }
+  return decoder.decode(bytes);
+}
+
+// fetch() with redirect: "manual" hands the redirect back, so Pahunch follows it itself and runs
+// checkPageUrl on every Location before following it. One signal covers every hop and the body,
+// so the 12 seconds are a total rather than a budget for each request.
+async function fetchPage(start, signal) {
+  let url = start;
+  for (let hop = 0; ; hop += 1) {
+    const res = await fetch(url, {
+      redirect: 'manual',
+      credentials: 'omit',
+      headers: { 'User-Agent': PAGE_USER_AGENT, Accept: PAGE_ACCEPT },
+      signal,
+    });
+    if (REDIRECT_STATUSES.has(res.status)) {
+      if (hop >= PAGE_REDIRECTS) throw new PageError('too_many_redirects');
+      const location = res.headers.get('Location');
+      if (!location) throw new PageError(`upstream_${res.status}`);
+      let next;
+      try { next = new URL(location, url).href; } catch { throw new PageError('bad_url', 400, 'the page redirected to an address that is not valid'); }
+      const checked = checkPageUrl(next);
+      if (!checked.ok) throw new PageError('bad_url', 400, `the page redirected to an address Pahunch cannot fetch: ${checked.reason}`);
+      url = checked.url;
+      continue;
+    }
+    if (!res.ok) throw new PageError(`upstream_${res.status}`);
+    const type = res.headers.get('Content-Type') || '';
+    const mime = type.split(';')[0].trim().toLowerCase();
+    if (mime !== 'text/html' && mime !== 'application/xhtml+xml') throw new PageError('not_html');
+    return { url, html: await readHtml(res, type) };
+  }
+}
+
+async function page(request, cors) {
+  const raw = await request.text();
+  if (raw.length > MAX_BODY) return json({ error: 'too_big' }, 413, cors);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ error: 'bad_url', reason: 'send a JSON body like {"url": "https://example.gov.in/kyc"}' }, 400, cors); }
+  const checked = checkPageUrl(body?.url);
+  if (!checked.ok) return json({ error: 'bad_url', reason: checked.reason }, 400, cors);
+
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (pageOverLimit(ip)) return json({ error: 'rate_limited' }, 429, cors);
+
+  const signal = AbortSignal.timeout(PAGE_TIMEOUT_MS);
+  try {
+    return json(await fetchPage(checked.url, signal), 200, cors);
+  } catch (e) {
+    if (e instanceof PageError) return json(e.reason ? { error: e.code, reason: e.reason } : { error: e.code }, e.status, cors);
+    if (signal.aborted || e?.name === 'TimeoutError' || e?.name === 'AbortError') return json({ error: 'timeout' }, 504, cors);
+    console.log(`page fetch failed: ${String(e && e.message || e).slice(0, 400)}`);
+    return json({ error: 'fetch_failed' }, 502, cors);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
@@ -200,6 +362,10 @@ export default {
     const { pathname } = new URL(request.url);
     if (request.method === 'GET' && pathname === '/') {
       return json({ ok: true, providers: providerOrder(env).map(p => ({ provider: p, model: PROVIDERS[p].model })) }, 200, cors);
+    }
+    if (request.method === 'POST' && pathname === '/page') {
+      if (!ALLOWED_ORIGINS.has(origin)) return json({ error: 'origin_not_allowed' }, 403, cors);
+      return page(request, cors);
     }
     if (request.method !== 'POST' || pathname !== '/describe') return json({ error: 'not_found' }, 404, cors);
     if (!ALLOWED_ORIGINS.has(origin)) return json({ error: 'origin_not_allowed' }, 403, cors);
