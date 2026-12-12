@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Pahunch checks its own home page
+        run: node bin/pahunch.js web/index.html --fail-on=minor
 
   deploy:
     needs: test

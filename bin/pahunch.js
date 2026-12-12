@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+// Pahunch on the command line: check HTML files or URLs, for use in a terminal or in CI.
+import { readFile, writeFile } from 'node:fs/promises';
+import { auditHtml, fixHtml } from '../lib/node.js';
+import { IMPACTS } from '../web/js/engine/audit.js';
+import { WHO } from '../web/js/engine/refs.js';
+
+const HELP = `Pahunch: accessibility checks for India's KYC, payment and government pages.
+
+Usage: pahunch [options] <file or URL>...
+
+Options:
+  --json             Print the results as JSON.
+  --fail-on=LEVEL    Exit with code 1 when an issue at LEVEL or worse is found, or any
+                     blocker: critical, serious (the default), moderate, minor or none.
+  --fix              Also write an auto-fixed copy of each file, as NAME.fixed.html.
+  -h, --help         Show this help.
+
+The colour-contrast and tap-target checks need a real browser, so they only run on
+the website: https://ashish000011.github.io/rack-it-up-2026/`;
+
+const args = process.argv.slice(2);
+const opts = { json: false, failOn: 'serious', fix: false, targets: [] };
+for (const a of args) {
+  if (a === '-h' || a === '--help') {
+    console.log(HELP);
+    process.exit(0);
+  } else if (a === '--json') opts.json = true;
+  else if (a === '--fix') opts.fix = true;
+  else if (a.startsWith('--fail-on=')) opts.failOn = a.slice('--fail-on='.length);
+  else if (a.startsWith('-')) usage(`Unknown option ${a}`);
+  else opts.targets.push(a);
+}
+if (!opts.targets.length) usage('Give at least one HTML file or URL to check.');
+if (opts.failOn !== 'none' && !IMPACTS.includes(opts.failOn)) usage(`--fail-on must be one of ${IMPACTS.join(', ')} or none.`);
+
+function usage(msg) {
+  console.error(`${msg}\n\n${HELP}`);
+  process.exit(2);
+}
+
+const color = process.stdout.isTTY && !process.env.NO_COLOR;
+const paint = (code, s) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
+const IMPACT_COLOR = { critical: '31;1', serious: '33;1', moderate: '33', minor: '2' };
+const worstAllowed = opts.failOn === 'none' ? -1 : IMPACTS.indexOf(opts.failOn);
+
+async function load(target) {
+  if (/^https?:\/\//i.test(target)) {
+    const res = await fetch(target, { headers: { 'user-agent': 'Pahunch accessibility checker' } });
+    if (!res.ok) throw new Error(`${target} answered ${res.status}`);
+    return { html: await res.text(), url: res.url || target };
+  }
+  return { html: await readFile(target, 'utf8'), url: undefined };
+}
+
+let failed = false;
+let errors = 0;
+const report = [];
+for (const target of opts.targets) {
+  let page;
+  try {
+    page = await load(target);
+  } catch (err) {
+    errors++;
+    console.error(`${target}: ${err.message}`);
+    continue;
+  }
+  const r = await auditHtml(page.html, page.url ? { url: page.url } : {});
+  const failing = r.issues.filter(i => i.blocks || (worstAllowed >= 0 && IMPACTS.indexOf(i.impact) <= worstAllowed));
+  if (failing.length && opts.failOn !== 'none') failed = true;
+
+  let fixedPath = '';
+  if (opts.fix && !page.url) {
+    const { html } = fixHtml(page.html, r.issues);
+    fixedPath = target.replace(/(\.html?)?$/i, '.fixed.html');
+    await writeFile(fixedPath, html);
+  }
+
+  if (opts.json) {
+    report.push({
+      target, score: r.score, grade: r.grade, blockers: r.blockers, counts: r.counts,
+      issues: r.issues.map(i => ({
+        id: i.id, source: i.source, title: i.title, impact: i.impact, blocks: i.blocks, why: i.why, fix: i.fix,
+        who: i.who, wcag: i.wcag.map(w => w.sc), law: i.law.map(l => l.label),
+        places: i.nodes.map(n => ({ path: n.path, snippet: n.snippet, note: n.note })),
+      })),
+      ...(fixedPath ? { fixed: fixedPath } : {}),
+    });
+    continue;
+  }
+
+  console.log(`\n${paint('1', target)}`);
+  console.log(`  Score ${r.score}/100 · ${r.grade} · ${r.issues.length} issue${r.issues.length === 1 ? '' : 's'}${r.blockers ? `, ${r.blockers} blocker${r.blockers === 1 ? '' : 's'}` : ''}`);
+  for (const i of r.issues) {
+    const mark = i.blocks ? paint('31;1', '✖') : '•';
+    console.log(`  ${mark} ${paint(IMPACT_COLOR[i.impact] || '0', i.impact.padEnd(8))} ${i.title} (${i.nodes.length} place${i.nodes.length === 1 ? '' : 's'}) ${paint('2', `[${i.id}]`)}`);
+    const where = i.nodes[0] && i.nodes[0].snippet.replace(/\s+/g, ' ').slice(0, 110);
+    if (where) console.log(`      ${paint('2', where)}`);
+    console.log(`      Fix: ${i.fix}`);
+  }
+  if (r.who.some(w => w.blockers)) console.log(`  Stopped: ${r.who.filter(w => w.blockers).map(w => WHO[w.key] || w.label).join('; ')}`);
+  if (fixedPath) console.log(`  Wrote an auto-fixed copy to ${fixedPath}`);
+}
+
+if (opts.json) console.log(JSON.stringify(report.length === 1 ? report[0] : report, null, 2));
+else console.log(`\nChecked ${opts.targets.length - errors} page${opts.targets.length - errors === 1 ? '' : 's'}.${failed ? ` Failing: issues at "${opts.failOn}" or worse, or blockers.` : ''}`);
+process.exit(errors ? 2 : failed ? 1 : 0);
