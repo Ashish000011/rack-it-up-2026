@@ -78,7 +78,7 @@ for (const target of opts.targets) {
 
   if (opts.json) {
     report.push({
-      target, score: r.score, grade: r.grade, blockers: r.blockers, counts: r.counts,
+      target, score: r.score, grade: r.grade, blockers: r.blockers, counts: r.counts, empty: r.empty,
       issues: r.issues.map(i => ({
         id: i.id, source: i.source, title: i.title, impact: i.impact, blocks: i.blocks, why: i.why, fix: i.fix,
         who: i.who, wcag: i.wcag.map(w => w.sc), law: i.law.map(l => l.label),
@@ -91,6 +91,7 @@ for (const target of opts.targets) {
 
   console.log(`\n${paint('1', target)}`);
   console.log(`  Score ${r.score}/100 · ${r.grade} · ${r.issues.length} issue${r.issues.length === 1 ? '' : 's'}${r.blockers ? `, ${r.blockers} blocker${r.blockers === 1 ? '' : 's'}` : ''}`);
+  if (r.empty) console.log(`  ${paint('33', 'Nothing to check:')} the page has no text or controls. It probably builds itself with JavaScript, which Pahunch never runs. Check it in a browser with the bookmarklet.`);
   for (const i of r.issues) {
     const mark = i.blocks ? paint('31;1', '✖') : '•';
     console.log(`  ${mark} ${paint(IMPACT_COLOR[i.impact] || '0', i.impact.padEnd(8))} ${i.title} (${i.nodes.length} place${i.nodes.length === 1 ? '' : 's'}) ${paint('2', `[${i.id}]`)}`);

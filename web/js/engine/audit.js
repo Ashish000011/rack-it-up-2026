@@ -24,6 +24,7 @@ export async function audit({ doc, source = '', axe = null, url = '' } = {}) {
   }
   const issues = merge(india, generic).sort(compareIssues);
   const score = scoreOf(issues);
+  const empty = isEmpty(doc, text);
   const blockers = issues.filter(i => i.blocks).length;
   return {
     issues,
@@ -33,9 +34,20 @@ export async function audit({ doc, source = '', axe = null, url = '' } = {}) {
     counts: Object.fromEntries(IMPACTS.map(k => [k, issues.filter(i => i.impact === k).length])),
     who: whoSummary(issues),
     kyc: ctx.kyc,
+    empty,
     checks: { india: true, axe: Boolean(axe) && !ctx.errors.some(e => e.startsWith('axe-core')) },
     errors: ctx.errors,
   };
+}
+
+// A page with almost no text and nothing to press or fill in: usually a page that builds itself
+// with JavaScript, fetched as the empty shell it starts as (scripts never run in Pahunch). It
+// scores 100 only because there is nothing to check, so the result says it's empty.
+const CONTROLS = 'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [role="link"], [onclick], [tabindex]';
+function isEmpty(doc, text) {
+  const root = doc.body || doc.documentElement;
+  if (!root) return true;
+  return text.trim().length < 20 && !root.querySelector(CONTROLS);
 }
 
 // Drop an axe-core issue when an India rule that covers that axe-core rule already reports

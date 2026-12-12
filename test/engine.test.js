@@ -121,6 +121,16 @@ test('a page that only links to KYC, with two yes/no questions, is not a KYC for
   assert.ok(ids(kyc).includes('kyc-disability-field-missing'));
 });
 
+test('a page that builds itself with JavaScript is reported as empty, not as perfect', async () => {
+  const shell = await auditHtml(page('<div id="root"></div><noscript>Enable JavaScript to run this app.</noscript><script src="/app.js"></script>'));
+  assert.equal(shell.empty, true);
+  const loading = await auditHtml(page('<app-root><img src="spinner.gif" alt=""></app-root>'));
+  assert.equal(loading.empty, true);
+  for (const body of ['<p>Apply for a scholarship. The last date is 31 December.</p>', '<a href="/kyc">KYC</a>', '<button>OK</button>']) {
+    assert.equal((await auditHtml(page(body))).empty, false, body);
+  }
+});
+
 test('axe-core results come back in plain language with Indian references', async () => {
   const r = await auditHtml(page('<img src="photo-of-card.png">'));
   const i = issue(r, 'image-alt');
