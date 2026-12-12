@@ -44,9 +44,11 @@ Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, bu
 ### Four ways to check a page
 
 - **Samples:** three fictional pages with real-world barriers planted in them (a bank KYC step, a card-payment OTP screen and a Hindi scholarship form), and **a page invented by Adaption**, a different one each time, which says which barrier Adaption planted and whether Pahunch found it.
-- **A web address:** type the address of any public page, such as a bank's account-opening page or a government portal, and Pahunch's own service fetches its HTML. The service takes only public http and https addresses on the default port, refuses local and private-network addresses (on every redirect too), and gives up at 3 MB or 25 seconds; the page's scripts never run. A link ending in `#url=<address>` checks a page as soon as it opens.
+- **A web address:** type the address of any public page, such as a bank's account-opening page or a government portal, and Pahunch's own service fetches its HTML. The service takes only public http and https addresses on the default port, refuses local and private-network addresses, including public names that point at one (on every redirect too), and gives up at 3 MB or 25 seconds; the page's scripts never run. A link ending in `#url=<address>` checks a page as soon as it opens.
 - **Paste HTML or open a file**, for a page you're building.
 - **Bookmarklet:** drag "Check with Pahunch" to your bookmarks bar, open any page (even one behind a login) and click it. Pahunch opens with a copy of that page's HTML; nothing is uploaded.
+
+![Pahunch's results for the real National Scholarship Portal home page, fetched through the web-address box: score 9 out of 100, blocked, because a button has no name and ten images have no text alternative](docs/screenshots/web-address.png)
 
 ## Who it's for
 
@@ -99,7 +101,7 @@ flowchart LR
 - **Auto-fix** (`fixes.js`): applies fixes to a fresh parse of the page as its author wrote it (scripts intact), then renders and checks the result again, so the "after" score is measured, not assumed. Low-contrast text is darkened until it meets the WCAG ratio that axe-core reports.
 - **AI naming** (`ai-names.js`, `web/js/ai.js`, `ai-worker/`): see [AI naming, measured](#ai-naming-measured).
 - **Its own page passes its own checks.** The look follows the yellow tactile paving that guides blind people on Indian pavements and metro platforms, and the type is Atkinson Hyperlegible Next, made by the Braille Institute for low-vision readers. Pahunch's home page scores 100 with Pahunch before every deploy, and axe-core finds no WCAG A or AA problems on the app in light or dark mode.
-- **Tests**: 84 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, the AI service's input checks and page fetch, and the web-address box. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
+- **Tests**: 112 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, the AI service's input checks, page fetch and security fixes, the web-address box, and the command line's exit codes and `--fail-on` levels. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
 
 ## Rules, measured on pages Adaption invented
 
@@ -116,6 +118,8 @@ We read every row against WCAG before trusting its label. 48 of the 61 pages lab
 Scored on Adaption's labels as given, before our review, it was 33 of 39 found and 18 of 61 passed.
 
 In the app, the sample **A page invented by Adaption** opens one of the 47 pages at random, checks it, and says which barrier Adaption planted and whether Pahunch found it ([try it](https://ashish000011.github.io/rack-it-up-2026/#sample=adaption); `#sample=adaption-17` always opens row 17).
+
+![The sample "A page invented by Adaption" on row 17, a broadband application: the note says Adaption planted a placeholder used as the only label and Pahunch found it, above the score and the list of issues](docs/screenshots/adaption.png)
 
 The pages also showed us two gaps, which we closed with new rules and tests: a UPI QR code or CAPTCHA marked as decoration with `alt=""`, which axe-core lets pass, and a button whose hidden name shares no words with what it shows (row 77 shows "Confirm Exit Request" but is named "Submit"). The one miss left is row 82, which accepts only a thumb impression; Pahunch's thumb rule looks for the reverse, a signature with no thumb option.
 
@@ -193,6 +197,8 @@ OxCode, the coding agent behind the Best Build with OxCode track, built these pa
 - **The GitHub Action** (`action.yml`, [docs/github-action.md](docs/github-action.md)) and the workflow that tests it on every push.
 - **The page fetch** (`POST /page` in `ai-worker/`), with its guards against reaching local and private addresses, and its tests.
 - **The "Check a web address" box**: the form, `fetchPage()` with a plain sentence for every error the service can send, `#url=` links that work while the page is open, a real page to try, and tests.
+- **A security review of the AI service** ([docs/security-review.md](docs/security-review.md)), with fixes and tests: an unexpected error still comes back as JSON the app can read, the rate-limit tables can't grow without end, a public name that resolves to a private address is refused (a DNS lookup before every fetch), and the page text in the AI prompt is marked as data, so a page can't pose as instructions. We reviewed it and deployed it on 13 December.
+- **Command-line tests** (`test/cli.test.js`) for what CI relies on: exit codes, the `--fail-on` levels, `--fix` and missing files.
 
 ## Limits
 
