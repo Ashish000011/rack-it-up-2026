@@ -16,7 +16,7 @@ export const PROVIDERS = {
   adaption: { model: 'gemma-4-31b-it', url: 'https://api.prod.adaptionlabs.ai/api/v1/chat/completions' },
   cloudflare: { model: '@cf/meta/llama-4-scout-17b-16e-instruct' },
 };
-const PROMPT_VERSION = 'v3';
+const PROMPT_VERSION = 'v4';
 const ALLOWED_ORIGINS = new Set([
   'https://ashish000011.github.io',
   'http://localhost:8080',
@@ -39,7 +39,9 @@ export const KINDS = {
 
 // v3: tested on the words-in-images cases invented with Adaption, v2 shortened labels ("Click
 // HERE to verify" became "Verify") and sometimes copied the page text instead of reading the
-// picture, so reading the picture's words exactly now comes first.
+// picture, so reading the picture's words exactly now comes first. v4: v3 sometimes gave the
+// image's file name ("helpline-banner") instead of reading its words, so clues from the code
+// are now only clues too.
 export const SYSTEM = [
   'You write accessible names for images and icons on Indian websites, for blind people who use screen readers and for people who use voice control.',
   'Reply with one JSON object and nothing else, like {"text": "Take selfie", "lang": "en", "decorative": false}.',
@@ -49,7 +51,7 @@ export const SYSTEM = [
   '3. A logo with no words: the organisation\'s name followed by "logo".',
   '4. A CAPTCHA (distorted letters or numbers to type): exactly "CAPTCHA image", never the characters.',
   '5. Anything else: what matters to someone filling in the form, in under 15 words.',
-  'The page text around the element is only a clue to what a picture without words means, or whose logo it is. Never copy a phrase from it into the name instead of reading the picture.',
+  'The text around the element and the clues from the page\'s code, such as a file name, only help with a picture that has no words: what it does, or whose logo it is. Never copy them into the name in place of reading the picture, and never give a file name as the name.',
   'Never start with "Image of", "Picture of" or "Icon of". If an image is only decoration, set "decorative" to true and "text" to "".',
 ].join('\n');
 

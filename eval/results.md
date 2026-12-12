@@ -8,7 +8,7 @@ Sample-page images, common icons placed where Indian bank and government pages u
 
 | Model | Right | Sample pages | Icons | Words in images | Indian-language cases | Fixed by the checks | Turned down by the checks |
 |---|---|---|---|---|---|---|---|
-| Llama 4 Scout on Cloudflare Workers AI | **26/29 (90%)** | 7/8 | 14/14 | 5/7 | 8/10 | 0 | 0 |
+| Llama 4 Scout on Cloudflare Workers AI | **28/29 (97%)** | 7/8 | 14/14 | 7/7 | 9/10 | 0 | 0 |
 
 ## Invented with Adaption: words in images, in 11 languages
 
@@ -16,17 +16,17 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 
 | Model | Read exactly | Character error rate | Indian languages, read exactly | English, read exactly |
 |---|---|---|---|---|
-| Llama 4 Scout on Cloudflare Workers AI | **61/69 (88%)** | 6.3% | 25/31 | 36/38 |
+| Llama 4 Scout on Cloudflare Workers AI | **63/69 (91%)** | 5.9% | 27/31 | 36/38 |
 
 | Language | Cases | Llama 4 Scout on Cloudflare Workers AI: read exactly | Llama 4 Scout on Cloudflare Workers AI: character error rate |
 |---|---|---|---|
-| Bengali | 5 | 4/5 | 4.8% |
+| Bengali | 5 | 5/5 | 0.0% |
 | Gujarati | 4 | 4/4 | 0.0% |
 | Hindi | 3 | 3/3 | 0.0% |
 | Kannada | 4 | 4/4 | 0.0% |
-| Malayalam | 5 | 3/5 | 4.5% |
+| Malayalam | 5 | 4/5 | 2.7% |
 | Marathi | 1 | 1/1 | 0.0% |
-| Odia | 3 | 0/3 | 79.2% |
+| Odia | 3 | 0/3 | 81.3% |
 | Punjabi | 4 | 4/4 | 0.0% |
 | Tamil | 1 | 1/1 | 0.0% |
 | Telugu | 1 | 1/1 | 0.0% |
@@ -36,7 +36,7 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 
 | Model | Time per batch of 12 | Answers from the service's cache |
 |---|---|---|
-| Llama 4 Scout on Cloudflare Workers AI | 6.0 s | 84 of 98 |
+| Llama 4 Scout on Cloudflare Workers AI | 4.1 s | 0 of 98 |
 
 ## Every hand-made case
 
@@ -45,7 +45,7 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | sample-bank-logo | `asha bank (or decoration)` | ✅ Asha Bank logo |
 | sample-captcha | `^captcha image$` | ✅ CAPTCHA image |
 | sample-camera | `\b(take\|capture\|click\|open\|start)\b.*\b(photo\|selfie\|picture\|camera)\b or ^selfie$` | ✅ Take selfie |
-| sample-captcha-refresh | `\b(new\|refresh\|reload\|another\|change\|regenerate)\b.*\b(code\|captcha\|image\|characters)\b or \b(refresh\|reload)\b` | ✅ Get new CAPTCHA |
+| sample-captcha-refresh | `\b(new\|refresh\|reload\|another\|change\|regenerate)\b.*\b(code\|captcha\|image\|characters)\b or \b(refresh\|reload)\b` | ✅ Get a new code |
 | sample-merchant-logo | `chaicart (or decoration)` | ✅ ChaiCart logo |
 | sample-lock | `secure\|lock\|padlock (or decoration)` | ✅ Secure payment |
 | sample-portal-logo | `portal\|sample state\|पोर्टल (or decoration)` | ❌ Department of Social Welfare logo (wrong name) |
@@ -63,14 +63,14 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | icon-back | `back\|previous\|return` | ✅ Go back |
 | icon-search-hindi | `खोज` | ✅ खोजें |
 | icon-home-hindi | `मुख्य\|होम\|घर\|पहला\|मुख\s?पृष्ठ` | ✅ मुख पृष्ठ |
-| icon-mic-hindi | `बोल\|आवाज़\|आवाज\|माइक` | ✅ बोलें |
+| icon-mic-hindi | `बोल\|आवाज़\|आवाज\|माइक` | ✅ बोलकर भेजें |
 | words-verify-otp | `^verify otp$` | ✅ Verify OTP |
 | words-pay-hindi | `भुगतान करें` | ✅ भुगतान करें |
 | words-proceed-hindi | `आगे बढ़ें` | ✅ आगे बढ़ें |
 | words-tamil-submit | `சமர்ப்பி` | ✅ சமர்ப்பிக்கவும் |
 | words-bengali-apply | `আবেদন` | ✅ আবেদন করুন |
-| words-helpline | `1800[\s-]?123[\s-]?4567` | ❌ helpline-banner (wrong name) |
-| words-last-date-hindi | `31 जनवरी\|31 january` | ❌ notice (wrong name) |
+| words-helpline | `1800[\s-]?123[\s-]?4567` | ✅ Helpline 1800 123 4567 |
+| words-last-date-hindi | `31 जनवरी\|31 january` | ✅ अंतिम तिथि: 31 जनवरी |
 
 ## Every case invented with Adaption
 
@@ -88,11 +88,11 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | [adaption-017](images/adaption-017.png) | Punjabi | ਨਵੀਨੀਕਰਨ ਲਈ ਅਪਲਾਈ ਕਰੋ | ✅ ਨਵੀਨੀਕਰਨ ਲਈ ਅਪਲਾਈ ਕਰੋ |
 | [adaption-018](images/adaption-018.png) | Gujarati | લાઇસન્સ નવીકરણ ફી | ✅ લાઇસન્સ નવીકરણ ફી |
 | [adaption-019](images/adaption-019.png) | Hindi | स्थिति | ✅ स्थिति |
-| [adaption-020](images/adaption-020.png) | Bengali | প্রবাসী পেনশন পোর্টাল | ❌ প্রবাসী পেনশন পোর্টাল লোগো (not the exact words) |
+| [adaption-020](images/adaption-020.png) | Bengali | প্রবাসী পেনশন পোর্টাল | ✅ প্রবাসী পেনশন পোর্টাল |
 | [adaption-021](images/adaption-021.png) | English | Review your policy coverage | ✅ Review your policy coverage |
 | [adaption-022](images/adaption-022.png) | Malayalam | സേവനം സജീവമാകുക | ❌ സേവനം സജീവമാക്കുക (not the exact words) |
 | [adaption-026](images/adaption-026.png) | Odia | ପରବର୍ତ୍ତୀ | ❌ ଦସ୍ତାବେଜ ଅପଲୋଡ୍ କରନ୍ତୁ (not the exact words) |
-| [adaption-027](images/adaption-027.png) | Odia | ଏବେ ଆବେଦନ କରନ୍ତୁ | ❌ ସକାଳ ସରକାର (not the exact words) |
+| [adaption-027](images/adaption-027.png) | Odia | ଏବେ ଆବେଦନ କରନ୍ତୁ | ❌ ସକାଳ ଛାତ୍ର ପୋଟାଲ (not the exact words) |
 | [adaption-028](images/adaption-028.png) | Telugu | అవుట్‌స్టాండింగ్ డ్యూస్ | ✅ అవుట్‌స్టాండింగ్ డ్యూస్ |
 | [adaption-029](images/adaption-029.png) | Punjabi | ਕਣਕ ਦਾ ਭਾਅ | ✅ ਕਣਕ ਦਾ ਭਾਅ |
 | [adaption-032](images/adaption-032.png) | English | Confirm | ✅ Confirm |
@@ -106,7 +106,7 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | [adaption-044](images/adaption-044.png) | Odia | ଯାଞ୍ଚ କରନ୍ତୁ | ❌ ଆପଲୋଡ୍ କରନ୍ତୁ (not the exact words) |
 | [adaption-047](images/adaption-047.png) | Malayalam | ചലാൻ നമ്പർ | ✅ ചലാൻ നമ്പർ |
 | [adaption-051](images/adaption-051.png) | Gujarati | અરજી સબમિટ કરતી વખતે | ✅ અરજી સબમિટ કરતી વખતે |
-| [adaption-052](images/adaption-052.png) | Malayalam | പെൻഷൻ തുക പരിശോധിക്കാൻ | ❌ പെൻഷൻ തുക പരിശോധിക്കുക (not the exact words) |
+| [adaption-052](images/adaption-052.png) | Malayalam | പെൻഷൻ തുക പരിശോധിക്കാൻ | ✅ പെൻഷൻ തുക പരിശോധിക്കാൻ |
 | [adaption-053](images/adaption-053.png) | Malayalam | നിങ്ങളുടെ ക്ലെയിം സ്ഥിതിഗതികൾ | ✅ നിങ്ങളുടെ ക്ലെയിം സ്ഥിതിഗതികൾ |
 | [adaption-054](images/adaption-054.png) | Kannada | ಲೋಡ್ ಮಾಡಿ | ✅ ಲೋಡ್ ಮಾಡಿ |
 | [adaption-057](images/adaption-057.png) | Marathi | महा रोजगार सेवा | ✅ महा रोजगार सेवा |
@@ -117,7 +117,7 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | [adaption-066](images/adaption-066.png) | English | Verify Identity | ✅ Verify Identity |
 | [adaption-067](images/adaption-067.png) | English | Verify Now | ✅ Verify Now |
 | [adaption-068](images/adaption-068.png) | English | Insufficient Balance | ✅ Insufficient Balance |
-| [adaption-069](images/adaption-069.png) | English | Verify Identity Now | ❌ security banner (not the exact words) |
+| [adaption-069](images/adaption-069.png) | English | Verify Identity Now | ❌ Security banner (not the exact words) |
 | [adaption-070](images/adaption-070.png) | English | Pay Now | ✅ Pay Now |
 | [adaption-071](images/adaption-071.png) | English | Skip/Proceed | ✅ Skip/Proceed |
 | [adaption-072](images/adaption-072.png) | English | Device not registered | ✅ Device not registered |

@@ -16,7 +16,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Asha Bank logo"
@@ -32,7 +32,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "CAPTCHA image"
@@ -48,7 +48,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Take selfie"
@@ -59,15 +59,15 @@
           "lang": "en",
           "answer": {
             "id": "sample-captcha-refresh",
-            "text": "Get new CAPTCHA",
+            "text": "Get a new code",
             "lang": "en",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
-          "final": "Get new CAPTCHA"
+          "final": "Get a new code"
         },
         {
           "id": "sample-merchant-logo",
@@ -80,7 +80,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "ChaiCart logo"
@@ -96,7 +96,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Secure payment"
@@ -112,7 +112,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": false,
           "why": "wrong name",
@@ -129,7 +129,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "आवेदन जमा करें"
@@ -145,7 +145,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Show password"
@@ -161,7 +161,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Use voice search"
@@ -177,7 +177,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Hear CAPTCHA"
@@ -193,7 +193,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Upload file"
@@ -209,7 +209,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Download statement"
@@ -225,7 +225,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Close"
@@ -241,7 +241,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Open menu"
@@ -257,7 +257,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "More information"
@@ -273,7 +273,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Share"
@@ -289,7 +289,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Print receipt"
@@ -305,7 +305,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Go back"
@@ -321,7 +321,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "खोजें"
@@ -337,7 +337,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "मुख पृष्ठ"
@@ -348,15 +348,15 @@
           "lang": "hi",
           "answer": {
             "id": "icon-mic-hindi",
-            "text": "बोलें",
+            "text": "बोलकर भेजें",
             "lang": "hi",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
-          "final": "बोलें"
+          "final": "बोलकर भेजें"
         },
         {
           "id": "words-verify-otp",
@@ -369,7 +369,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "Verify OTP"
@@ -385,7 +385,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "भुगतान करें"
@@ -401,7 +401,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "आगे बढ़ें"
@@ -417,7 +417,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "சமர்ப்பிக்கவும்"
@@ -433,7 +433,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "final": "আবেদন করুন"
@@ -444,16 +444,15 @@
           "lang": "en",
           "answer": {
             "id": "words-helpline",
-            "text": "helpline-banner",
+            "text": "Helpline 1800 123 4567",
             "lang": "en",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
-          "pass": false,
-          "why": "wrong name",
-          "final": "helpline-banner"
+          "pass": true,
+          "final": "Helpline 1800 123 4567"
         },
         {
           "id": "words-last-date-hindi",
@@ -461,16 +460,15 @@
           "lang": "hi",
           "answer": {
             "id": "words-last-date-hindi",
-            "text": "notice",
-            "lang": "en",
+            "text": "अंतिम तिथि: 31 जनवरी",
+            "lang": "hi",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
-          "pass": false,
-          "why": "wrong name",
-          "final": "notice"
+          "pass": true,
+          "final": "अंतिम तिथि: 31 जनवरी"
         },
         {
           "id": "adaption-002",
@@ -483,7 +481,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -500,7 +498,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -517,7 +515,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -534,7 +532,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -551,7 +549,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -568,7 +566,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -585,7 +583,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -602,7 +600,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -619,7 +617,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -636,7 +634,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -653,7 +651,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -670,7 +668,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -682,17 +680,16 @@
           "lang": "bn",
           "answer": {
             "id": "adaption-020",
-            "text": "প্রবাসী পেনশন পোর্টাল লোগো",
+            "text": "প্রবাসী পেনশন পোর্টাল",
             "lang": "bn",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
-          "pass": false,
-          "why": "not the exact words",
-          "cer": 0.23809523809523808,
-          "final": "প্রবাসী পেনশন পোর্টাল লোগো"
+          "pass": true,
+          "cer": 0,
+          "final": "প্রবাসী পেনশন পোর্টাল"
         },
         {
           "id": "adaption-021",
@@ -705,7 +702,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -722,7 +719,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": false,
           "why": "not the exact words",
@@ -735,12 +732,12 @@
           "lang": "or",
           "answer": {
             "id": "adaption-026",
-            "text": "ଦସ୍ତାବେଜ ଅପଲୋଡ୍ କରନ୍ତୁ",
+            "text": "ଦସ୍ତାବେଜ ଅପଲୋଡ୍ କରନ୍ତୁ।",
             "lang": "or",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": false,
           "why": "not the exact words",
@@ -753,17 +750,17 @@
           "lang": "or",
           "answer": {
             "id": "adaption-027",
-            "text": "ସକାଳ ସରକାର",
+            "text": "ସକାଳ ଛାତ୍ର ପୋଟାଲ",
             "lang": "or",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": false,
           "why": "not the exact words",
-          "cer": 0.875,
-          "final": "ସକାଳ ସରକାର"
+          "cer": 0.9375,
+          "final": "ସକାଳ ଛାତ୍ର ପୋଟାଲ"
         },
         {
           "id": "adaption-028",
@@ -776,7 +773,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -793,7 +790,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -810,7 +807,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -827,7 +824,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -844,7 +841,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -861,7 +858,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -878,7 +875,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -895,7 +892,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -912,7 +909,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -929,7 +926,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -946,7 +943,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": false,
           "why": "not the exact words",
@@ -964,7 +961,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -981,7 +978,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -993,17 +990,16 @@
           "lang": "ml",
           "answer": {
             "id": "adaption-052",
-            "text": "പെൻഷൻ തുക പരിശോധിക്കുക",
+            "text": "പെൻഷൻ തുക പരിശോധിക്കാൻ",
             "lang": "ml",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
-          "pass": false,
-          "why": "not the exact words",
-          "cer": 0.09090909090909091,
-          "final": "പെൻഷൻ തുക പരിശോധിക്കുക"
+          "pass": true,
+          "cer": 0,
+          "final": "പെൻഷൻ തുക പരിശോധിക്കാൻ"
         },
         {
           "id": "adaption-053",
@@ -1016,7 +1012,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1033,7 +1029,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1050,7 +1046,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1067,7 +1063,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1084,7 +1080,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1101,7 +1097,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1118,7 +1114,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1135,7 +1131,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1152,7 +1148,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1169,7 +1165,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1181,17 +1177,17 @@
           "lang": "en",
           "answer": {
             "id": "adaption-069",
-            "text": "security banner",
+            "text": "Security banner",
             "lang": "en",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": false,
           "why": "not the exact words",
           "cer": 0.7368421052631579,
-          "final": "security banner"
+          "final": "Security banner"
         },
         {
           "id": "adaption-070",
@@ -1204,7 +1200,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1221,7 +1217,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1238,7 +1234,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1255,7 +1251,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1272,7 +1268,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1289,7 +1285,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1306,7 +1302,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1323,7 +1319,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1340,7 +1336,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1357,7 +1353,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1374,7 +1370,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1391,7 +1387,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": true,
           "cer": 0,
@@ -1408,7 +1404,7 @@
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
-            "cached": true
+            "cached": false
           },
           "pass": false,
           "why": "not the exact words",
@@ -1655,10 +1651,17 @@
         }
       ],
       "batchMs": [
-        6013,
-        3344
+        2125,
+        8546,
+        3628,
+        6303,
+        4141,
+        7124,
+        2928,
+        3043,
+        13160
       ],
-      "cached": 84
+      "cached": 0
     }
   ]
 }

@@ -94,6 +94,11 @@ test('Pahunch turns down AI names that would not help', () => {
   assert.match(no({ text: '' }), /empty/);
   assert.match(no({ text: 'submit_btn_hi.png' }), /file name/);
   assert.match(no({ text: 'camera_icon' }), /file name/);
+  const file = (text, hint) => checkName({ text }, { kind: 'img', hint, context: '' });
+  assert.match(file('helpline-banner', 'file: helpline-banner.png').reason, /file name/);
+  assert.match(file('notice', 'file: notice.png; class: banner').reason, /file name/);
+  assert.equal(file('Aadhaar logo', 'file: aadhaar-logo.png').ok, true);
+  assert.equal(file('1800-123-4567', 'file: helpline.png').ok, true);
   assert.match(no({ text: 'Icon' }), /too vague/);
   assert.match(no({ text: 'Click here' }), /too vague/);
   assert.match(no({ text: 'This button opens the camera so that you can take a live selfie for KYC' }), /too long/);

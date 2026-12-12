@@ -141,7 +141,7 @@ export function checkName(answer, task) {
   }
   if (task.kind !== 'img') text = text.replace(/[.।]$/, '');
   if (!text) return { ok: false, reason: 'the AI gave an empty name' };
-  if (FILE_EXT.test(text) || (!/\s/.test(text) && /[_]/.test(text))) return { ok: false, reason: 'the AI gave a file name, not a name' };
+  if (FILE_EXT.test(text) || (!/\s/.test(text) && /[_]/.test(text)) || isFileName(text, task.hint)) return { ok: false, reason: 'the AI gave a file name, not a name' };
   if (VAGUE.test(text)) return { ok: false, reason: `"${text}" is too vague to tell anyone what it is` };
   const words = text.split(' ').length;
   if (task.kind === 'img' ? text.length > 150 : text.length > 60 || words > 8) return { ok: false, reason: 'the AI\'s name was too long' };
@@ -150,6 +150,14 @@ export function checkName(answer, task) {
     fixes.push('kept the CAPTCHA\'s characters out of the name');
   }
   return { ok: true, text, lang: langOfName(text, answer.lang, task.lang), decorative: false, fixes };
+}
+
+// "helpline-banner" or "notice" for an image in helpline-banner.png or notice.png: the AI copied
+// the file's name instead of reading the picture. A lower-case slug is never a name, and neither
+// is the file's name as written; "Aadhaar logo" for aadhaar-logo.png is fine.
+function isFileName(text, hint = '') {
+  if (/^(?=.*[a-z])[a-z0-9]+(?:[-_][a-z0-9]+)+$/.test(text)) return true;
+  return [...String(hint).matchAll(/(?:^|; )(?:file|image): ([^;]+)/g)].some(m => m[1].trim().replace(/\.[A-Za-z0-9]{2,5}$/, '') === text);
 }
 
 // The script of the name sets its language. One script can write several languages
