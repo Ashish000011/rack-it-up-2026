@@ -2,7 +2,7 @@
 // what comes back. The route is exercised with fetch stubbed out, so no test touches the network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { checkPageUrl } from '../ai-worker/src/index.js';
+import worker, { checkPageUrl, readHtml, untilAborted } from '../ai-worker/src/index.js';
 
 const accepted = raw => {
   const r = checkPageUrl(raw);
@@ -204,6 +204,20 @@ test('a fetch that runs out of time is a timeout', async () => {
   }, () => askPage({ url: 'https://www.example.gov.in/' }));
   assert.equal(res.status, 504);
   assert.equal((await res.json()).error, 'timeout');
+});
+
+test('a page that never finishes sending stops at the deadline', async () => {
+  // A body that sends one chunk and then nothing: reading it must still end when the signal fires.
+  const body = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('<!doctype html><p>slow')); } });
+  const started = Date.now();
+  await assert.rejects(
+    readHtml(new Response(body, { headers: { 'Content-Type': 'text/html' } }), 'text/html', AbortSignal.timeout(50)),
+    e => e.name === 'TimeoutError',
+  );
+  assert.ok(Date.now() - started < 2000, 'it gave up at the deadline, not later');
+  // A fetch that never answers stops at the deadline too, and one that answers in time is untouched.
+  await assert.rejects(untilAborted(new Promise(() => {}), AbortSignal.timeout(50)), e => e.name === 'TimeoutError');
+  assert.equal(await untilAborted(Promise.resolve('page'), AbortSignal.timeout(1000)), 'page');
 });
 
 test('a fetch that fails for another reason is fetch_failed', async () => {

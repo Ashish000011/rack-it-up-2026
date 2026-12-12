@@ -35,7 +35,7 @@ const ADAPTION_TIMEOUT_MS = 15_000;
 const PAGE_RATE_PER_MINUTE = 10;     // page fetches per IP per minute, per Worker instance
 const MAX_URL_CHARS = 2_000;
 const MAX_PAGE_BYTES = 3_000_000;    // bytes of HTML; a bigger page is refused, not truncated
-const PAGE_TIMEOUT_MS = 12_000;      // for the whole fetch, every redirect and the body
+const PAGE_TIMEOUT_MS = 25_000;      // for the whole fetch, every redirect and the body (UIDAI's portal takes about 20 s)
 const PAGE_REDIRECTS = 5;
 const SELF_HOST = 'pahunch-ai.pahunch.workers.dev';
 const PAGE_USER_AGENT = 'PahunchBot/1.0 (accessibility check; +https://ashish000011.github.io/rack-it-up-2026/)';
@@ -271,10 +271,26 @@ class PageError extends Error {
   }
 }
 
+// Settles like the promise, unless the signal fires first. Cloudflare doesn't stop a fetch's body
+// stream when its signal fires after the headers have arrived, so without this a site that sends
+// its page slowly held the request open for minutes, past the deadline.
+export function untilAborted(promise, signal) {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(signal.reason);
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(signal.reason);
+    signal.addEventListener('abort', stop, { once: true });
+    promise.then(
+      value => { signal.removeEventListener('abort', stop); resolve(value); },
+      error => { signal.removeEventListener('abort', stop); reject(error); },
+    );
+  });
+}
+
 // Reads the body as a stream and stops as soon as it passes 3 MB, so a huge page is refused
-// instead of filling the Worker's memory. The charset comes from the Content-Type when
-// TextDecoder knows it, otherwise UTF-8.
-async function readHtml(res, contentType) {
+// instead of filling the Worker's memory, or as soon as the signal fires. The charset comes from
+// the Content-Type when TextDecoder knows it, otherwise UTF-8.
+export async function readHtml(res, contentType, signal) {
   if (!res.body) throw new PageError('fetch_failed');
   const charset = /charset\s*=\s*"?([^";\s]+)/i.exec(contentType)?.[1];
   let decoder;
@@ -283,7 +299,14 @@ async function readHtml(res, contentType) {
   const chunks = [];
   let total = 0;
   for (;;) {
-    const { done, value } = await reader.read();
+    let step;
+    try {
+      step = await untilAborted(reader.read(), signal);
+    } catch (e) {
+      reader.cancel().catch(() => {});
+      throw e;
+    }
+    const { done, value } = step;
     if (done) break;
     total += value.byteLength;
     if (total > MAX_PAGE_BYTES) {
@@ -300,16 +323,16 @@ async function readHtml(res, contentType) {
 
 // fetch() with redirect: "manual" hands the redirect back, so Pahunch follows it itself and runs
 // checkPageUrl on every Location before following it. One signal covers every hop and the body,
-// so the 12 seconds are a total rather than a budget for each request.
+// so the 25 seconds are a total rather than a budget for each request.
 async function fetchPage(start, signal) {
   let url = start;
   for (let hop = 0; ; hop += 1) {
-    const res = await fetch(url, {
+    const res = await untilAborted(fetch(url, {
       redirect: 'manual',
       credentials: 'omit',
       headers: { 'User-Agent': PAGE_USER_AGENT, Accept: PAGE_ACCEPT },
       signal,
-    });
+    }), signal);
     if (REDIRECT_STATUSES.has(res.status)) {
       if (hop >= PAGE_REDIRECTS) throw new PageError('too_many_redirects');
       const location = res.headers.get('Location');
@@ -325,7 +348,7 @@ async function fetchPage(start, signal) {
     const type = res.headers.get('Content-Type') || '';
     const mime = type.split(';')[0].trim().toLowerCase();
     if (mime !== 'text/html' && mime !== 'application/xhtml+xml') throw new PageError('not_html');
-    return { url, html: await readHtml(res, type) };
+    return { url, html: await readHtml(res, type, signal) };
   }
 }
 
