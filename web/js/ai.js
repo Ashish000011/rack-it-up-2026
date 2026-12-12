@@ -2,6 +2,7 @@
 // (ai-worker/) to name it. Only the images and the text near them are sent, and only when
 // AI naming is on. Every answer is checked by engine/ai-names.js before it is used.
 export const AI_URL = 'https://pahunch-ai.pahunch.workers.dev/describe';
+export const PAGE_URL = AI_URL.replace(/\/describe$/, '/page');
 export const PROVIDER_LABEL = {
   adaption: 'Gemma 4 on Adaption',
   cloudflare: 'Llama 4 Scout on Cloudflare Workers AI',
@@ -96,4 +97,75 @@ export async function describeAll(tasks, timeoutMs = 30000) {
   }
   if (!out.length && lastError) throw lastError;
   return out;
+}
+
+/* ---------- Fetching a public page to check ---------- */
+// The browser can't read another site's HTML itself, so Pahunch's AI service fetches the page
+// and sends back only its final address and its HTML, with the page's scripts never run.
+
+// "example.gov.in/apply" becomes an https address; anything that already names a scheme
+// (https:, http:, ftp:, mailto:, javascript:) is left exactly as it was, so the form can
+// refuse it. A port is not a scheme: "example.gov.in:8443/kyc" still gets https://.
+export function withScheme(address) {
+  const text = String(address ?? '').trim();
+  if (!text) return '';
+  if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(text)) return text;
+  return `https://${text}`;
+}
+
+const PAGE_MESSAGES = new Map([
+  ['upstream_401', 'That site turned Pahunch away. Open the page and use the bookmarklet, or paste its HTML.'],
+  ['upstream_403', 'That site turned Pahunch away. Open the page and use the bookmarklet, or paste its HTML.'],
+  ['not_html', "That address isn't a web page."],
+  ['too_large', 'That page is over 3 MB, too big to fetch. Paste its HTML instead.'],
+  ['timeout', 'That site took too long to answer.'],
+  ['rate_limited', 'Too many pages at once. Wait a minute and try again.'],
+]);
+const BAD_URL = "That isn't a public web address Pahunch can fetch.";
+const PAGE_FAILED = "Pahunch couldn't fetch that page. Paste its HTML instead.";
+
+// One plain sentence for the person, for each code the service can send back.
+export function pageError(code, reason = '') {
+  if (code === 'bad_url') {
+    const why = String(reason || '').trim();
+    if (!why) return BAD_URL;
+    const sentence = why.charAt(0).toUpperCase() + why.slice(1);
+    return `${BAD_URL} ${/[.!?]$/.test(sentence) ? sentence : `${sentence}.`}`;
+  }
+  return PAGE_MESSAGES.get(code) || PAGE_FAILED;
+}
+
+function pageFailure(code, reason = '') {
+  const err = new Error(code);
+  err.code = code;
+  err.reason = reason;
+  return err;
+}
+
+// Ask the service for a public page. Resolves to { url, html }, the final address after any
+// redirects, or throws an Error whose `code` is the service's error code, or 'timeout' when
+// the service didn't answer in time, or 'network' when the request itself could not be made.
+export async function fetchPage(url, timeoutMs = 20000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let res;
+  try {
+    res = await fetch(PAGE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+      signal: ctrl.signal,
+    });
+  } catch (err) {
+    throw pageFailure(err && err.name === 'AbortError' ? 'timeout' : 'network');
+  } finally {
+    clearTimeout(timer);
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || typeof data.html !== 'string') {
+    const code = (data && typeof data.error === 'string' && data.error)
+      || (res.ok ? 'fetch_failed' : `upstream_${res.status}`);
+    throw pageFailure(code, data && typeof data.reason === 'string' ? data.reason : '');
+  }
+  return { url: typeof data.url === 'string' ? data.url : String(url), html: data.html };
 }

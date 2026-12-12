@@ -5,7 +5,7 @@ import { audit, IMPACTS } from './engine/audit.js';
 import { sanitizeDocument, resolvePath, INJECTED } from './engine/dom.js';
 import { applyFixes, fixStatus } from './engine/fixes.js';
 import { aiCandidates, buildTask, checkName, applyName, pageLangOf, AI_MAX } from './engine/ai-names.js';
-import { imageFor, describeAll, PROVIDER_LABEL } from './ai.js';
+import { imageFor, describeAll, PROVIDER_LABEL, fetchPage, pageError, withScheme } from './ai.js';
 import { readPage, LANG_NAMES } from './engine/reader.js';
 import { RULES } from './engine/rules.js';
 import { WHO, lawRefs } from './engine/refs.js';
@@ -44,6 +44,9 @@ const ui = {
   frames: { before: $('#frame-before'), after: $('#frame-after') },
   html: $('#html-input'),
   file: $('#file-input'),
+  url: $('#url-input'),
+  urlForm: $('#url-form'),
+  urlBtn: $('#url-check'),
 };
 
 const state = {
@@ -727,6 +730,55 @@ function listenForBookmarklet() {
   window.opener.postMessage('pahunch-ready', '*');
 }
 
+/* ---------- Checking a web address ---------- */
+
+function isHttpUrl(text) {
+  try {
+    const u = new URL(text);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+// Fetch a public page through Pahunch's own service and check it the way the bookmarklet does:
+// the address is the label, and the final address after redirects is the base, so the page's
+// own styles and images load in the preview.
+async function checkAddress(input) {
+  const address = withScheme(input);
+  if (!isHttpUrl(address)) {
+    fail(pageError('bad_url'));
+    ui.url.focus();
+    return;
+  }
+  const btn = ui.urlBtn;
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
+  say('Fetching the page…');
+  try {
+    const page = await fetchPage(address);
+    const url = /^https?:/i.test(page.url) ? page.url : address;
+    await check({ html: page.html, label: url, name: nameFromUrl(url), base: url });
+  } catch (err) {
+    fail(pageError(err && err.code, err && err.reason));
+  } finally {
+    btn.disabled = false;
+    btn.removeAttribute('aria-busy');
+  }
+}
+
+// A link such as #url=https%3A%2F%2Fexample.gov.in%2Fapply checks that address straight away.
+function openAddressLink() {
+  const m = /^#url=(.+)$/.exec(location.hash);
+  if (!m) return;
+  let address = m[1];
+  try { address = decodeURIComponent(address); } catch { /* keep it as written */ }
+  ui.url.value = address;
+  history.replaceState(null, '', location.pathname + location.search);
+  checkAddress(address);
+}
+
 /* ---------- Wiring ---------- */
 
 async function runSample(name, btn, { fix = false, tab = '' } = {}) {
@@ -748,6 +800,11 @@ async function runSample(name, btn, { fix = false, tab = '' } = {}) {
 
 function wire() {
   for (const btn of $$('.sample')) btn.addEventListener('click', () => runSample(btn.dataset.sample, btn));
+
+  ui.urlForm.addEventListener('submit', e => {
+    e.preventDefault();
+    checkAddress(ui.url.value);
+  });
 
   $('#own-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -879,3 +936,4 @@ function openDeepLink() {
 }
 addEventListener('hashchange', openDeepLink);
 openDeepLink();
+openAddressLink();

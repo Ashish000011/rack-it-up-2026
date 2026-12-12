@@ -122,6 +122,14 @@ textarea { width: 100%; min-height: 150px; resize: vertical; padding: 12px; bord
 .or { color: var(--muted); }
 .file-btn { cursor: pointer; }
 input[type="file"]:focus-visible + .file-btn, .file-btn:has(+ input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Checking a web address: stacked and full width on a phone, side by side from 600px. */
+.url-check { margin: 0 0 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.url-check label { font-weight: 700; display: block; }
+.url-row { display: grid; gap: 10px; }
+.url-row input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+.url-row input::placeholder { color: var(--muted); opacity: 1; }
+.url-row input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.url-row .btn { width: 100%; }
 .bookmarklet { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
 .bookmarklet summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 .bookmarklet p { margin: 10px 0 0; font-size: .95rem; }
@@ -255,6 +263,11 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var
 .dev-grid pre { background: var(--surface-2); margin: 8px 0 12px; }
 
 .site-footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: .92rem; }
+
+@media (min-width: 600px) {
+  .url-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .url-row .btn { width: auto; }
+}
 
 @media (min-width: 760px) {
   .rules-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
