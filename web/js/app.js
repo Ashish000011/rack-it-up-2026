@@ -635,7 +635,7 @@ function listenForBookmarklet() {
 
 /* ---------- Wiring ---------- */
 
-async function runSample(name, btn) {
+async function runSample(name, btn, { fix = false, tab = '' } = {}) {
   if (!SAMPLES[name]) return;
   if (btn) btn.setAttribute('aria-busy', 'true');
   try {
@@ -643,6 +643,8 @@ async function runSample(name, btn) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`the server answered ${res.status}`);
     await check({ html: await res.text(), label: SAMPLES[name], name, base: url });
+    if (fix && state.name === name) await autoFix();
+    if (tab && state.name === name) selectTab(tab);
   } catch (err) {
     fail(`Couldn't load the sample: ${(err && err.message) || err}.`);
   } finally {
@@ -762,10 +764,13 @@ renderRules();
 wire();
 selectTab('issues');
 listenForBookmarklet();
-// Links such as #sample=bank-kyc open straight into a sample's results.
+// Links such as #sample=bank-kyc open straight into a sample's results. Add +fix to apply
+// auto-fix too, and +listen or +page to open that tab: #sample=card-otp+fix+listen.
 function openDeepLink() {
-  const m = /^#sample=([\w-]+)$/.exec(location.hash);
-  if (m && SAMPLES[m[1]]) runSample(m[1], $(`.sample[data-sample="${m[1]}"]`));
+  const m = /^#sample=([\w-]+)((?:\+(?:fix|listen|page|issues))*)$/.exec(location.hash);
+  if (!m || !SAMPLES[m[1]]) return;
+  const flags = m[2].split('+').filter(Boolean);
+  runSample(m[1], $(`.sample[data-sample="${m[1]}"]`), { fix: flags.includes('fix'), tab: flags.find(f => f !== 'fix') || '' });
 }
 addEventListener('hashchange', openDeepLink);
 openDeepLink();
