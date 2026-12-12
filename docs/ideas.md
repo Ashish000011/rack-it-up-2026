@@ -1,6 +1,8 @@
 # Idea shortlist
 
-These are not final. Ashish picks.
+> **Final choice (12 Dec):** we built **Pahunch**, accessibility checks for Indian KYC, payment and government pages, instead of the ideas below. See the [README](../README.md). These ideas were dropped because many other teams and AI assistants reach them first; the MSME dues idea was dropped after we found about 20 similar 2026 projects on GitHub.
+
+This was the first shortlist, written before the hack started.
 
 What wins here: judges open the live link and try it within seconds. So we want:
 - a clear real problem (impact)
