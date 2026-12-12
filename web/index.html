@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pahunch: accessibility checks for India's KYC and payment pages</title>
   <meta name="description" content="Pahunch finds the barriers that stop blind and disabled people on Indian KYC, payment and government web pages, plays the page the way a screen reader user hears it, and fixes most problems automatically. Everything runs in your browser.">
-  <meta name="theme-color" content="#0b5d4b">
+  <meta name="theme-color" content="#ffd400" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161613" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -29,18 +31,25 @@
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">Can a blind person open a bank account on your website?</h1>
+          <p class="lede">Pahunch finds the barriers that lock disabled people out of Indian KYC, payment and government journeys, lets you hear your page the way a screen reader user does, and fixes most of the problems for you.</p>
+          <p class="hero-cta"><a class="btn primary big" href="#check">Check a page</a> <a class="btn big" href="#sample=bank-kyc">See a sample result</a></p>
+          <p class="privacy">The checks run in your browser, and the pages you check stay on your device. Only AI naming sends anything out: the unnamed images and the text near them. It is off for your own pages until you turn it on.</p>
+        </div>
+        <div class="hero-tile" aria-hidden="true">
+          <span class="hero-word" lang="hi">पहुँच</span>
+          <span class="hero-gloss">pahunch: reach, access</span>
+        </div>
+      </div>
       <div class="wrap">
-        <p class="eyebrow">Accessibility checks for India's KYC, payment and government pages</p>
-        <h1 id="hero-title">Can a blind person open a bank account on your website?</h1>
-        <p class="lede">Pahunch finds the barriers that lock disabled people out of Indian KYC, payment and government journeys, lets you hear your page the way a screen reader user does, and fixes most of the problems for you.</p>
         <ul class="hero-points">
-          <li><strong>17 India rules</strong> built on the Supreme Court's 2025 accessible-KYC judgment, on top of axe-core's WCAG checks</li>
-          <li><strong>Hear the page</strong> the way a screen reader user does, with the right voice for Hindi and other Indian languages</li>
-          <li><strong>Fix it in one click</strong>, download the fixed page, and see the law behind every fix</li>
-          <li><strong>AI names what rules can't:</strong> it reads icons and the words inside images, even in Hindi, and Pahunch's rules check every name it writes</li>
+          <li><strong>17 India rules</strong> Built on the Supreme Court's 2025 accessible-KYC judgment, on top of axe-core's WCAG checks.</li>
+          <li><strong>Hear the page</strong> The way a screen reader user does, with the right voice for Hindi and other Indian languages.</li>
+          <li><strong>Fix it in one click</strong> Download the fixed page, with the law behind every fix.</li>
+          <li><strong>AI names what rules can't</strong> It reads icons and the words inside images, even in Hindi, and Pahunch's rules check every name it writes.</li>
         </ul>
-        <p class="privacy">The checks run in your browser, and the pages you check stay on your device. Only AI naming sends anything out: the unnamed images and the text near them. It is off for your own pages until you turn it on.</p>
-        <p><a class="btn primary big" href="#check">Check a page</a></p>
       </div>
     </section>
 
@@ -217,7 +226,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <p>Pahunch (<span lang="hi">पहुँच</span>, "reach" or "access") was built at Rack It Up 2026. The sample pages, banks and portals in it are fictional.</p>
-      <p>WCAG checks by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). <a href="https://github.com/Ashish000011/rack-it-up-2026">Source on GitHub</a>.</p>
+      <p>WCAG checks by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Type: <a href="https://github.com/googlefonts/atkinson-hyperlegible-next">Atkinson Hyperlegible Next</a>, made by the Braille Institute for low-vision readers (SIL Open Font License). <a href="https://github.com/Ashish000011/rack-it-up-2026">Source on GitHub</a>.</p>
     </div>
   </footer>
 </body>
