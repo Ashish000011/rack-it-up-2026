@@ -186,6 +186,11 @@ textarea { width: 100%; min-height: 150px; resize: vertical; padding: 12px; bord
 input[type="file"]:focus-visible + .file-btn, .file-btn:has(+ input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-gap); }
 /* Checking a web address: stacked and full width on a phone, side by side from 600px. */
 .url-check { margin: 0 0 18px; padding-bottom: 18px; border-bottom: 1.5px solid var(--line); }
+/* The "Try a real page" link under the hint is an ordinary .btn, so it gets the ink border,
+   the yellow hover, the focus outline and a 44px tap target. Full width on a phone, like the
+   button beside the box, so it wraps cleanly at 375px. */
+.url-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 14px; }
+.url-try .btn { flex: 1 1 100%; padding: 8px 16px; font-size: .95rem; text-align: center; }
 .url-row { display: grid; gap: 10px; }
 .url-row input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper-2); color: var(--ink); font: inherit; }
 .url-row input::placeholder { color: var(--muted); opacity: 1; }
@@ -343,6 +348,7 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var
 @media (min-width: 600px) {
   .url-row { grid-template-columns: minmax(0, 1fr) auto; }
   .url-row .btn { width: auto; }
+  .url-try .btn { flex: 0 1 auto; }
   .hero-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

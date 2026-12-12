@@ -113,6 +113,18 @@ export function withScheme(address) {
   return `https://${text}`;
 }
 
+// The address in a link such as #url=https%3A%2F%2Fexample.gov.in%2Fapply: decoded, so it can
+// go straight into the box, and left bare when it is bare, so withScheme() adds the https://.
+// An address that won't decode is kept as written, so the form can say it isn't a web address.
+// Any other hash, and an address that is empty or only spaces, gives '' (nothing to check).
+export function addressFromHash(hash) {
+  const m = /^#url=(.+)$/.exec(String(hash ?? '').trim());
+  if (!m) return '';
+  let address = m[1];
+  try { address = decodeURIComponent(address); } catch { /* keep it as written */ }
+  return address.trim();
+}
+
 const PAGE_MESSAGES = new Map([
   ['upstream_401', 'That site turned Pahunch away. Open the page and use the bookmarklet, or paste its HTML.'],
   ['upstream_403', 'That site turned Pahunch away. Open the page and use the bookmarklet, or paste its HTML.'],
@@ -145,7 +157,10 @@ function pageFailure(code, reason = '') {
 // Ask the service for a public page. Resolves to { url, html }, the final address after any
 // redirects, or throws an Error whose `code` is the service's error code, or 'timeout' when
 // the service didn't answer in time, or 'network' when the request itself could not be made.
-export async function fetchPage(url, timeoutMs = 20000) {
+// The service gives up on a slow site after 25 seconds and then answers { error: 'timeout' },
+// so the browser waits longer (40 seconds) and the service's own answer is the one that arrives:
+// a slow government site is told it took too long, not that the page couldn't be fetched.
+export async function fetchPage(url, timeoutMs = 40000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let res;

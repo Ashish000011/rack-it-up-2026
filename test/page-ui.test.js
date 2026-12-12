@@ -3,7 +3,7 @@
 // page.test.js; here fetch is stubbed out, so no test touches the network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AI_URL, PAGE_URL, fetchPage, pageError, withScheme } from '../web/js/ai.js';
+import { AI_URL, PAGE_URL, addressFromHash, fetchPage, pageError, withScheme } from '../web/js/ai.js';
 
 const TURNED_AWAY = 'That site turned Pahunch away. Open the page and use the bookmarklet, or paste its HTML.';
 const BAD_URL = "That isn't a public web address Pahunch can fetch.";
@@ -27,6 +27,19 @@ test('a bare address gets https://, and an address that names a scheme is left a
   assert.equal(withScheme(''), '');
   assert.equal(withScheme('   '), '');
   assert.equal(withScheme(undefined), '');
+});
+
+test('a #url= link gives its address, encoded or bare, and nothing for an empty or broken one', () => {
+  assert.equal(addressFromHash('#url=https%3A%2F%2Fscholarships.gov.in%2F'), 'https://scholarships.gov.in/');
+  assert.equal(addressFromHash('#url=https%3A%2F%2Fexample.gov.in%2Fapply%3Fid%3D7%26lang%3Dhi'), 'https://example.gov.in/apply?id=7&lang=hi', 'decoded, ready for the box');
+  assert.equal(addressFromHash('#url=example.gov.in/apply'), 'example.gov.in/apply', 'a bare address stays bare, so withScheme() adds https://');
+  assert.equal(addressFromHash('#url='), '', 'an empty address checks nothing');
+  assert.equal(addressFromHash('#url=%20%20'), '', 'an address that is only spaces checks nothing');
+  assert.equal(addressFromHash('#url=https%3A%2F%2Fexample.gov.in%2F%2'), 'https%3A%2F%2Fexample.gov.in%2F%2', 'one that will not decode is kept as written, so the form can refuse it');
+  assert.equal(addressFromHash('#sample=bank-kyc'), '', 'a sample link is left to the sample handler');
+  assert.equal(addressFromHash('#'), '');
+  assert.equal(addressFromHash(''), '');
+  assert.equal(addressFromHash(undefined), '');
 });
 
 test('each error code becomes one plain sentence', () => {
@@ -101,6 +114,31 @@ test('a request that fails is a network error, and one that runs out of time is 
   }), () => fetchPage('https://www.example.gov.in/', 20).catch(e => e));
   assert.equal(slow.code, 'timeout');
   assert.equal(pageError(slow.code), 'That site took too long to answer.');
+});
+
+test('fetchPage waits 40 seconds by default, so a slow site gets the timeout sentence', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let signal;
+  const slow = withFetch((url, init) => {
+    signal = init.signal;
+    return new Promise((resolve, reject) => {
+      init.signal.addEventListener('abort', () => {
+        const e = new Error('aborted');
+        e.name = 'AbortError';
+        reject(e);
+      });
+    });
+  }, () => fetchPage('https://scholarships.gov.in/').catch(e => e));
+
+  assert.ok(signal, 'fetchPage has asked for the page');
+  t.mock.timers.tick(39999);
+  assert.equal(signal.aborted, false, 'a slow site is still being waited for before 40 s');
+  t.mock.timers.tick(1);
+  assert.equal(signal.aborted, true, 'and is given up on at 40 s');
+
+  const err = await slow;
+  assert.equal(err.code, 'timeout');
+  assert.equal(pageError(err.code), 'That site took too long to answer.');
 });
 
 test('an answer that is not a page is refused rather than checked', async () => {

@@ -5,7 +5,7 @@ import { audit, IMPACTS } from './engine/audit.js';
 import { sanitizeDocument, resolvePath, INJECTED } from './engine/dom.js';
 import { applyFixes, fixStatus } from './engine/fixes.js';
 import { aiCandidates, buildTask, checkName, applyName, pageLangOf, AI_MAX } from './engine/ai-names.js';
-import { imageFor, describeAll, PROVIDER_LABEL, fetchPage, pageError, withScheme } from './ai.js';
+import { imageFor, describeAll, PROVIDER_LABEL, fetchPage, pageError, withScheme, addressFromHash } from './ai.js';
 import { readPage, LANG_NAMES } from './engine/reader.js';
 import { RULES } from './engine/rules.js';
 import { WHO, lawRefs } from './engine/refs.js';
@@ -822,15 +822,16 @@ async function checkAddress(input) {
   }
 }
 
-// A link such as #url=https%3A%2F%2Fexample.gov.in%2Fapply checks that address straight away.
+// A link such as #url=https%3A%2F%2Fexample.gov.in%2Fapply checks that address straight away,
+// whether the page has just opened or the link was clicked or pasted in while it is open.
+// Returns whether it started a check, so one hash change never starts two.
 function openAddressLink() {
-  const m = /^#url=(.+)$/.exec(location.hash);
-  if (!m) return;
-  let address = m[1];
-  try { address = decodeURIComponent(address); } catch { /* keep it as written */ }
+  const address = addressFromHash(location.hash);
+  if (!address) return false;
   ui.url.value = address;
   history.replaceState(null, '', location.pathname + location.search);
   checkAddress(address);
+  return true;
 }
 
 /* ---------- Wiring ---------- */
@@ -997,6 +998,10 @@ function openDeepLink() {
   if (!SAMPLES[m[1]]) return;
   runSample(m[1], $(`.sample[data-sample="${m[1]}"]`), opts);
 }
-addEventListener('hashchange', openDeepLink);
-openDeepLink();
-openAddressLink();
+// One hash change runs at most one check: a #url= link checks that address, and only when
+// there is no address does a #sample= link open a sample. Both work while the page is open.
+function openHashLink() {
+  if (!openAddressLink()) openDeepLink();
+}
+addEventListener('hashchange', openHashLink);
+openHashLink();
