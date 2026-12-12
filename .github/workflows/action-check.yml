@@ -1,0 +1,36 @@
+name: Check the Pahunch action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  action:
+    name: Pahunch's action, on a page that passes and one that must fail
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pahunch's home page must pass
+        uses: ./
+        with:
+          files: web/index.html
+
+      - name: The bank KYC sample must fail
+        id: kyc
+        continue-on-error: true
+        uses: ./
+        with:
+          files: web/samples/bank-kyc.html
+
+      - name: Check that the bank KYC sample failed
+        if: steps.kyc.outcome != 'failure'
+        shell: bash
+        run: |
+          echo "::error::Pahunch passed web/samples/bank-kyc.html, but that sample is meant to fail: it has critical and serious barriers planted in it."
+          exit 1

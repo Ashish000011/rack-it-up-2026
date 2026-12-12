@@ -1,0 +1,40 @@
+name: Pahunch accessibility check
+description: Check HTML files or URLs for the barriers that stop disabled people on Indian KYC, payment and government pages.
+author: Ashish
+
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  files:
+    description: >-
+      HTML files, globs or URLs to check, separated by spaces.
+      Examples: "dist/*.html", "page.html https://example.com/kyc".
+    required: true
+  fail-on:
+    description: >-
+      Fail the job when an issue at this level or worse is found, or on any
+      blocker: critical, serious, moderate, minor or none.
+    required: false
+    default: serious
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node 24
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+
+    - name: Install Pahunch's dependencies
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --omit=dev
+
+    - name: Run Pahunch
+      shell: bash
+      env:
+        FILES: ${{ inputs.files }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: node "$GITHUB_ACTION_PATH/bin/pahunch.js" --fail-on="$FAIL_ON" $FILES
