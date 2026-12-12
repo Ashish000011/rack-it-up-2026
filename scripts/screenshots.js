@@ -1,13 +1,18 @@
 // Take the README and deck screenshots with headless Chrome over the DevTools protocol.
 // Start the local server first (node scripts/serve.js), then: node scripts/screenshots.js
-// Set CHROME to the browser's path if it isn't found.
+// Set CHROME to the browser's path if it isn't found. For a quick look somewhere else:
+// OUT_DIR=<folder> SCHEME=dark SCALE=1 ONLY=home,results node scripts/screenshots.js
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const BASE = process.env.BASE_URL || 'http://localhost:8080/';
-const OUT = new URL('../docs/screenshots/', import.meta.url);
+const OUT = process.env.OUT_DIR ? new URL(`file:///${process.env.OUT_DIR.replace(/\\/g, '/').replace(/\/?$/, '/')}`) : new URL('../docs/screenshots/', import.meta.url);
+const SCHEME = process.env.SCHEME === 'dark' ? 'dark' : 'light';
+const SCALE = Number(process.env.SCALE) || 0;
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const PORT = 9333;
 const CHROME = [
   process.env.CHROME,
@@ -100,10 +105,10 @@ try {
   const cdp = await connect(await target());
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
-  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const shot of SHOTS) {
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: SCHEME }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+  for (const shot of SHOTS.filter(s => !ONLY || ONLY.includes(s.name))) {
     const v = shot.view;
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: v.width, height: v.height, deviceScaleFactor: v.scale, mobile: v.mobile });
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: v.width, height: v.height, deviceScaleFactor: SCALE || v.scale, mobile: v.mobile });
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: v.mobile });
     await cdp.send('Page.navigate', { url: 'about:blank' });
     await sleep(200);
@@ -121,7 +126,7 @@ try {
     await sleep(700);
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(new URL(`${shot.name}.png`, OUT), Buffer.from(data, 'base64'));
-    console.log(`docs/screenshots/${shot.name}.png`);
+    console.log(process.env.OUT_DIR ? fileURLToPath(new URL(`${shot.name}.png`, OUT)) : `docs/screenshots/${shot.name}.png`);
   }
   cdp.close();
 } finally {
