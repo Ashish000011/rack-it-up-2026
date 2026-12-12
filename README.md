@@ -4,7 +4,7 @@
 
 **Live demo: https://ashish000011.github.io/rack-it-up-2026/**
 
-Try a sample in one click: [bank KYC](https://ashish000011.github.io/rack-it-up-2026/#sample=bank-kyc) · [card payment OTP, already fixed](https://ashish000011.github.io/rack-it-up-2026/#sample=card-otp+fix) · [Hindi scholarship form, Listen view](https://ashish000011.github.io/rack-it-up-2026/#sample=gov-scholarship+listen)
+Try it in one click: [bank KYC](https://ashish000011.github.io/rack-it-up-2026/#sample=bank-kyc) · [card payment OTP, already fixed](https://ashish000011.github.io/rack-it-up-2026/#sample=card-otp+fix) · [Hindi scholarship form, Listen view](https://ashish000011.github.io/rack-it-up-2026/#sample=gov-scholarship+listen) · [a page invented by Adaption](https://ashish000011.github.io/rack-it-up-2026/#sample=adaption) · [a real page: the National Scholarship Portal](https://ashish000011.github.io/rack-it-up-2026/#url=https%3A%2F%2Fscholarships.gov.in%2F)
 
 **Slides:** [PDF](docs/Pahunch-RackItUp2026.pdf) · [PowerPoint](docs/Pahunch-RackItUp2026.pptx) · **Demo video script:** [docs/demo-video-script.md](docs/demo-video-script.md)
 
@@ -41,9 +41,10 @@ Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, bu
 |---|---|
 | ![The Listen tab: a transcript of what a screen reader says, with Hindi lines marked "Wrong voice"](docs/screenshots/listen.png) | ![Pahunch's results on a phone-sized screen](docs/screenshots/phone-results.png) |
 
-### Three ways to check a page
+### Four ways to check a page
 
-- **Fictional samples:** a bank KYC step, a card-payment OTP screen and a Hindi scholarship form, each with real-world barriers planted in it.
+- **Samples:** three fictional pages with real-world barriers planted in them (a bank KYC step, a card-payment OTP screen and a Hindi scholarship form), and **a page invented by Adaption**, a different one each time, which says which barrier Adaption planted and whether Pahunch found it.
+- **A web address:** type the address of any public page, such as a bank's account-opening page or a government portal, and Pahunch's own service fetches its HTML. The service takes only public http and https addresses on the default port, refuses local and private-network addresses (on every redirect too), and gives up at 3 MB or 25 seconds; the page's scripts never run. A link ending in `#url=<address>` checks a page as soon as it opens.
 - **Paste HTML or open a file**, for a page you're building.
 - **Bookmarklet:** drag "Check with Pahunch" to your bookmarks bar, open any page (even one behind a login) and click it. Pahunch opens with a copy of that page's HTML; nothing is uploaded.
 
@@ -81,7 +82,7 @@ Every WCAG 2.0 or 2.1 failure also cites direction (xiii) and GIGW 3.0. On top o
 
 ```mermaid
 flowchart LR
-    A[Sample, pasted HTML, file or bookmarklet] --> B[Sanitize: scripts and handlers off]
+    A[Sample, web address, pasted HTML, file or bookmarklet] --> B[Sanitize: scripts and handlers off]
     B --> C[Sandboxed iframe with a strict CSP and axe-core]
     C --> D[India rules + axe-core WCAG 2.2]
     D --> E[Issues: plain language, who, WCAG and law]
@@ -92,12 +93,13 @@ flowchart LR
     I --> C
 ```
 
-- **No login, and no API key in the browser.** The site is static on GitHub Pages. The only server is the small AI service, and if it is slow, down or out of quota the rule-based fixes stay, so the demo keeps working while judges test it. The checked page is parsed with `DOMParser`; its scripts, inline handlers, `javascript:` URLs, meta refreshes and `<base>` are switched off; and it is rendered in a sandboxed `srcdoc` iframe whose Content Security Policy only allows Pahunch's own copy of axe-core to run. The preview's links and forms go nowhere.
+- **No login, and no API key in the browser.** The site is static on GitHub Pages. The only server is a small Cloudflare Worker that names images with AI and fetches public pages for the address box. If it is slow, down or out of quota, the rule-based fixes stay and the samples, pasted pages and bookmarklet keep working, so the demo keeps working while judges test it. The checked page is parsed with `DOMParser`; its scripts, inline handlers, `javascript:` URLs, meta refreshes and `<base>` are switched off; and it is rendered in a sandboxed `srcdoc` iframe whose Content Security Policy only allows Pahunch's own copy of axe-core to run. The preview's links and forms go nowhere.
 - **Rules engine** (`web/js/engine/`): plain ES modules shared by the website, the command line and the tests. They compute accessible names and roles, detect Indian scripts by Unicode block, and match each issue's elements across documents with stable paths.
 - **Screen-reader model** (`reader.js`): walks the page as NVDA or TalkBack would, announcing role, name and state for each control and using the effective `lang` of each line to choose the voice. The Web Speech API reads it aloud with an Indian English, Hindi or other Indian-language voice when the device has one.
 - **Auto-fix** (`fixes.js`): applies fixes to a fresh parse of the page as its author wrote it (scripts intact), then renders and checks the result again, so the "after" score is measured, not assumed. Low-contrast text is darkened until it meets the WCAG ratio that axe-core reports.
 - **AI naming** (`ai-names.js`, `web/js/ai.js`, `ai-worker/`): see [AI naming, measured](#ai-naming-measured).
-- **Tests**: 73 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, and the AI service's input checks. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
+- **Its own page passes its own checks.** The look follows the yellow tactile paving that guides blind people on Indian pavements and metro platforms, and the type is Atkinson Hyperlegible Next, made by the Braille Institute for low-vision readers. Pahunch's home page scores 100 with Pahunch before every deploy, and axe-core finds no WCAG A or AA problems on the app in light or dark mode.
+- **Tests**: 84 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, the AI service's input checks and page fetch, and the web-address box. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
 
 ## Rules, measured on pages Adaption invented
 
@@ -112,6 +114,8 @@ We read every row against WCAG before trusting its label. 48 of the 61 pages lab
 | Labelled "no barrier" but with a real one | Pahunch reported an issue on all 48 |
 
 Scored on Adaption's labels as given, before our review, it was 33 of 39 found and 18 of 61 passed.
+
+In the app, the sample **A page invented by Adaption** opens one of the 47 pages at random, checks it, and says which barrier Adaption planted and whether Pahunch found it ([try it](https://ashish000011.github.io/rack-it-up-2026/#sample=adaption); `#sample=adaption-17` always opens row 17).
 
 The pages also showed us two gaps, which we closed with new rules and tests: a UPI QR code or CAPTCHA marked as decoration with `alt=""`, which axe-core lets pass, and a button whose hidden name shares no words with what it shows (row 77 shows "Confirm Exit Request" but is named "Submit"). The one miss left is row 82, which accepts only a thumb impression; Pahunch's thumb rule looks for the reverse, a signature with no thumb option.
 
@@ -182,6 +186,14 @@ See [docs/github-action.md](docs/github-action.md) for its inputs and limits. Th
 
 The colour-contrast and tap-target checks need a real browser, so they run on the website but not on the command line.
 
+## Built with OxCode
+
+OxCode, the coding agent behind the Best Build with OxCode track, built these parts and committed and pushed them itself; each of its commits carries a `Co-authored-by: OxCode` line. We wrote each task, reviewed every push, and deployed the AI service ourselves.
+
+- **The GitHub Action** (`action.yml`, [docs/github-action.md](docs/github-action.md)) and the workflow that tests it on every push.
+- **The page fetch** (`POST /page` in `ai-worker/`), with its guards against reaching local and private addresses, and its tests.
+- **The "Check a web address" box**: the form, `fetchPage()` with a plain sentence for every error the service can send, `#url=` links that work while the page is open, a real page to try, and tests.
+
 ## Limits
 
 - Pahunch is a first check, not a certified accessibility audit. Automated tools find many barriers but not all of them; test with disabled users too, as the judgment requires.
@@ -193,8 +205,9 @@ The colour-contrast and tap-target checks need a real browser, so they run on th
 
 ## Credits
 
+- Type: [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) by the Braille Institute (SIL Open Font License 1.1), served from `web/fonts/` with its licence.
 - WCAG checks by [axe-core](https://github.com/dequelabs/axe-core) 4.14 (MPL-2.0), included unmodified in `web/vendor/`.
 - jsdom for the command line and tests.
 - AI naming by Meta's Llama 4 Scout on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
 - Both Adaption test sets, the barrier pages and the words in images, were made with [Adaption](https://adaptionlabs.ai)'s Invent a dataset. The icons in the hand-made test set follow [Feather](https://feathericons.com) (MIT).
-- Built during Rack It Up 2026 (11 to 13 Dec 2026) by Ashish, with Claude Code and [OxCode](https://www.oxcode.ai) as AI coding assistants, which the hackathon rules allow. Commits made by the OxCode agent carry a `Co-authored-by: OxCode` line.
+- Built during Rack It Up 2026 (11 to 13 Dec 2026) by team ThunderX (Ashish Bharti and Madhukar Verma), with Claude Code and [OxCode](https://www.oxcode.ai) as AI coding assistants, which the hackathon rules allow. Commits made by the OxCode agent carry a `Co-authored-by: OxCode` line.
