@@ -71,7 +71,42 @@ function brandOf(doc) {
 
 function fileWords(url) {
   const file = decodeURIComponent((url || '').split(/[?#]/)[0].split('/').pop() || '').replace(/\.[a-z0-9]+$/i, '');
-  return humanize(file).replace(/\b(?:img|image|pic|icon|final|copy|v\d+|\d+)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+  return humanize(file)
+    .replace(/\b(?:img|image|pic|icon|final|copy|v\d+|\d+|en|hi|ta|te|bn|mr|gu|kn|ml|pa|or)\b/gi, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+// Colour contrast, as WCAG defines it.
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec((hex || '').trim());
+  if (!m) return null;
+  const s = m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1];
+  return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16));
+}
+const toHex = rgb => `#${rgb.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
+function luminance(rgb) {
+  const [r, g, b] = rgb.map(v => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// Darken the text (or, for light text, the background) until it meets the target ratio.
+export function fixContrast(fgHex, bgHex, target) {
+  const fg = hexToRgb(fgHex);
+  const bg = hexToRgb(bgHex);
+  if (!fg || !bg) return null;
+  const darkText = luminance(fg) <= luminance(bg);
+  const other = darkText ? bg : fg;
+  let c = darkText ? fg : bg;
+  for (let i = 0; i < 80 && contrast(c, other) < target; i++) c = c.map(v => v * 0.95);
+  if (contrast(c, other) < target) return null;
+  return { prop: darkText ? 'color' : 'background-color', value: toHex(c), ratio: contrast(c, other) };
 }
 
 function inferAlt(el) {
@@ -89,6 +124,9 @@ function inferAlt(el) {
   if (holder && textOf(holder).trim()) return { alt: '' };
   const words = fileWords(src);
   if (/spacer|divider|separator|decor|background|\bbg\b|border|shadow|bullet|pixel/i.test(words)) return { alt: '' };
+  // A small icon beside text that already says the same thing is decoration.
+  const besideText = el.parentElement && textOf(el.parentElement).trim();
+  if (besideText && /lock|tick|check|arrow|star|shield|icon|dot|chevron|info/i.test(`${words} ${el.getAttribute('class') || ''}`)) return { alt: '' };
   return { alt: words ? cap(words) : 'Describe this image', needsInput: true };
 }
 
@@ -134,6 +172,12 @@ function labelField(el) {
     return { after: excerpt(el) };
   }
   const found = inferLabel(el);
+  if (found && found.el && tagOf(found.el) === 'LABEL' && !found.el.hasAttribute('for')) {
+    // A <label> that just isn't connected: connect it.
+    if (!el.id) el.id = uniqueId(doc, 'ph-field');
+    found.el.setAttribute('for', el.id);
+    return { after: `${excerpt(found.el)}\n${excerpt(el)}` };
+  }
   if (found) {
     let target = found.el;
     if (!target) {
@@ -271,9 +315,18 @@ const FIXERS = {
   },
   'input-image-alt': {
     apply: ({ el }) => {
-      const words = fileWords(el.getAttribute('src'));
-      el.setAttribute('alt', el.getAttribute('value') || el.getAttribute('title') || cap(words) || 'Submit');
-      return { after: excerpt(el), needsInput: !words };
+      const given = el.getAttribute('value') || el.getAttribute('title');
+      el.setAttribute('alt', given || cap(fileWords(el.getAttribute('src'))) || 'Submit');
+      return { after: excerpt(el), needsInput: !given, note: given ? '' : 'Use the words shown on the button image.' };
+    },
+  },
+  'color-contrast': {
+    apply: ({ el, node }) => {
+      const d = node.data;
+      const res = d ? fixContrast(d.fg, d.bg, (d.expected || 4.5) + 0.05) : null;
+      if (!res) return null;
+      el.style.setProperty(res.prop, res.value);
+      return { after: excerpt(el), note: `${res.prop === 'color' ? 'Text' : 'Background'} darkened from ${res.prop === 'color' ? d.fg : d.bg} to ${res.value}, for a contrast of ${res.ratio.toFixed(1)}:1.` };
     },
   },
   label: { apply: ({ el }) => labelField(el) },
@@ -287,10 +340,11 @@ const FIXERS = {
   },
   'link-name': {
     apply: ({ el }) => {
+      const icon = inferButtonName(el);
       const img = el.querySelector('img');
-      const hint = el.getAttribute('title') || (img && fileWords(img.getAttribute('src'))) || fileWords(el.getAttribute('href'));
+      const hint = icon.needsInput ? ((img && fileWords(img.getAttribute('src'))) || fileWords(el.getAttribute('href'))) : icon.name;
       el.setAttribute('aria-label', hint ? cap(hint) : 'Describe where this link goes');
-      return { after: excerpt(el), needsInput: true, note: 'Check that the name says where the link goes.' };
+      return { after: excerpt(el), needsInput: true, note: 'Check that the name says what the link does.' };
     },
   },
   'frame-title': {
@@ -304,7 +358,7 @@ const FIXERS = {
   'captcha-no-alternative': { once: true, apply: ({ el }) => insertAfter(el, CAPTCHA_HTML, true, 'Connect this button to an audio CAPTCHA, or replace the CAPTCHA with an OTP.') },
   'paste-blocked': {
     apply: ({ el }) => {
-      if (tagOf(el) === 'BODY') return { after: '', needsInput: true, note: 'Remove the script that cancels pasting.' };
+      if (tagOf(el) === 'BODY') return null; // A script cancels pasting: only a developer can remove it.
       for (const a of ['onpaste', 'ondrop', 'data-ph-onpaste', 'data-ph-ondrop']) el.removeAttribute(a);
       return { after: excerpt(el) };
     },
@@ -319,7 +373,7 @@ const FIXERS = {
   'short-time-limit': { once: true, apply: ({ el }) => insertAfter(blockOf(el), MORE_TIME_HTML, true, 'Make the button add time on your server, and warn people 30 seconds before time runs out.') },
   'auto-refresh-timeout': {
     apply: ({ el }) => {
-      if (tagOf(el) !== 'META') return { after: '', needsInput: true, note: 'Remove the script that sends people away on a timer.' };
+      if (tagOf(el) !== 'META') return null; // A script sends people away: only a developer can remove it.
       el.remove();
       return { after: '', needsInput: true, note: 'Removed the timed reload. Warn people before the session ends and let them extend it.' };
     },

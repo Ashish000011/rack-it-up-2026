@@ -63,6 +63,10 @@ export function fromAxe(v, doc) {
     const node = { path: el ? cssPath(el) : '', snippet: el ? snippetOf(el) : n.html };
     const note = firstFailure(n.failureSummary);
     if (note) node.note = note;
+    const data = v.id === 'color-contrast' && n.any && n.any[0] && n.any[0].data;
+    if (data && data.fgColor && data.bgColor) {
+      node.data = { fg: data.fgColor, bg: data.bgColor, ratio: data.contrastRatio, expected: parseFloat(data.expectedContrastRatio) || 4.5 };
+    }
     if (el) Object.defineProperty(node, 'el', { value: el, enumerable: false });
     return node;
   });

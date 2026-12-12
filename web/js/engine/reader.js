@@ -58,7 +58,7 @@ export function readPage(doc, issues = []) {
       const el = n.parentElement;
       const lang = primaryLang(effectiveLang(el));
       const last = groups[groups.length - 1];
-      if (last && last.lang === lang) last.text += n.nodeValue;
+      if (last && (last.lang === lang || !n.nodeValue.trim())) last.text += n.nodeValue;
       else groups.push({ el, lang, text: n.nodeValue });
     }
     buf = [];
@@ -118,7 +118,7 @@ export function readPage(doc, issues = []) {
   const visit = el => {
     for (const n of el.childNodes) {
       if (n.nodeType === 3) {
-        if (n.nodeValue.trim()) buf.push(n);
+        if (n.nodeValue.trim() || buf.length) buf.push(n);
         continue;
       }
       if (n.nodeType !== 1) continue;
