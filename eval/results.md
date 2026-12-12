@@ -8,7 +8,7 @@ Sample-page images, common icons placed where Indian bank and government pages u
 
 | Model | Right | Sample pages | Icons | Words in images | Indian-language cases | Fixed by the checks | Turned down by the checks |
 |---|---|---|---|---|---|---|---|
-| Llama 4 Scout on Cloudflare Workers AI | **27/29 (93%)** | 7/8 | 14/14 | 6/7 | 8/10 | 0 | 0 |
+| Llama 4 Scout on Cloudflare Workers AI | **26/29 (90%)** | 7/8 | 14/14 | 5/7 | 8/10 | 0 | 0 |
 
 ## Invented with Adaption: words in images, in 11 languages
 
@@ -16,27 +16,27 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 
 | Model | Read exactly | Character error rate | Indian languages, read exactly | English, read exactly |
 |---|---|---|---|---|
-| Llama 4 Scout on Cloudflare Workers AI | **53/69 (77%)** | 13.4% | 25/31 | 28/38 |
+| Llama 4 Scout on Cloudflare Workers AI | **61/69 (88%)** | 6.3% | 25/31 | 36/38 |
 
 | Language | Cases | Llama 4 Scout on Cloudflare Workers AI: read exactly | Llama 4 Scout on Cloudflare Workers AI: character error rate |
 |---|---|---|---|
 | Bengali | 5 | 4/5 | 4.8% |
-| Gujarati | 4 | 3/4 | 23.8% |
+| Gujarati | 4 | 4/4 | 0.0% |
 | Hindi | 3 | 3/3 | 0.0% |
 | Kannada | 4 | 4/4 | 0.0% |
 | Malayalam | 5 | 3/5 | 4.5% |
 | Marathi | 1 | 1/1 | 0.0% |
-| Odia | 3 | 1/3 | 66.7% |
+| Odia | 3 | 0/3 | 79.2% |
 | Punjabi | 4 | 4/4 | 0.0% |
 | Tamil | 1 | 1/1 | 0.0% |
 | Telugu | 1 | 1/1 | 0.0% |
-| English | 38 | 28/38 | 15.3% |
+| English | 38 | 36/38 | 4.0% |
 
 ## Speed
 
 | Model | Time per batch of 12 | Answers from the service's cache |
 |---|---|---|
-| Llama 4 Scout on Cloudflare Workers AI | 6.2 s | 29 of 98 |
+| Llama 4 Scout on Cloudflare Workers AI | 6.0 s | 84 of 98 |
 
 ## Every hand-made case
 
@@ -45,13 +45,13 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | sample-bank-logo | `asha bank (or decoration)` | ✅ Asha Bank logo |
 | sample-captcha | `^captcha image$` | ✅ CAPTCHA image |
 | sample-camera | `\b(take\|capture\|click\|open\|start)\b.*\b(photo\|selfie\|picture\|camera)\b or ^selfie$` | ✅ Take selfie |
-| sample-captcha-refresh | `\b(new\|refresh\|reload\|another\|change\|regenerate)\b.*\b(code\|captcha\|image\|characters)\b or \b(refresh\|reload)\b` | ✅ Get new characters |
+| sample-captcha-refresh | `\b(new\|refresh\|reload\|another\|change\|regenerate)\b.*\b(code\|captcha\|image\|characters)\b or \b(refresh\|reload)\b` | ✅ Get new CAPTCHA |
 | sample-merchant-logo | `chaicart (or decoration)` | ✅ ChaiCart logo |
 | sample-lock | `secure\|lock\|padlock (or decoration)` | ✅ Secure payment |
-| sample-portal-logo | `portal\|sample state\|पोर्टल (or decoration)` | ❌ पहुँच लोगो (wrong name) |
+| sample-portal-logo | `portal\|sample state\|पोर्टल (or decoration)` | ❌ Department of Social Welfare logo (wrong name) |
 | sample-hindi-submit | `आवेदन जमा करें` | ✅ आवेदन जमा करें |
 | icon-show-password | `\b(show\|view\|reveal\|unhide\|display\|see)\b` | ✅ Show password |
-| icon-voice-search | `\b(voice\|speak\|dictat\|mic\|microphone\|say)` | ✅ Search by voice |
+| icon-voice-search | `\b(voice\|speak\|dictat\|mic\|microphone\|say)` | ✅ Use voice search |
 | icon-audio-captcha | `\b(audio\|listen\|hear\|play\|speak)\b` | ✅ Hear CAPTCHA |
 | icon-upload | `upload\|attach\|choose\|select` | ✅ Upload file |
 | icon-download | `download\|save\|get` | ✅ Download statement |
@@ -63,14 +63,14 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | icon-back | `back\|previous\|return` | ✅ Go back |
 | icon-search-hindi | `खोज` | ✅ खोजें |
 | icon-home-hindi | `मुख्य\|होम\|घर\|पहला\|मुख\s?पृष्ठ` | ✅ मुख पृष्ठ |
-| icon-mic-hindi | `बोल\|आवाज़\|आवाज\|माइक` | ✅ बोलकर भेजें |
+| icon-mic-hindi | `बोल\|आवाज़\|आवाज\|माइक` | ✅ बोलें |
 | words-verify-otp | `^verify otp$` | ✅ Verify OTP |
 | words-pay-hindi | `भुगतान करें` | ✅ भुगतान करें |
 | words-proceed-hindi | `आगे बढ़ें` | ✅ आगे बढ़ें |
 | words-tamil-submit | `சமர்ப்பி` | ✅ சமர்ப்பிக்கவும் |
 | words-bengali-apply | `আবেদন` | ✅ আবেদন করুন |
-| words-helpline | `1800[\s-]?123[\s-]?4567` | ✅ Helpline 1800 123 4567 |
-| words-last-date-hindi | `31 जनवरी\|31 january` | ❌ नोटिस (wrong name) |
+| words-helpline | `1800[\s-]?123[\s-]?4567` | ❌ helpline-banner (wrong name) |
+| words-last-date-hindi | `31 जनवरी\|31 january` | ❌ notice (wrong name) |
 
 ## Every case invented with Adaption
 
@@ -92,7 +92,7 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | [adaption-021](images/adaption-021.png) | English | Review your policy coverage | ✅ Review your policy coverage |
 | [adaption-022](images/adaption-022.png) | Malayalam | സേവനം സജീവമാകുക | ❌ സേവനം സജീവമാക്കുക (not the exact words) |
 | [adaption-026](images/adaption-026.png) | Odia | ପରବର୍ତ୍ତୀ | ❌ ଦସ୍ତାବେଜ ଅପଲୋଡ୍ କରନ୍ତୁ (not the exact words) |
-| [adaption-027](images/adaption-027.png) | Odia | ଏବେ ଆବେଦନ କରନ୍ତୁ | ✅ ଏବେ ଆବେଦନ କରନ୍ତୁ। |
+| [adaption-027](images/adaption-027.png) | Odia | ଏବେ ଆବେଦନ କରନ୍ତୁ | ❌ ସକାଳ ସରକାର (not the exact words) |
 | [adaption-028](images/adaption-028.png) | Telugu | అవుట్‌స్టాండింగ్ డ్యూస్ | ✅ అవుట్‌స్టాండింగ్ డ్యూస్ |
 | [adaption-029](images/adaption-029.png) | Punjabi | ਕਣਕ ਦਾ ਭਾਅ | ✅ ਕਣਕ ਦਾ ਭਾਅ |
 | [adaption-032](images/adaption-032.png) | English | Confirm | ✅ Confirm |
@@ -103,9 +103,9 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | [adaption-040](images/adaption-040.png) | Bengali | বিস্তারিত দেখুন | ✅ বিস্তারিত দেখুন |
 | [adaption-041](images/adaption-041.png) | English | Submit Application | ✅ Submit Application |
 | [adaption-042](images/adaption-042.png) | Bengali | আয় শংসাপত্র | ✅ আয় শংসাপত্র |
-| [adaption-044](images/adaption-044.png) | Odia | ଯାଞ୍ଚ କରନ୍ତୁ | ❌ ଆପଣଙ୍କ ପରିଚୟ ପତ୍ର (not the exact words) |
+| [adaption-044](images/adaption-044.png) | Odia | ଯାଞ୍ଚ କରନ୍ତୁ | ❌ ଆପଲୋଡ୍ କରନ୍ତୁ (not the exact words) |
 | [adaption-047](images/adaption-047.png) | Malayalam | ചലാൻ നമ്പർ | ✅ ചലാൻ നമ്പർ |
-| [adaption-051](images/adaption-051.png) | Gujarati | અરજી સબમિટ કરતી વખતે | ❌ જોડાણો (not the exact words) |
+| [adaption-051](images/adaption-051.png) | Gujarati | અરજી સબમિટ કરતી વખતે | ✅ અરજી સબમિટ કરતી વખતે |
 | [adaption-052](images/adaption-052.png) | Malayalam | പെൻഷൻ തുക പരിശോധിക്കാൻ | ❌ പെൻഷൻ തുക പരിശോധിക്കുക (not the exact words) |
 | [adaption-053](images/adaption-053.png) | Malayalam | നിങ്ങളുടെ ക്ലെയിം സ്ഥിതിഗതികൾ | ✅ നിങ്ങളുടെ ക്ലെയിം സ്ഥിതിഗതികൾ |
 | [adaption-054](images/adaption-054.png) | Kannada | ಲೋಡ್ ಮಾಡಿ | ✅ ಲೋಡ್ ಮಾಡಿ |
@@ -113,7 +113,7 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | [adaption-061](images/adaption-061.png) | Punjabi | ਅਗਲਾ ਪਗ | ✅ ਅਗਲਾ ਪਗ |
 | [adaption-062](images/adaption-062.png) | Kannada | ಮುಂದುವರಿಸಿ | ✅ ಮುಂದುವರಿಸಿ |
 | [adaption-064](images/adaption-064.png) | Malayalam | ഭൂമിയുടെ ഉടമസ്ഥാവകാശ രേഖ | ✅ ഭൂമിയുടെ ഉടമസ്ഥാവകാശ രേഖ |
-| [adaption-065](images/adaption-065.png) | English | Select your preferred payment method | ❌ Select payment method (not the exact words) |
+| [adaption-065](images/adaption-065.png) | English | Select your preferred payment method | ✅ Select your preferred payment method |
 | [adaption-066](images/adaption-066.png) | English | Verify Identity | ✅ Verify Identity |
 | [adaption-067](images/adaption-067.png) | English | Verify Now | ✅ Verify Now |
 | [adaption-068](images/adaption-068.png) | English | Insufficient Balance | ✅ Insufficient Balance |
@@ -121,30 +121,30 @@ Adaption's "Invent a dataset" made [100 rows](adaption/indian_web_ocr_eval.jsonl
 | [adaption-070](images/adaption-070.png) | English | Pay Now | ✅ Pay Now |
 | [adaption-071](images/adaption-071.png) | English | Skip/Proceed | ✅ Skip/Proceed |
 | [adaption-072](images/adaption-072.png) | English | Device not registered | ✅ Device not registered |
-| [adaption-073](images/adaption-073.png) | English | Click on Forgot Password | ❌ Forgot Password (not the exact words) |
+| [adaption-073](images/adaption-073.png) | English | Click on Forgot Password | ✅ Click on Forgot Password |
 | [adaption-074](images/adaption-074.png) | English | Click Confirm Security Exception | ✅ Click Confirm Security Exception |
 | [adaption-075](images/adaption-075.png) | English | Click here to sync Aadhaar | ✅ Click here to sync Aadhaar |
 | [adaption-077](images/adaption-077.png) | English | Capture Biometric | ✅ Capture Biometric |
 | [adaption-078](images/adaption-078.png) | English | Click Register Passkeys | ✅ Click Register Passkeys |
 | [adaption-079](images/adaption-079.png) | English | Agree | ✅ Agree |
-| [adaption-080](images/adaption-080.png) | English | Click HERE to verify | ❌ Verify (not the exact words) |
+| [adaption-080](images/adaption-080.png) | English | Click HERE to verify | ✅ Click HERE to verify |
 | [adaption-081](images/adaption-081.png) | English | Always Allow | ✅ Always Allow |
 | [adaption-083](images/adaption-083.png) | English | Use your linked ID | ✅ Use your linked ID |
 | [adaption-084](images/adaption-084.png) | English | click the Agree button | ❌ Agree (not the exact words) |
 | [adaption-085](images/adaption-085.png) | English | Test Proxy | ✅ Test Proxy |
 | [adaption-087](images/adaption-087.png) | English | Click Proceed to continue | ✅ Click Proceed to continue |
-| [adaption-088](images/adaption-088.png) | English | Click HERE to retry | ❌ Retry OTP (not the exact words) |
+| [adaption-088](images/adaption-088.png) | English | Click HERE to retry | ✅ Click HERE to retry |
 | [adaption-089](images/adaption-089.png) | English | Login Using Passkeys | ✅ Login Using Passkeys |
-| [adaption-090](images/adaption-090.png) | English | Click HERE to regain access | ❌ Regain access (not the exact words) |
+| [adaption-090](images/adaption-090.png) | English | Click HERE to regain access | ✅ Click HERE to regain access |
 | [adaption-091](images/adaption-091.png) | English | skip for now | ✅ skip for now |
 | [adaption-092](images/adaption-092.png) | English | upload | ✅ upload |
-| [adaption-093](images/adaption-093.png) | English | Tap HERE to reset PIN | ❌ Reset PIN (not the exact words) |
+| [adaption-093](images/adaption-093.png) | English | Tap HERE to reset PIN | ✅ Tap HERE to reset PIN |
 | [adaption-094](images/adaption-094.png) | English | Click Settings to view devices | ✅ Click Settings to view devices |
 | [adaption-095](images/adaption-095.png) | English | Migrate Account | ✅ Migrate Account |
 | [adaption-096](images/adaption-096.png) | English | Click Finish to exit. | ✅ Click Finish to exit |
 | [adaption-097](images/adaption-097.png) | English | Run as administrator | ✅ Run as administrator |
-| [adaption-098](images/adaption-098.png) | English | Enable second factor here | ❌ Enable second factor (not the exact words) |
-| [adaption-099](images/adaption-099.png) | English | Click HERE to agree | ❌ Agree (not the exact words) |
+| [adaption-098](images/adaption-098.png) | English | Enable second factor here | ✅ Enable second factor here |
+| [adaption-099](images/adaption-099.png) | English | Click HERE to agree | ✅ Click HERE to agree |
 
 ## Rows dropped from Adaption's dataset
 

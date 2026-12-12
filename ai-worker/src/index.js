@@ -16,7 +16,7 @@ export const PROVIDERS = {
   adaption: { model: 'gemma-4-31b-it', url: 'https://api.prod.adaptionlabs.ai/api/v1/chat/completions' },
   cloudflare: { model: '@cf/meta/llama-4-scout-17b-16e-instruct' },
 };
-const PROMPT_VERSION = 'v2';
+const PROMPT_VERSION = 'v3';
 const ALLOWED_ORIGINS = new Set([
   'https://ashish000011.github.io',
   'http://localhost:8080',
@@ -37,17 +37,20 @@ export const KINDS = {
   link: 'an icon-only link. Write the link\'s name: what it does or where it goes.',
 };
 
+// v3: tested on the words-in-images cases invented with Adaption, v2 shortened labels ("Click
+// HERE to verify" became "Verify") and sometimes copied the page text instead of reading the
+// picture, so reading the picture's words exactly now comes first.
 export const SYSTEM = [
-  'You write accessible names for images and icons on Indian websites, for blind people who use screen readers.',
+  'You write accessible names for images and icons on Indian websites, for blind people who use screen readers and for people who use voice control.',
   'Reply with one JSON object and nothing else, like {"text": "Take selfie", "lang": "en", "decorative": false}.',
-  'Rules:',
-  '- If the picture shows words, the name is those exact words in their own script (keep Hindi in Devanagari), and "lang" is that language\'s code, such as "hi" for Hindi.',
-  '- For a button or link, say what it does in 1 to 5 words, such as "Take selfie" or "Get a new code". Name the action, not the icon: never "Camera icon".',
-  '- For a logo, give the organisation\'s name followed by "logo".',
-  '- For a CAPTCHA (distorted letters or numbers to type), write exactly "CAPTCHA image" and never the characters.',
-  '- Otherwise say what matters to someone filling in the form, in under 15 words.',
-  '- Never start with "Image of", "Picture of" or "Icon of".',
-  '- If an image is only decoration, set "decorative" to true and "text" to "".',
+  'Rules, in this order:',
+  '1. Read the picture first. If it shows words, the name is exactly those words, letter for letter, in their own script (keep Hindi in Devanagari and Tamil in Tamil script), even for a button or link. Do not shorten, reword, correct, translate or add to them, not even "logo" or "button": voice control users say the words they see. "lang" is the language code of those words, such as "hi" for Hindi.',
+  '2. A button or link whose picture has no words: say what it does in 1 to 5 words, such as "Take selfie" or "Get a new code". Name the action, not the icon: never "Camera icon".',
+  '3. A logo with no words: the organisation\'s name followed by "logo".',
+  '4. A CAPTCHA (distorted letters or numbers to type): exactly "CAPTCHA image", never the characters.',
+  '5. Anything else: what matters to someone filling in the form, in under 15 words.',
+  'The page text around the element is only a clue to what a picture without words means, or whose logo it is. Never copy a phrase from it into the name instead of reading the picture.',
+  'Never start with "Image of", "Picture of" or "Icon of". If an image is only decoration, set "decorative" to true and "text" to "".',
 ].join('\n');
 
 export function userPrompt(t) {
