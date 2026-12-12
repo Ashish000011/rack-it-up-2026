@@ -1,12 +1,137 @@
-# Rack It Up 2026: project repo
+# Pahunch (<span lang="hi">पहुँच</span>)
 
-This is our project for the **Rack It Up 2026** 48-hour hackathon (11 to 13 Dec 2026).
+**Can a blind person open a bank account on your website?** Pahunch checks Indian KYC, payment and government web pages for the barriers that lock disabled people out, lets you hear the page the way a screen reader user does, and fixes most of the problems automatically. Everything runs in the browser: the pages you check never leave your device.
 
-> 🚧 Work in progress. The product README is still to be written. Before submitting, it must cover what the project does, who it's for, the tech used and how to run it.
+**Live demo: https://ashish000011.github.io/rack-it-up-2026/**
 
-## Start here
+Try a sample in one click: [bank KYC](https://ashish000011.github.io/rack-it-up-2026/#sample=bank-kyc) · [card payment OTP, already fixed](https://ashish000011.github.io/rack-it-up-2026/#sample=card-otp+fix) · [Hindi scholarship form, Listen view](https://ashish000011.github.io/rack-it-up-2026/#sample=gov-scholarship+listen)
 
-- [`CLAUDE.md`](CLAUDE.md): working context and the hard rules for the build
-- [`docs/hackathon-brief.md`](docs/hackathon-brief.md): rules, deadlines, deliverables and judging
-- [`docs/ideas.md`](docs/ideas.md): idea shortlist, recommended design and schedule
-- [`docs/briefing-summary.md`](docs/briefing-summary.md): notes from the organizers' briefing on 10 Dec
+![Pahunch's results for a fictional bank KYC page: score 0 out of 100, blocked, with five groups of people who get stopped, and the page preview beside the list of issues](docs/screenshots/results.png)
+
+*Pahunch* is Hindi for "reach" or "access". Built in 48 hours at Rack It Up 2026, in the Developer Tools & Infra theme.
+
+## The problem
+
+India has 2.68 crore people with disabilities, 2.21% of the population, by the [2011 Census](https://www.mospi.gov.in/sites/default/files/publication_reports/Disabled_persons_in_India_2016.pdf); many more people are older or have low vision. Opening a bank or demat account, getting a SIM card, paying online and applying for a scholarship all go through digital KYC and OTP screens, and those screens often stop disabled people completely:
+
+- a selfie check that only passes if you **blink** on cue, which many acid-attack survivors can't do and blind people can't see the prompt for;
+- an **image CAPTCHA** with no audio option;
+- **OTP boxes** that block pasting and have no labels, behind a 30-second timer;
+- **Hindi text** that a screen reader reads with an English voice, because the page doesn't say it's Hindi;
+- "buttons" that are really `<div>`s, so the keyboard can't reach them.
+
+On 30 April 2025 the Supreme Court held, in [Pragya Prasun v. Union of India](https://www.verdictum.in/pdf_upload/2025-insc-599-1708300.pdf) (2025 INSC 599), that digital access is part of the right to life under Article 21. Acid-attack survivors and a blind petitioner had been unable to complete digital KYC. The Court gave 20 directions: alternatives to the blink test, video KYC, thumb impressions, WCAG 2.1 and GIGW compliance for every website and app, regular accessibility audits and helplines. [SEBI](https://www.sebi.gov.in/legal/circulars/sep-2025/compliance-guidelines-for-digital-accessibility-circular-rights-of-persons-with-disabilities-act-2016-and-rules-made-thereunder-mandatory-compliance-by-all-regulated-entities-dated-july-31-2025-_96862.html) and [RBI](https://moneylife.in/article/supreme-court-mandates-barrierfree-banking-for-disabled-persons-rbi-issues-compliance-circular/77987.html) then told the entities they regulate to comply, and [GIGW 3.0](https://guidelines.india.gov.in/new-features-of-gigw-3-0/) already requires WCAG 2.1 Level AA on government sites.
+
+Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, but they don't know about blink tests, thumb impressions, OTP autofill, the ₹ symbol or Indian languages, and they don't say which rule or direction a fix satisfies. Teams need a check they can run on every change, between the audits the regulators now require.
+
+## What Pahunch does
+
+1. **Checks the page** with 15 India rules written for KYC, payment and government journeys, plus axe-core's WCAG 2.2 Level A and AA checks.
+2. **Scores it out of 100** and says **who gets stopped**: blind people, people with low vision, keyboard and switch users, deaf people, people who can't pass a face check, and people with cognitive disabilities. A page with a barrier that stops someone completely is marked *Blocked*.
+3. **Explains every issue in plain language**: why it matters, who it stops, where it is (with "Show on page"), how to fix it, and the WCAG criterion and Supreme Court direction, circular or guideline behind it.
+4. **Lets you hear the page** as a screen reader would read it, top to bottom, with the voice of each line's language, using your browser's speech. You hear an unlabelled field read as "Edit text, blank", and Hindi text read by an English voice.
+5. **Fixes it automatically**: labels, alt text, language tags, the ₹ icon, keyboard-friendly buttons, OTP autofill, paste blocking, low-contrast text, plus an alternative to the blink test, an audio-CAPTCHA button, "Give me more time", an accessibility helpline and an accessibility-needs question. It re-checks the fixed page, shows the before and after scores side by side, marks the fixes you must finish (such as your real helpline number), and lets you download the fixed page and a Markdown report.
+
+![Auto-fix on the card-payment sample: the score goes from 0 to 93, with no blockers left](docs/screenshots/auto-fix.png)
+
+| Hear the page | On a phone |
+|---|---|
+| ![The Listen tab: a transcript of what a screen reader says, with Hindi lines marked "Wrong voice"](docs/screenshots/listen.png) | ![Pahunch's results on a phone-sized screen](docs/screenshots/phone-results.png) |
+
+### Three ways to check a page
+
+- **Fictional samples:** a bank KYC step, a card-payment OTP screen and a Hindi scholarship form, each with real-world barriers planted in it.
+- **Paste HTML or open a file**, for a page you're building.
+- **Bookmarklet:** drag "Check with Pahunch" to your bookmarks bar, open any page (even one behind a login) and click it. Pahunch opens with a copy of that page's HTML; nothing is uploaded.
+
+## Who it's for
+
+- **Developers and testers** at banks, NBFCs, fintechs, brokers, payment gateways and government departments, who now have to meet the judgment, the SEBI and RBI circulars and GIGW.
+- **Accessibility auditors**, as a fast first pass before a manual audit.
+- **Disability-rights advocates and product managers**, who need to show what's broken in words everyone understands.
+
+## What it checks
+
+| India rule | Why it matters | Standard or direction |
+|---|---|---|
+| Blink or face-movement liveness check with no alternative | Blocks people who can't blink on cue and blind people | SC directions (iii), (iv), (vii), (xvi); RBI |
+| Signature only, no thumb impression | Many blind people sign with a thumb impression | SC direction (vi); RBI |
+| Image CAPTCHA with no audio or other option | Blocks blind and many low-vision people | WCAG 1.1.1, 3.3.8 |
+| Pasting blocked | Forces retyping an OTP or account number | WCAG 3.3.8 |
+| OTP box without SMS autofill | Autofill is how many disabled people enter OTPs | Good practice |
+| Short time limit with no way to extend it | People who need longer lose their progress | WCAG 2.2.1 |
+| Page reloads or logs out on a timer | Same | WCAG 2.2.1 |
+| Indian-language text without a `lang` tag | Read aloud with the wrong voice, often as gibberish | WCAG 3.1.2 |
+| Silent ₹ icon | Screen readers skip the amount's currency | WCAG 1.1.1; SC direction (xii) |
+| Clickable `<div>` or `<span>` instead of a button | Keyboard and switch users can't reach it | WCAG 2.1.1, 4.1.2 |
+| Personal-detail fields without `autocomplete` | Browsers can't fill name, mobile, PIN code | WCAG 1.3.5 |
+| Placeholder used as the only label | The label disappears as you type | WCAG 3.3.2 |
+| Video without captions | Deaf people can't follow it | WCAG 1.2.2; SC direction (ix) |
+| No accessibility help on a KYC journey | No way to get help or report a barrier | SC directions (xv), (xvii) |
+| KYC form can't record accessibility needs | The bank can't offer accommodations | SC direction (v) |
+
+Every WCAG 2.0 or 2.1 failure also cites direction (xiii) and GIGW 3.0. On top of these, axe-core runs every WCAG 2.2 Level A and AA rule, and Pahunch explains the common ones in plain language.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Sample, pasted HTML, file or bookmarklet] --> B[Sanitize: scripts and handlers off]
+    B --> C[Sandboxed iframe with a strict CSP and axe-core]
+    C --> D[India rules + axe-core WCAG 2.2]
+    D --> E[Issues: plain language, who, WCAG and law]
+    E --> F[Score, grade, who gets stopped]
+    E --> G[Screen-reader model and speech]
+    E --> H[Auto-fix on the original HTML]
+    H --> C
+```
+
+- **No server, no login, no API key.** It's a static site on GitHub Pages, so it keeps working while judges test it. The checked page is parsed with `DOMParser`; its scripts, inline handlers, `javascript:` URLs, meta refreshes and `<base>` are switched off; and it is rendered in a sandboxed `srcdoc` iframe whose Content Security Policy only allows Pahunch's own copy of axe-core to run. The preview's links and forms go nowhere.
+- **Rules engine** (`web/js/engine/`): plain ES modules shared by the website, the command line and the tests. They compute accessible names and roles, detect Indian scripts by Unicode block, and match each issue's elements across documents with stable paths.
+- **Screen-reader model** (`reader.js`): walks the page as NVDA or TalkBack would, announcing role, name and state for each control and using the effective `lang` of each line to choose the voice. The Web Speech API reads it aloud with an Indian English, Hindi or other Indian-language voice when the device has one.
+- **Auto-fix** (`fixes.js`): applies fixes to a fresh parse of the page as its author wrote it (scripts intact), then renders and checks the result again, so the "after" score is measured, not assumed. Low-contrast text is darkened until it meets the WCAG ratio that axe-core reports.
+- **Tests**: 27 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, and Pahunch's own page. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
+
+## Run it locally
+
+You need Node.js 20 or later.
+
+```bash
+git clone https://github.com/Ashish000011/rack-it-up-2026.git
+cd rack-it-up-2026
+npm ci
+node scripts/serve.js      # then open http://localhost:8080/
+npm test                   # run the tests
+```
+
+The site itself needs no build step: `web/` is served as it is.
+
+## Command line and CI
+
+Check files or URLs from a terminal, or stop accessibility regressions in CI:
+
+```bash
+npx --yes github:Ashish000011/rack-it-up-2026 page.html
+npx --yes github:Ashish000011/rack-it-up-2026 https://example.com/kyc --json
+npx --yes github:Ashish000011/rack-it-up-2026 dist/*.html --fail-on=serious --fix
+```
+
+- `--fail-on=LEVEL` exits with code 1 when it finds a blocker or an issue at `critical`, `serious` (the default), `moderate` or `minor` level; `none` never fails.
+- `--json` prints the results as JSON.
+- `--fix` writes an auto-fixed copy of each file as `NAME.fixed.html`.
+
+The colour-contrast and tap-target checks need a real browser, so they run on the website but not on the command line.
+
+## Limits
+
+- Pahunch is a first check, not a certified accessibility audit. Automated tools find many barriers but not all of them; test with disabled users too, as the judgment requires.
+- The screen-reader view is a simplified model of NVDA and TalkBack, and speech depends on the voices installed on your device.
+- Auto-fix inserts placeholders that need you, such as your real helpline number, a real audio CAPTCHA and a captions file. Pahunch marks these "check the wording".
+- The bookmarklet needs pop-ups allowed, and a few sites block it. Pasting the page's HTML always works.
+- The banks, merchants and portals in the samples are fictional.
+
+## Credits
+
+- WCAG checks by [axe-core](https://github.com/dequelabs/axe-core) 4.14 (MPL-2.0), included unmodified in `web/vendor/`.
+- jsdom for the command line and tests.
+- Built during Rack It Up 2026 (11 to 13 Dec 2026) by Ashish, with Claude Code as the AI coding assistant, which the hackathon rules allow.
