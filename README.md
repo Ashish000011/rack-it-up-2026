@@ -67,6 +67,8 @@ Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, bu
 | Indian-language text without a `lang` tag | Read aloud with the wrong voice, often as gibberish | WCAG 3.1.2 |
 | Silent ₹ icon | Screen readers skip the amount's currency | WCAG 1.1.1; SC direction (xii) |
 | Clickable `<div>` or `<span>` instead of a button | Keyboard and switch users can't reach it | WCAG 2.1.1, 4.1.2 |
+| UPI QR code or CAPTCHA marked as decoration (`alt=""`) | Screen readers skip it, so blind people never learn it's there | WCAG 1.1.1 |
+| Button whose hidden name shares no words with what it shows | Voice-control users can't click it by saying its words | WCAG 2.5.3 |
 | Personal-detail fields without `autocomplete` | Browsers can't fill name, mobile, PIN code | WCAG 1.3.5 |
 | Placeholder used as the only label | The label disappears as you type | WCAG 3.3.2 |
 | Video without captions | Deaf people can't follow it | WCAG 1.2.2; SC direction (ix) |
@@ -96,6 +98,22 @@ flowchart LR
 - **Auto-fix** (`fixes.js`): applies fixes to a fresh parse of the page as its author wrote it (scripts intact), then renders and checks the result again, so the "after" score is measured, not assumed. Low-contrast text is darkened until it meets the WCAG ratio that axe-core reports.
 - **AI naming** (`ai-names.js`, `web/js/ai.js`, `ai-worker/`): see [AI naming, measured](#ai-naming-measured).
 - **Tests**: 44 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, and the AI service's input checks. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
+
+## Rules, measured on pages Adaption invented
+
+Our samples only show that Pahunch finds barriers we planted ourselves. To test it on pages we didn't write, we used **Adaption's Invent a dataset**: we described 15 barriers found on Indian KYC, payment and government pages and asked for short page fragments for fictional banks, payment apps and government services, in English and Indian languages, each with one barrier planted (or none) and the barrier's id as the answer. It made 100 rows ([eval/adaption/indic_banking_a11y_html.jsonl](eval/adaption/indic_banking_a11y_html.jsonl)).
+
+We read every row against WCAG before trusting its label. 48 of the 61 pages labelled "no barrier" had one anyway, most often a visible label that isn't tied to its field, and 5 of the planted barriers weren't really there. We dropped those 53, each with its reason in [eval/barriers.js](eval/barriers.js), leaving 47. `node scripts/eval-rules.js` puts each fragment in a plain page, runs the same checks as the website, and counts a barrier as found when one of the rules that report it fires (full results, including every dropped row: [eval/rules-results.md](eval/rules-results.md)):
+
+| Pages | Result |
+|---|---|
+| With a planted barrier | **33 of 34 found (97%)** |
+| With no barrier | **13 of 13 passed**, with nothing serious reported |
+| Labelled "no barrier" but with a real one | Pahunch reported an issue on all 48 |
+
+Scored on Adaption's labels as given, before our review, it was 33 of 39 found and 18 of 61 passed.
+
+The pages also showed us two gaps, which we closed with new rules and tests: a UPI QR code or CAPTCHA marked as decoration with `alt=""`, which axe-core lets pass, and a button whose hidden name shares no words with what it shows (row 77 shows "Confirm Exit Request" but is named "Submit"). The one miss left is row 82, which accepts only a thumb impression; Pahunch's thumb rule looks for the reverse, a signature with no thumb option.
 
 ## AI naming, measured
 
@@ -178,5 +196,5 @@ The colour-contrast and tap-target checks need a real browser, so they run on th
 - WCAG checks by [axe-core](https://github.com/dequelabs/axe-core) 4.14 (MPL-2.0), included unmodified in `web/vendor/`.
 - jsdom for the command line and tests.
 - AI naming by Meta's Llama 4 Scout on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
-- The words-in-images test set was made with [Adaption](https://adaptionlabs.ai)'s Invent a dataset. The icons in the hand-made test set follow [Feather](https://feathericons.com) (MIT).
+- Both Adaption test sets, the barrier pages and the words in images, were made with [Adaption](https://adaptionlabs.ai)'s Invent a dataset. The icons in the hand-made test set follow [Feather](https://feathericons.com) (MIT).
 - Built during Rack It Up 2026 (11 to 13 Dec 2026) by Ashish, with Claude Code and [OxCode](https://www.oxcode.ai) as AI coding assistants, which the hackathon rules allow. Commits made by the OxCode agent carry a `Co-authored-by: OxCode` line.
