@@ -1,6 +1,6 @@
 # Pahunch (<span lang="hi">पहुँच</span>)
 
-**Can a blind person open a bank account on your website?** Pahunch checks Indian KYC, payment and government web pages for the barriers that lock disabled people out, lets you hear the page the way a screen reader user does, and fixes most of the problems automatically. Everything runs in the browser: the pages you check never leave your device.
+**Can a blind person open a bank account on your website?** Pahunch checks Indian KYC, payment and government web pages for the barriers that lock disabled people out, lets you hear the page the way a screen reader user does, and fixes most of the problems automatically, with AI to name the images and icons that rules can only guess at. The checks run in your browser and the pages you check stay on your device: only AI naming sends anything out, and it is off for your own pages until you switch it on.
 
 **Live demo: https://ashish000011.github.io/rack-it-up-2026/**
 
@@ -33,6 +33,7 @@ Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, bu
 3. **Explains every issue in plain language**: why it matters, who it stops, where it is (with "Show on page"), how to fix it, and the WCAG criterion and Supreme Court direction, circular or guideline behind it.
 4. **Lets you hear the page** as a screen reader would read it, top to bottom, with the voice of each line's language, using your browser's speech. You hear an unlabelled field read as "Edit text, blank", and Hindi text read by an English voice.
 5. **Fixes it automatically**: labels, alt text, language tags, the ₹ icon, keyboard-friendly buttons, OTP autofill, paste blocking, low-contrast text, plus an alternative to the blink test, an audio-CAPTCHA button, "Give me more time", an accessibility helpline and an accessibility-needs question. It re-checks the fixed page, shows the before and after scores side by side, marks the fixes you must finish (such as your real helpline number), and lets you download the fixed page and a Markdown report.
+6. **Names what rules can't, with AI.** For images and icons that auto-fix can only guess a name for, a vision AI (Llama 4 Scout on Cloudflare Workers AI) writes the name from the picture and the text around it, and reads the words inside images, in Hindi, Tamil, Bengali and other Indian languages too. Pahunch's rules check every name the AI writes and mark it "Named by AI: check it"; if the AI is slow or down, the rule-based fix stays. [How well it does](#ai-naming-measured).
 
 ![Auto-fix on the card-payment sample: the score goes from 0 to 93, with no blockers left](docs/screenshots/auto-fix.png)
 
@@ -85,14 +86,39 @@ flowchart LR
     E --> F[Score, grade, who gets stopped]
     E --> G[Screen-reader model and speech]
     E --> H[Auto-fix on the original HTML]
-    H --> C
+    H --> I[AI names unnamed images and icons; rules check each name]
+    I --> C
 ```
 
-- **No server, no login, no API key.** It's a static site on GitHub Pages, so it keeps working while judges test it. The checked page is parsed with `DOMParser`; its scripts, inline handlers, `javascript:` URLs, meta refreshes and `<base>` are switched off; and it is rendered in a sandboxed `srcdoc` iframe whose Content Security Policy only allows Pahunch's own copy of axe-core to run. The preview's links and forms go nowhere.
+- **No login, and no API key in the browser.** The site is static on GitHub Pages. The only server is the small AI service, and if it is slow, down or out of quota the rule-based fixes stay, so the demo keeps working while judges test it. The checked page is parsed with `DOMParser`; its scripts, inline handlers, `javascript:` URLs, meta refreshes and `<base>` are switched off; and it is rendered in a sandboxed `srcdoc` iframe whose Content Security Policy only allows Pahunch's own copy of axe-core to run. The preview's links and forms go nowhere.
 - **Rules engine** (`web/js/engine/`): plain ES modules shared by the website, the command line and the tests. They compute accessible names and roles, detect Indian scripts by Unicode block, and match each issue's elements across documents with stable paths.
 - **Screen-reader model** (`reader.js`): walks the page as NVDA or TalkBack would, announcing role, name and state for each control and using the effective `lang` of each line to choose the voice. The Web Speech API reads it aloud with an Indian English, Hindi or other Indian-language voice when the device has one.
 - **Auto-fix** (`fixes.js`): applies fixes to a fresh parse of the page as its author wrote it (scripts intact), then renders and checks the result again, so the "after" score is measured, not assumed. Low-contrast text is darkened until it meets the WCAG ratio that axe-core reports.
-- **Tests**: 27 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, and Pahunch's own page. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
+- **AI naming** (`ai-names.js`, `web/js/ai.js`, `ai-worker/`): see [AI naming, measured](#ai-naming-measured).
+- **Tests**: 44 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, and the AI service's input checks. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
+
+## AI naming, measured
+
+Pahunch's AI service (`ai-worker/`) is a Cloudflare Worker. For each image or icon that auto-fix can only guess a name for, the browser draws the picture to a small PNG and sends it with the text around it and clues from the page's code; the Worker asks Llama 4 Scout, a vision model on Cloudflare Workers AI. The Worker only answers Pahunch's own site, limits requests per minute, and caches answers for 30 days, so checking the same sample again uses no AI quota. Pahunch's rules (`web/js/engine/ai-names.js`) check every answer: they turn down vague names ("image", "click here"), file names, names that are too long and "decoration" on a button, keep a CAPTCHA's characters out, and set the name's language from its script, adding a `lang` attribute so the right voice reads it.
+
+We measure it on two test sets in `eval/`, with `node scripts/eval-ai.js` (full results: [eval/results.md](eval/results.md)):
+
+| Test set | Cases | Result |
+|---|---|---|
+| Hand-made: sample-page images, common icons where Indian bank and government pages use them, pictures of words | 29 | **28/29 right (97%)** |
+| Words in images invented with Adaption, in 11 languages | 69 | **63/69 read exactly (91%)**: 27 of 31 in Indian languages and 36 of 38 in English, with 5.9% of letters wrong |
+
+The second set comes from **Adaption's Invent a dataset**. We described images of words on Indian bank, payment, KYC and government pages in 11 languages, and it made 100 rows ([eval/adaption/](eval/adaption/indian_web_ocr_eval.jsonl)). We read every row and dropped 31: placeholders, "click here", cut-off or misspelt words and duplicates, each with its reason in [eval/adaption.js](eval/adaption.js). We draw the rest as buttons and notices, and the AI must read them back letter for letter, because voice-control users say the words they see (WCAG 2.5.3, Label in Name). We measured after each change to the prompt, and each run is in the commit history:
+
+| Run | Words in images read exactly | Letters wrong | Hand-made cases right |
+|---|---|---|---|
+| 1. First prompt | 53/69 | 13.4% | 27/29 |
+| 2. Read the words in the picture first, letter for letter | 61/69 | 6.3% | 26/29 |
+| 3. Clues from the code are only clues; Pahunch turns down file names | **63/69** | **5.9%** | **28/29** |
+
+The first run showed the AI shortening labels ("Click HERE to verify" became "Verify") and copying text from the page instead of reading the picture. The second run fixed most of that, but named two pictures of words after their file names ("helpline-banner"). Its weak spot now is Odia: it read none of the 3 Odia cases.
+
+We also built in Gemma 4 on Adaption's hosted inference as a second model. Adaption's API turned away every request from Cloudflare Workers (a bare 403, even with no key), while the same request from a PC got its normal reply, so that model is switched off (`ADAPTION = "off"` in `ai-worker/wrangler.toml`).
 
 ## Run it locally
 
@@ -129,6 +155,7 @@ The colour-contrast and tap-target checks need a real browser, so they run on th
 - Pahunch is a first check, not a certified accessibility audit. Automated tools find many barriers but not all of them; test with disabled users too, as the judgment requires.
 - The screen-reader view is a simplified model of NVDA and TalkBack, and speech depends on the voices installed on your device.
 - Auto-fix inserts placeholders that need you, such as your real helpline number, a real audio CAPTCHA and a captions file. Pahunch marks these "check the wording".
+- AI names can be wrong, so each one is marked "Named by AI: check it". The AI can't read Odia yet (0 of 3 in our test set). The AI service runs on Cloudflare's free tier, which has a daily limit; when it runs out, Pahunch uses its rule-based fixes until the next day.
 - The bookmarklet needs pop-ups allowed, and a few sites block it. Pasting the page's HTML always works.
 - The banks, merchants and portals in the samples are fictional.
 
@@ -136,4 +163,6 @@ The colour-contrast and tap-target checks need a real browser, so they run on th
 
 - WCAG checks by [axe-core](https://github.com/dequelabs/axe-core) 4.14 (MPL-2.0), included unmodified in `web/vendor/`.
 - jsdom for the command line and tests.
+- AI naming by Meta's Llama 4 Scout on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
+- The words-in-images test set was made with [Adaption](https://adaptionlabs.ai)'s Invent a dataset. The icons in the hand-made test set follow [Feather](https://feathericons.com) (MIT).
 - Built during Rack It Up 2026 (11 to 13 Dec 2026) by Ashish, with Claude Code as the AI coding assistant, which the hackathon rules allow.

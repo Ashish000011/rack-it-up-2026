@@ -44,11 +44,27 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - Test on a phone-sized screen. Judges may open the link on mobile.
 - Before Sun 6 PM, finish the README, a `docs/` folder with screenshots, the PPT and the video script. Keep the last ~3 hours as a buffer.
 
-## Status (12 Dec, 4 PM IST)
+## Status (12 Dec, 8 PM IST)
 
 - The idea is final: **Pahunch**, accessibility checks for Indian KYC, payment and government pages, in the Developer Tools & Infra theme. See `README.md`.
 - Hosting: GitHub Pages from this repo. `.github/workflows/pages.yml` runs the tests and deploys `web/` on every push to `main`. Live: https://ashish000011.github.io/rack-it-up-2026/
+- AI naming: the Cloudflare Worker in `ai-worker/` (https://pahunch-ai.pahunch.workers.dev) asks Llama 4 Scout on Workers AI to name images and icons. The app checks every name and falls back to its own fixes when the AI is down. Deploy it with `npx wrangler deploy` in `ai-worker/` (needs a Cloudflare login). Gemma 4 on Adaption is built in but switched off, because Adaption's API turns away requests from Cloudflare Workers.
+- Measure the AI with `node scripts/eval-ai.js`; results go to `eval/results.md`. The words-in-images test set was made with Adaption's Invent a dataset (`eval/adaption/`), which is how we use the Adaption partner tool.
 - Run locally with `node scripts/serve.js`; test with `npm test`; retake screenshots with `node scripts/screenshots.js` while the server runs.
-- Done: the deck on the official template (`docs/Pahunch-RackItUp2026.pptx` and `.pdf`, 8 slides) and the demo video script (`docs/demo-video-script.md`). The deck is built with PowerPoint by a script kept outside git in `.local/deck/`.
-- Still to do: team name, members and contact email on slides 1 and 8; record the video and add its link to slide 4; a final phone test; and the Unstop submission (Ashish submits).
-- The OxCode prize track is optional: for it, the code must be committed and pushed by the OxCode agent from Ashish's machine.
+- Done: the deck on the official template (`docs/Pahunch-RackItUp2026.pptx` and `.pdf`, 9 slides, sponsor track Adaption) and the demo video script (`docs/demo-video-script.md`). The deck is built with PowerPoint by a script kept outside git in `.local/deck/`.
+- Still to do: team name, members and contact email on slides 1 and 9; record the video and add its link to slide 4; a final phone test; and the Unstop submission (Ashish submits).
+- The OxCode prize track is optional: for it, the code must be committed and pushed by the OxCode agent from Ashish's machine. Ashish is running OxCode on a second checkout to add a reusable GitHub Action.
+
+## Next steps, in order (keep this list current)
+
+If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first, then carry on from the top of this list. Ashish's Cloudflare (Wrangler) and GitHub (gh) logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
+
+1. Retake the screenshots: run `node scripts/serve.js`, then `node scripts/screenshots.js` in a second terminal. Check that `docs/screenshots/ai-names.png` shows an AI-written name ("Named by AI: check it"), then commit `docs/screenshots/`.
+2. Rebuild the deck: `powershell -ExecutionPolicy Bypass -File .local\deck\build-deck.ps1` (needs PowerPoint). It reports text that overflows its box and exports every slide to `.local\deck\png\`: look at each one, then commit `docs/Pahunch-RackItUp2026.pptx` and `.pdf`. The AI numbers on the slides are parameters (`-AiHand`, `-AiWords`, `-AiIndic`, `-AiCer`, `-Tests`); keep them in step with `eval/results.md` and the README.
+3. Test the live site on a phone-sized screen and on a desktop: the three samples, Fix automatically with AI naming, and Listen. `https://pahunch-ai.pahunch.workers.dev/` should answer `{"ok":true,...}`.
+4. When OxCode pushes its GitHub Action (`action.yml`, `docs/github-action.md`): `git pull`, check that the Actions tab is green, and link `docs/github-action.md` from the README's "Command line and CI" section.
+5. When Ashish sends the team name, members and contact email, rebuild the deck with `-TeamName`, `-Members` and `-Email`; when he sends the video link, with `-Video`.
+6. Ashish records the video (`docs/demo-video-script.md`) and submits on Unstop himself. Don't submit anything.
+7. No commits after Sun 13 Dec, 6 PM IST.
+
+Each full run of `node scripts/eval-ai.js` uses about 1,300 of the 10,000 free Workers AI neurons a day (the count resets at 5:30 AM IST). Leave enough for judges and the demo.
