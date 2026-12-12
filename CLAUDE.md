@@ -44,13 +44,15 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - Test on a phone-sized screen. Judges may open the link on mobile.
 - Before Sun 6 PM, finish the README, a `docs/` folder with screenshots, the PPT and the video script. Keep the last ~3 hours as a buffer.
 
-## Status (12 Dec, 10:35 PM IST)
+## Status (13 Dec, 1:00 AM IST)
 
 - The idea is final: **Pahunch**, accessibility checks for Indian KYC, payment and government pages, in the Developer Tools & Infra theme. See `README.md`.
 - Hosting: GitHub Pages from this repo. `.github/workflows/pages.yml` runs the tests and deploys `web/` on every push to `main`. Live: https://ashish000011.github.io/rack-it-up-2026/
 - AI naming: the Cloudflare Worker in `ai-worker/` (https://pahunch-ai.pahunch.workers.dev) asks Llama 4 Scout on Workers AI to name images and icons. The app checks every name and falls back to its own fixes when the AI is down. Deploy it with `npx wrangler deploy` in `ai-worker/` (needs a Cloudflare login). Gemma 4 on Adaption is built in but switched off, because Adaption's API turns away requests from Cloudflare Workers.
 - The Worker also has `POST /page` (built by OxCode, deployed 12 Dec): it fetches a public page's HTML for the app's "Check a web address" box.
 - Measure the AI with `node scripts/eval-ai.js`; results go to `eval/results.md`. The words-in-images test set was made with Adaption's Invent a dataset (`eval/adaption/`).
+- Measure the rules with `node scripts/eval-rules.js`; results go to `eval/rules-results.md`. Adaption invented 100 barrier pages (`eval/adaption/indic_banking_a11y_html.jsonl`, byte-exact). We read every row: 53 dropped with reasons in `DROPPED` in `eval/barriers.js` (48 "no barrier" pages had a real one; 5 planted barriers weren't real). On the 47 kept: 33/34 barriers found, 13/13 clean pages passed; Pahunch flagged all 48 not-clean pages. Two new rules came from it (`image-hidden-informative`, `label-not-in-name`), so there are now 17 India rules. The one miss, row 82, is thumb-impression-only; leave it as an honest miss.
+- The engine also reports `empty` for pages with nothing to check (JavaScript-built shells); the CLI says so, the web app doesn't show it yet.
 - Organizer answers (12 Dec, see `docs/hackathon-brief.md`): redeploying the same code during the freeze is fine; OxCode CLI commits count; Adaptive Data counts for Best Use of Adaption, and a deeper, more central use and showing it clearly in the demo and PPT gives a better chance.
 - Team: **ThunderX** (the Unstop team name field is locked, so Ashish is asking the organizers to rename it). Members: Ashish Bharti (leader) and Madhukar Verma, whose Unstop confirmation still showed "pending" on 12 Dec. Don't put the old Unstop team name in the repo: it is part of an email address.
 
@@ -62,18 +64,16 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 
 ## Next steps, in order (keep this list current)
 
-If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first, then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
+If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (73 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
 
-1. **Adaption barrier pages** (in progress): Adaption is inventing dataset `indic_banking_a11y_html` (https://adaptionlabs.ai/app/dataset/2cf560e8-14e2-40c3-8d83-a48d32e1bb48), 100 HTML fragments with one planted barrier each. It was launched at about 9:22 PM on 12 Dec and still showed "Running" at 10:35 PM. When the dashboard (https://adaptionlabs.ai/app/dashboard) shows "Success":
-   - In Ashish's Chrome, open the dataset's View tab and read every row with JavaScript (`main tbody tr`: first cell is the prompt, second the completion; page through if the table pages). Save them unchanged, one `{"prompt","completion"}` JSON object per line, to `eval/adaption/indic_banking_a11y_html.jsonl`.
-   - Read every row. List rows whose planted barrier isn't really there or isn't really a barrier in `DROPPED` in `eval/barriers.js`, each with its reason. Run `node scripts/eval-rules.js --verbose` and fix rules in `web/js/engine/` that miss real barriers, each fix with a test.
-   - Run `node scripts/build-adaption-samples.js` to write `web/samples/adaption-pages.json` for the app's "A page invented by Adaption" sample. Its code is already written but uncommitted in `web/js/app.js`, `web/index.html` and `web/css/app.css`, and tested locally (`#sample=adaption` opens a random page, `#sample=adaption-17` row 17). Commit the app part only after OxCode has pushed the address box (step 2), because both change `app.js` and `index.html`: stash, pull, pop and resolve.
-   - Deck: `.local/deck/build-deck.ps1` now builds 10 slides, with slide 8 on the Adaption pages. Pass the results as `-RulesFound "x/y" -RulesClean "x/y" -RulesKept "n" -RulesFixed "n"`.
-2. When OxCode's runs are back (5:30 AM): `oxcode continue` (see above), review the push, then tasks 3 and 4.
-3. README, deck and video script: an "Adaption, measured" story (both datasets), the "Check a web address" box, OxCode's part. Team on slides 1 and 10: ThunderX, Ashish Bharti and Madhukar Verma. Emails go only on the copy Ashish submits (build it with `-OutDir` outside `docs/`), not on the copy in the public repo.
-4. Retake screenshots (`node scripts/serve.js`, then `node scripts/screenshots.js`) and rebuild the deck (`powershell -ExecutionPolicy Bypass -File .local\deck\build-deck.ps1`).
-5. Test the live site on a phone-sized screen and a desktop.
-6. Ashish records the video (`docs/demo-video-script.md`) and submits on Unstop himself. Don't submit anything.
-7. No commits after Sun 13 Dec, 6 PM IST.
+1. **At or after 5:30 AM IST, OxCode:** run `oxcode continue --full-access --trust-folder --cwd E:/rack-it-up-oxcode` (in the background, output to `.local/oxcode/`) so OxCode commits and pushes the "Check a web address" box it finished in `E:\rack-it-up-oxcode` (reviewed: it looks right). Review its push. Never commit OxCode's work yourself.
+2. **Then commit the Adaption app sample:** `web/js/app.js`, `web/index.html` and `web/css/app.css` here hold the uncommitted "A page invented by Adaption" sample (`#sample=adaption` random page, `#sample=adaption-17` row 17; data already committed in `web/samples/adaption-pages.json`). Stash, pull OxCode's push, pop, resolve, test in the browser (`node scripts/serve.js`), commit, push.
+3. **Address-box follow-ups** (after OxCode's push): raise the client timeout in `web/js/ai.js` `fetchPage` to about 40 s (the Worker allows 25 s and slow government sites need it); handle `#url=` on hashchange too; show the engine's `empty` result in the UI ("Nothing to check: the page builds itself with JavaScript; use the bookmarklet"); maybe an example chip such as scholarships.gov.in. Then OxCode tasks 3 (security review of the Worker) and 4 (CLI tests) in `.local/oxcode/`.
+4. **Second Adaption dataset** `indian_web_a11y_barriers` (relaunched 12:08 AM, still "Running" at 12:50 AM; the first took about 3 hours): when the dashboard shows "Success", extract it the same way as the first (JavaScript in the View tab, rows checked by hash) to `eval/adaption/indian_web_a11y_barriers.jsonl`. Use it only if it adds barrier types the first lacks (icon-link, paste-blocked, short-timeout, video-no-captions); otherwise skip it.
+5. **README, deck and video script:** README has the rules results and the new rules. Still to add: the "Check a web address" box, OxCode's part (Action, page fetch, address box). Deck: `.local/deck/build-deck.ps1` defaults now hold the rule numbers (33/34, 13/13, 47 kept, 2 new rules); slide 8's "Demo" line promises the Adaption sample, so drop it if step 2 doesn't ship. Team on slides 1 and 10: ThunderX, Ashish Bharti and Madhukar Verma. Emails only on the copy Ashish submits (build it with `-OutDir` outside `docs/`), never in the public repo.
+6. Retake screenshots (`node scripts/serve.js`, then `node scripts/screenshots.js`) and rebuild the deck (`powershell -ExecutionPolicy Bypass -File .local\deck\build-deck.ps1`).
+7. Test the live site on a phone-sized screen and a desktop.
+8. Ashish records the video (`docs/demo-video-script.md`) and submits on Unstop himself. Don't submit anything.
+9. No commits after Sun 13 Dec, 6 PM IST.
 
-Each full run of `node scripts/eval-ai.js` uses about 1,300 of the 10,000 free Workers AI neurons a day (the count resets at 5:30 AM IST). Leave enough for judges and the demo.
+Each full run of `node scripts/eval-ai.js` uses about 1,300 of the 10,000 free Workers AI neurons a day (the count resets at 5:30 AM IST). Leave enough for judges and the demo. `node scripts/eval-rules.js` uses no AI.
