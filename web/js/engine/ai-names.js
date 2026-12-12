@@ -1,0 +1,168 @@
+// AI naming: for images and icon-only controls that auto-fix could only guess a name for,
+// collect what an AI model needs to write the name (the image, the text around it and any
+// hints in the markup), then check every answer with Pahunch's own rules before using it.
+// The browser side (drawing images, calling the AI service) lives in ../ai.js.
+import { tagOf, INLINE_TAGS } from './a11y.js';
+import { dominantScript, primaryLang, effectiveLang } from './scripts.js';
+import { excerpt } from './dom.js';
+
+// The fixes AI can improve, and the kind of element each one names.
+const AI_ISSUES = new Set(['image-alt', 'input-image-alt', 'button-name', 'link-name']);
+export const AI_MAX = 24;
+
+const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const squash = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+
+// Fixes whose name was a guess: marked to check, or worded from icon class names.
+export function aiCandidates(applied) {
+  return applied.filter(a => AI_ISSUES.has(a.issue) && a.el && a.el.isConnected
+    && (a.needsInput || /check the wording/i.test(a.note || '')));
+}
+
+export function kindOf(el) {
+  const tag = tagOf(el);
+  if (tag === 'IMG') return 'img';
+  if (tag === 'INPUT') return 'image-button';
+  if (tag === 'A') return 'link';
+  return 'button';
+}
+
+const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'HEAD', 'SVG', 'SELECT', 'OPTION']);
+const HERE = Symbol('here');
+
+// Text in document order, with HERE where `target` sits.
+function flatten(node, target, out) {
+  for (const n of node.childNodes) {
+    if (n === target) { out.push(HERE); continue; }
+    if (n.nodeType === 3) { out.push(n.nodeValue); continue; }
+    if (n.nodeType !== 1) continue;
+    const tag = tagOf(n);
+    if (SKIP.has(tag) || n.hasAttribute('hidden') || n.getAttribute('aria-hidden') === 'true') continue;
+    if (tag === 'IMG') { out.push(` ${n.getAttribute('alt') || ''} `); continue; }
+    if (tag === 'INPUT' || tag === 'TEXTAREA') {
+      const type = (n.getAttribute('type') || '').toLowerCase();
+      out.push(` ${n.getAttribute('aria-label') || n.getAttribute('placeholder') || (/^(submit|button|reset)$/.test(type) ? n.getAttribute('value') || '' : '')} `);
+      continue;
+    }
+    const block = !INLINE_TAGS.has(tag);
+    if (block) out.push(' ');
+    flatten(n, target, out);
+    if (block) out.push(' ');
+  }
+  return out;
+}
+
+// The words just before and after an element, with [HERE] where it sits.
+export function contextOf(el, before = 220, after = 110) {
+  const doc = el.ownerDocument;
+  const parts = flatten(doc.body || doc.documentElement, el, []);
+  const at = parts.indexOf(HERE);
+  if (at < 0) return '';
+  let pre = squash(parts.slice(0, at).join(''));
+  let post = squash(parts.slice(at + 1).join(''));
+  if (pre.length > before) pre = `…${pre.slice(pre.length - before).replace(/^\S*\s/, '')}`;
+  if (post.length > after) post = `${post.slice(0, after).replace(/\s\S*$/, '')}…`;
+  return squash(`${pre} [HERE] ${post}`);
+}
+
+const fileOf = url => {
+  const last = String(url || '').split(/[?#]/)[0].split('/').pop() || '';
+  try { return decodeURIComponent(last); } catch { return last; }
+};
+
+// Clues in the markup: file names, class names, a click handler's name, an SVG's title.
+export function hintsOf(el) {
+  const hints = [];
+  const add = (label, v) => { const s = squash(v); if (s && !hints.some(h => h.endsWith(s))) hints.push(`${label}: ${s}`); };
+  if (el.getAttribute('src')) add('file', fileOf(el.getAttribute('src')));
+  add('class', el.getAttribute('class'));
+  add('id', el.id);
+  add('title', el.getAttribute('title'));
+  const onclick = /([A-Za-z_$][\w$]*)\s*\(/.exec(el.getAttribute('onclick') || '');
+  if (onclick) add('on click', onclick[1]);
+  const href = el.getAttribute('href') || '';
+  if (href && !/^(#|javascript:)/i.test(href)) add('link to', href.slice(0, 60));
+  for (const c of el.querySelectorAll('img, i, span[class], svg title, use')) {
+    if (tagOf(c) === 'IMG') add('image', fileOf(c.getAttribute('src')));
+    else if (tagOf(c) === 'TITLE') add('icon title', c.textContent);
+    else if (tagOf(c) === 'USE') add('icon', c.getAttribute('href') || c.getAttribute('xlink:href'));
+    else add('icon class', c.getAttribute('class'));
+  }
+  return hints.join('; ').slice(0, 200);
+}
+
+// Where the picture comes from: an image file, or an inline SVG icon.
+export function imageSourceOf(el) {
+  const size = n => ({ width: Number(n.getAttribute('width')) || 0, height: Number(n.getAttribute('height')) || 0 });
+  const tag = tagOf(el);
+  if ((tag === 'IMG' || tag === 'INPUT') && el.getAttribute('src')) return { type: 'url', url: el.getAttribute('src'), ...size(el) };
+  const img = el.querySelector('img[src]');
+  if (img) return { type: 'url', url: img.getAttribute('src'), ...size(img) };
+  const svg = el.querySelector('svg');
+  if (svg && svg.outerHTML.length < 30000) return { type: 'svg', markup: svg.outerHTML, ...size(svg) };
+  return null;
+}
+
+export function pageLangOf(doc) {
+  return primaryLang(doc.documentElement.getAttribute('lang') || '') || 'en';
+}
+
+export function buildTask(entry, doc) {
+  const el = entry.el;
+  const title = doc.querySelector('title');
+  const h1 = doc.querySelector('h1');
+  return {
+    kind: kindOf(el),
+    lang: primaryLang(effectiveLang(el)) || pageLangOf(doc),
+    page: squash(`${title ? title.textContent : ''}${h1 ? ` / ${h1.textContent}` : ''}`).slice(0, 120),
+    context: contextOf(el),
+    hint: hintsOf(el),
+    source: imageSourceOf(el),
+  };
+}
+
+const PREFIX = /^(?:an?\s+|the\s+)?(?:image|picture|photo|photograph|icon|graphic|illustration|drawing)\s+(?:of|showing)\s+/i;
+const VAGUE = /^(?:image|picture|photo|icon|graphic|logo|button|link|click here|here|more|read more|submit button|unlabell?ed|untitled|n\/a|none)$/i;
+const FILE_EXT = /\.(?:png|jpe?g|gif|svg|webp|bmp|ico|avif)$/i;
+
+// Pahunch's rules for an AI-written name. Returns { ok, text, lang, decorative, fixes } or
+// { ok: false, reason }.
+export function checkName(answer, task) {
+  if (!answer || answer.error) return { ok: false, reason: `the AI service didn't answer${answer && answer.error ? ` (${answer.error})` : ''}` };
+  const fixes = [];
+  let text = squash(answer.text).replace(/^["'“”‘’`]+|["'“”‘’`]+$/g, '');
+  if (!text && answer.decorative) {
+    if (task.kind !== 'img') return { ok: false, reason: 'the AI called it decoration, but a button or link needs a name' };
+    return { ok: true, text: '', lang: '', decorative: true, fixes };
+  }
+  if (PREFIX.test(text)) {
+    text = cap(text.replace(PREFIX, ''));
+    fixes.push('dropped "Image of"');
+  }
+  if (task.kind !== 'img') text = text.replace(/[.।]$/, '');
+  if (!text) return { ok: false, reason: 'the AI gave an empty name' };
+  if (FILE_EXT.test(text) || (!/\s/.test(text) && /[_]/.test(text))) return { ok: false, reason: 'the AI gave a file name, not a name' };
+  if (VAGUE.test(text)) return { ok: false, reason: `"${text}" is too vague to tell anyone what it is` };
+  const words = text.split(' ').length;
+  if (task.kind === 'img' ? text.length > 150 : text.length > 60 || words > 8) return { ok: false, reason: 'the AI\'s name was too long' };
+  if (task.kind === 'img' && /captcha/i.test(`${task.hint} ${task.context} ${text}`) && !/^captcha image$/i.test(text)) {
+    text = 'CAPTCHA image';
+    fixes.push('kept the CAPTCHA\'s characters out of the name');
+  }
+  const ds = dominantScript(text, 2);
+  return { ok: true, text, lang: ds ? ds.script.lang : 'en', decorative: false, fixes };
+}
+
+// Put a checked name on the element, marking its language if a voice for the page's own
+// language would read it wrong. Returns the new excerpt and any language note.
+export function applyName(el, task, checked, pageLang = 'en') {
+  if (task.kind === 'img' || task.kind === 'image-button') el.setAttribute('alt', checked.text);
+  else el.setAttribute('aria-label', checked.text);
+  let langNote = '';
+  const here = primaryLang(effectiveLang(el)) || pageLang;
+  if (checked.text && checked.lang && checked.lang !== here) {
+    el.setAttribute('lang', checked.lang);
+    langNote = `lang="${checked.lang}" added so the right voice reads it`;
+  }
+  return { after: excerpt(el), langNote };
+}

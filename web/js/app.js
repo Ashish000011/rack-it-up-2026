@@ -1,8 +1,11 @@
 // Pahunch: load a page, render it in a sandboxed preview, run the checks, and show who gets
-// stopped, what a screen reader says, and what auto-fix can repair. Nothing leaves the browser.
+// stopped, what a screen reader says, and what auto-fix can repair. Checks run in the browser;
+// only AI naming, when it's on, sends anything out (unnamed images and the text near them).
 import { audit, IMPACTS } from './engine/audit.js';
 import { sanitizeDocument, resolvePath, INJECTED } from './engine/dom.js';
 import { applyFixes, fixStatus } from './engine/fixes.js';
+import { aiCandidates, buildTask, checkName, applyName, pageLangOf, AI_MAX } from './engine/ai-names.js';
+import { imageFor, describeAll, PROVIDER_LABEL } from './ai.js';
 import { readPage, LANG_NAMES } from './engine/reader.js';
 import { RULES } from './engine/rules.js';
 import { WHO, lawRefs } from './engine/refs.js';
@@ -17,8 +20,8 @@ const wide = () => matchMedia('(min-width: 1100px)').matches;
 const APP_URL = new URL('.', location.href).href;
 const AXE_URL = new URL('vendor/axe.min.js', APP_URL).href;
 const IMPACT_LABEL = { critical: 'Critical', serious: 'Serious', moderate: 'Moderate', minor: 'Minor' };
-const FIX_LABEL = { auto: 'Auto-fix', input: 'Auto-fix, then check it', manual: 'Needs a developer' };
-const FIXED_LABEL = { auto: 'Fixed', input: 'Fixed: check the wording', manual: 'Needs a developer' };
+const FIX_LABEL = { auto: 'Auto-fix', ai: 'Auto-fix with AI', input: 'Auto-fix, then check it', manual: 'Needs a developer' };
+const FIXED_LABEL = { auto: 'Fixed', ai: 'Named by AI: check it', input: 'Fixed: check the wording', manual: 'Needs a developer' };
 const GRADE_CLASS = { Blocked: 'grade-blocked', 'Hard to use': 'grade-hard', 'Needs work': 'grade-needs', Good: 'grade-good' };
 const PROBLEM_LABEL = { unlabelled: 'No label', 'wrong-voice': 'Wrong voice', 'no-keyboard': 'Not really a button', silent: 'Silent' };
 const SAMPLES = {
@@ -45,7 +48,8 @@ const ui = {
 
 const state = {
   run: 0, label: '', name: 'page', base: '', html: '',
-  before: null, after: null, fixedHtml: '', applied: [], fixes: {},
+  before: null, after: null, fixDoc: null, fixedHtml: '', applied: [], fixes: {},
+  aiOn: false, aiCount: 0, ai: null,
   filter: 'all', open: new Set(), tab: 'issues', version: 'before', listenVersion: 'before', speech: null,
 };
 
@@ -141,7 +145,8 @@ async function check({ html, label, name = 'page', base = '' }) {
     return;
   }
   Object.assign(state, {
-    label, name, base, html, before: null, after: null, fixedHtml: '', applied: [], fixes: {},
+    label, name, base, html, before: null, after: null, fixDoc: null, fixedHtml: '', applied: [], fixes: {},
+    aiOn: aiDefault(name), aiCount: 0, ai: null,
     filter: 'all', open: new Set(), listenVersion: 'before',
   });
   say(`Checking ${label}…`);
@@ -160,7 +165,9 @@ async function check({ html, label, name = 'page', base = '' }) {
     const fixDoc = new DOMParser().parseFromString(html, 'text/html');
     state.applied = applyFixes(fixDoc, state.before.result.issues);
     state.fixes = fixStatus(state.before.result.issues, state.applied);
-    state.fixedHtml = `${fixDoc.doctype ? '<!doctype html>\n' : ''}${fixDoc.documentElement.outerHTML}`;
+    state.fixDoc = fixDoc;
+    state.fixedHtml = serialize(fixDoc);
+    state.aiCount = Math.min(aiCandidates(state.applied).length, AI_MAX);
   } catch (err) {
     if (run !== state.run) return;
     ui.results.removeAttribute('aria-busy');
@@ -186,6 +193,14 @@ async function autoFix() {
     btn.disabled = true;
     btn.textContent = 'Fixing…';
   }
+  if (state.aiOn && state.aiCount && !state.ai) {
+    try {
+      await runAi(run);
+    } catch (err) {
+      state.ai = { asked: state.aiCount, named: 0, providers: [], error: (err && err.message) || String(err) };
+    }
+    if (run !== state.run) return;
+  }
   say('Applying fixes and checking the page again…');
   try {
     await render(ui.frames.after, prepare(state.fixedHtml, state.base));
@@ -209,9 +224,66 @@ async function autoFix() {
   setVersion('after');
   const a = state.after.result;
   const toCheck = state.applied.filter(x => x.needsInput).length;
-  say(`Auto-fix made ${plural(state.applied.length, 'change')}. The score went from ${state.before.result.score} to ${a.score}.${toCheck ? ` ${toCheck} of the changes need you to check or finish them.` : ''}`);
+  const aiSaid = state.ai ? (state.ai.error ? ' AI naming wasn\'t available, so Pahunch used its own guesses.' : ` AI wrote ${plural(state.ai.named, 'name')}.`) : '';
+  say(`Auto-fix made ${plural(state.applied.length, 'change')}. The score went from ${state.before.result.score} to ${a.score}.${aiSaid}${toCheck ? ` ${toCheck} of the changes need you to check or finish them.` : ''}`);
   const next = $('#download-fixed');
   if (next) next.focus();
+}
+
+/* ---------- AI naming ---------- */
+
+const serialize = doc => `${doc.doctype ? '<!doctype html>\n' : ''}${doc.documentElement.outerHTML}`;
+
+// On for the built-in samples. For your own pages it stays off until you turn it on,
+// because it sends images from the page.
+function aiDefault(name) {
+  if (SAMPLES[name]) return true;
+  try {
+    return localStorage.getItem('pahunch-ai') === 'on';
+  } catch {
+    return false;
+  }
+}
+
+// Ask the AI service to name the images and icons auto-fix could only guess at, check each
+// answer with Pahunch's rules, and put the names that pass into the fixed page.
+async function runAi(run) {
+  const entries = aiCandidates(state.applied).slice(0, AI_MAX);
+  if (!entries.length) return;
+  say(`Asking AI to name ${plural(entries.length, 'image or icon', 'images and icons')}…`);
+  const doc = state.fixDoc;
+  const pageLang = pageLangOf(doc);
+  const tasks = await Promise.all(entries.map(async (entry, i) => {
+    const { source, ...task } = buildTask(entry, doc);
+    return { ...task, id: String(i), image: await imageFor(source, state.base) };
+  }));
+  if (run !== state.run) return;
+  const results = await describeAll(tasks);
+  if (run !== state.run) return;
+  const byId = new Map(results.map(r => [r.id, r]));
+  const providers = new Set();
+  let named = 0;
+  entries.forEach((entry, i) => {
+    const answer = byId.get(String(i));
+    const checked = checkName(answer, tasks[i]);
+    if (!checked.ok) {
+      entry.aiRejected = checked.reason;
+      return;
+    }
+    const { after, langNote } = applyName(entry.el, tasks[i], checked, pageLang);
+    const by = PROVIDER_LABEL[answer.provider] || 'AI';
+    providers.add(by);
+    Object.assign(entry, {
+      after,
+      needsInput: false,
+      note: '',
+      ai: { by, text: checked.text, image: Boolean(tasks[i].image), fixes: [...checked.fixes, ...(langNote ? [langNote] : [])] },
+    });
+    named++;
+  });
+  state.fixedHtml = serialize(doc);
+  state.fixes = fixStatus(state.before.result.issues, state.applied);
+  state.ai = { asked: entries.length, named, providers: [...providers] };
 }
 
 /* ---------- Score card ---------- */
@@ -243,6 +315,15 @@ function renderScorecard() {
     ? `<ul class="who-list">${r.who.map(w => `<li class="${w.blockers ? 'stopped' : ''}">${esc(w.label)}${w.blockers ? ' <span class="visually-hidden">(</span>· blocked<span class="visually-hidden">)</span>' : ''}</li>`).join('')}</ul>`
     : '<p>No one, as far as automated checks can tell.</p>';
   const axeNote = r.checks.axe ? '' : '<p class="note">The WCAG checks couldn\'t run here, so only the India rules ran.</p>';
+  const ai = state.ai;
+  const aiSum = !a || !ai ? ''
+    : ai.error ? `<p class="note">AI naming didn't work this time (${esc(ai.error)}), so these names are Pahunch's own guesses.</p>`
+      : `<p class="ai-sum"><span class="badge fix-ai">AI</span> ${esc(ai.providers.join(' and ') || 'AI')} wrote ${ai.named} of ${plural(ai.asked, 'name')}, and Pahunch's rules checked each one${ai.named < ai.asked ? `. The other ${ai.asked - ai.named} kept Pahunch's own guess` : ''}. Check that each name matches what it names.</p>`;
+  const aiChoice = a || !state.aiCount ? ''
+    : `<label class="ai-choice"><input type="checkbox" id="ai-on"${state.aiOn ? ' checked' : ''}>
+        <span>Let AI name the ${plural(state.aiCount, 'image or icon', 'images and icons')} that auto-fix can only guess at
+        <span class="hint">It reads the picture and the text around it. This sends those images and that text to Pahunch's AI service.</span></span>
+      </label>`;
   ui.scorecard.innerHTML = `
     <div class="score-main">
       ${ring(r.score, r.grade, 'Score')}
@@ -261,7 +342,9 @@ function renderScorecard() {
         <div>${ring(a.score, a.grade, 'After auto-fix')}<span class="cap" aria-hidden="true">After</span></div>
       </div>
       <p><strong>Auto-fix: ${esc(a.grade)}${a.blockers ? `, ${plural(a.blockers, 'blocker')} left` : ', no blockers left'}.</strong> ${plural(state.applied.length, 'change')} made${needInput ? `; ${needInput} need you to check or finish them, marked "check the wording" below` : ''}. Download the fixed page to see every change.</p>
+      ${aiSum}
     </div>` : ''}
+    ${aiChoice}
     <div class="actions">
       ${a ? '<button type="button" class="btn primary" id="download-fixed">Download the fixed page</button>'
     : `<button type="button" class="btn primary" id="fix-btn"${fixable ? '' : ' disabled'}>Fix automatically${fixable ? ` (${plural(fixable, 'issue')})` : ''}</button>`}
@@ -316,6 +399,8 @@ function issueCard(issue, idx) {
   const diffs = mine.slice(0, 3).map(a => `<div class="diff">
       ${a.before ? `<p class="diff-label">Before</p><pre class="del"><code>${esc(a.before)}</code></pre>` : ''}
       ${a.after ? `<p class="diff-label">After</p><pre class="ins"><code>${esc(a.after)}</code></pre>` : '<p class="diff-label">Removed</p>'}
+      ${a.ai ? `<p class="ai-made"><span class="badge fix-ai">AI</span> ${esc(a.ai.by)} wrote this name from ${a.ai.image ? 'the picture and ' : ''}the text near it, and Pahunch's rules checked it${a.ai.fixes.length ? ` (${esc(a.ai.fixes.join('; '))})` : ''}. Check that it's right.</p>` : ''}
+      ${a.aiRejected ? `<p class="note">Pahunch's rules turned down the AI's name: ${esc(a.aiRejected)}. This is Pahunch's own guess.</p>` : ''}
       ${a.note ? `<p class="note">${esc(a.note)}</p>` : ''}
     </div>`).join('');
   const refs = [
@@ -565,6 +650,11 @@ function reportMarkdown() {
     `- Issues: ${r.issues.length}, of which ${plural(r.blockers, 'blocker')} (${IMPACTS.map(k => `${r.counts[k]} ${k}`).join(', ')})`,
   ];
   if (a) L.push(`- After auto-fix: ${a.score}/100 (${a.grade}), ${plural(state.applied.length, 'change')}, ${state.applied.filter(x => x.needsInput).length} to check or finish`);
+  const aiNamed = state.applied.filter(x => x.ai);
+  if (a && aiNamed.length) {
+    L.push(`- Names written by AI (${state.ai.providers.join(', ')}) and checked by Pahunch's rules: ${aiNamed.length}`);
+    aiNamed.forEach(x => L.push(`  - ${x.issue}: "${x.ai.text}"`));
+  }
   L.push('', '## Who gets stopped', '');
   r.who.forEach(w => L.push(`- ${w.label}: ${plural(w.issues, 'issue')}${w.blockers ? `, ${plural(w.blockers, 'blocker')}` : ''}`));
   L.push('', '## Issues', '');
@@ -685,6 +775,17 @@ function wire() {
       say('Drag the "Check with Pahunch" button to your bookmarks bar instead of clicking it here.');
     });
   }
+
+  ui.scorecard.addEventListener('change', e => {
+    if (e.target.id !== 'ai-on') return;
+    state.aiOn = e.target.checked;
+    if (SAMPLES[state.name]) return;
+    try {
+      localStorage.setItem('pahunch-ai', state.aiOn ? 'on' : 'off');
+    } catch {
+      // Private browsing: the choice just isn't remembered.
+    }
+  });
 
   ui.scorecard.addEventListener('click', e => {
     const t = e.target.closest('button');

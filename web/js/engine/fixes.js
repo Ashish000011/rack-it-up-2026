@@ -462,19 +462,23 @@ export function applyFixes(doc, issues) {
       res = null;
     }
     if (!res) continue;
-    applied.push({
+    const entry = {
       issue: job.issue.id,
       path: job.node ? job.node.path : '',
       before: res.before ?? job.before,
       after: res.after ?? '',
       needsInput: Boolean(res.needsInput),
       note: res.note || '',
-    });
+    };
+    // The fixed element itself, for AI naming. Not enumerable, so reports and tests skip it.
+    if (job.el) Object.defineProperty(entry, 'el', { value: job.el });
+    applied.push(entry);
   }
   return applied;
 }
 
-// For each issue: 'auto' (fixed), 'input' (fixed, but check or complete it) or 'manual'.
+// For each issue: 'auto' (fixed), 'ai' (fixed with an AI-written name: check it),
+// 'input' (fixed, but check or complete it) or 'manual'.
 export function fixStatus(issues, applied) {
   const by = new Map();
   for (const a of applied) {
@@ -483,6 +487,8 @@ export function fixStatus(issues, applied) {
   }
   return Object.fromEntries(issues.map(i => {
     const mine = by.get(i.id) || [];
-    return [i.id, !mine.length ? 'manual' : mine.some(a => a.needsInput) ? 'input' : 'auto'];
+    if (!mine.length) return [i.id, 'manual'];
+    if (mine.some(a => a.needsInput)) return [i.id, 'input'];
+    return [i.id, mine.some(a => a.ai) ? 'ai' : 'auto'];
   }));
 }
