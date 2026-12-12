@@ -3,8 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Accessibility checks for India's digital KYC, payment and government journeys",
+  "description": "Accessibility checks for India's KYC, payment and government web journeys",
   "scripts": {
     "test": "node --test \"test/**/*.test.js\""
+  },
+  "bin": {
+    "pahunch": "bin/pahunch.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.2.0"
   }
 }
