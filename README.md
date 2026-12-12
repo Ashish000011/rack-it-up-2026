@@ -150,6 +150,18 @@ npx --yes github:Ashish000011/rack-it-up-2026 dist/*.html --fail-on=serious --fi
 - `--json` prints the results as JSON.
 - `--fix` writes an auto-fixed copy of each file as `NAME.fixed.html`.
 
+To run it on every push or pull request, add Pahunch's GitHub Action to a workflow. The job fails when Pahunch finds a blocker or a serious issue:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: Ashish000011/rack-it-up-2026@main
+  with:
+    files: dist/*.html
+    fail-on: serious
+```
+
+See [docs/github-action.md](docs/github-action.md) for its inputs and limits. The Action was built and pushed with the OxCode agent, and `.github/workflows/action-check.yml` tests it on every push: Pahunch's own home page must pass, and the bank KYC sample must fail.
+
 The colour-contrast and tap-target checks need a real browser, so they run on the website but not on the command line.
 
 ## Limits
@@ -167,4 +179,4 @@ The colour-contrast and tap-target checks need a real browser, so they run on th
 - jsdom for the command line and tests.
 - AI naming by Meta's Llama 4 Scout on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
 - The words-in-images test set was made with [Adaption](https://adaptionlabs.ai)'s Invent a dataset. The icons in the hand-made test set follow [Feather](https://feathericons.com) (MIT).
-- Built during Rack It Up 2026 (11 to 13 Dec 2026) by Ashish, with Claude Code as the AI coding assistant, which the hackathon rules allow.
+- Built during Rack It Up 2026 (11 to 13 Dec 2026) by Ashish, with Claude Code and [OxCode](https://www.oxcode.ai) as AI coding assistants, which the hackathon rules allow. Commits made by the OxCode agent carry a `Co-authored-by: OxCode` line.
