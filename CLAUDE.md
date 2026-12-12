@@ -44,26 +44,31 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - Test on a phone-sized screen. Judges may open the link on mobile.
 - Before Sun 6 PM, finish the README, a `docs/` folder with screenshots, the PPT and the video script. Keep the last ~3 hours as a buffer.
 
-## Status (12 Dec, 8 PM IST)
+## Status (12 Dec, 9:30 PM IST)
 
 - The idea is final: **Pahunch**, accessibility checks for Indian KYC, payment and government pages, in the Developer Tools & Infra theme. See `README.md`.
 - Hosting: GitHub Pages from this repo. `.github/workflows/pages.yml` runs the tests and deploys `web/` on every push to `main`. Live: https://ashish000011.github.io/rack-it-up-2026/
 - AI naming: the Cloudflare Worker in `ai-worker/` (https://pahunch-ai.pahunch.workers.dev) asks Llama 4 Scout on Workers AI to name images and icons. The app checks every name and falls back to its own fixes when the AI is down. Deploy it with `npx wrangler deploy` in `ai-worker/` (needs a Cloudflare login). Gemma 4 on Adaption is built in but switched off, because Adaption's API turns away requests from Cloudflare Workers.
-- Measure the AI with `node scripts/eval-ai.js`; results go to `eval/results.md`. The words-in-images test set was made with Adaption's Invent a dataset (`eval/adaption/`), which is how we use the Adaption partner tool.
-- Run locally with `node scripts/serve.js`; test with `npm test`; retake screenshots with `node scripts/screenshots.js` while the server runs.
-- Done: the deck on the official template (`docs/Pahunch-RackItUp2026.pptx` and `.pdf`, 9 slides, sponsor track Adaption) and the demo video script (`docs/demo-video-script.md`). The deck is built with PowerPoint by a script kept outside git in `.local/deck/`.
-- Still to do: team name, members and contact email on slides 1 and 9; record the video and add its link to slide 4; a final phone test; and the Unstop submission (Ashish submits).
-- The OxCode prize track is optional: for it, the code must be committed and pushed by the OxCode agent from Ashish's machine. Ashish is running OxCode on a second checkout to add a reusable GitHub Action.
+- The Worker also has `POST /page` (built by OxCode, deployed 12 Dec): it fetches a public page's HTML for the app's "Check a web address" box.
+- Measure the AI with `node scripts/eval-ai.js`; results go to `eval/results.md`. The words-in-images test set was made with Adaption's Invent a dataset (`eval/adaption/`).
+- Organizer answers (12 Dec, see `docs/hackathon-brief.md`): redeploying the same code during the freeze is fine; OxCode CLI commits count; Adaptive Data counts for Best Use of Adaption, and a deeper, more central use and showing it clearly in the demo and PPT gives a better chance.
+- Team on Unstop: "1thunder317" (2 members: Ashish Bharti and Madhukar Verma).
+
+## OxCode (Best Build with OxCode track)
+
+- The OxCode CLI (`oxcode`, npm `oxcode-ai`) is installed and signed in on Ashish's PC. It works in its own checkout, `E:\rack-it-up-oxcode`, never in this one. Ashish approved running it with full access: `oxcode --full-access --trust-folder --check-command "npm test" --cwd E:/rack-it-up-oxcode --task-file <task.md>`, in the background, then review its push.
+- Task files are in `.local/oxcode/` (outside git). Done: the GitHub Action (`action.yml`) and `POST /page`. The "Check a web address" box (task 2) is finished in `E:\rack-it-up-oxcode` but not committed: the free plan's 10 runs a day ran out. They come back at 5:30 AM IST; then run `oxcode continue --full-access --trust-folder --cwd E:/rack-it-up-oxcode` so OxCode commits and pushes it. Never commit OxCode's work yourself.
+- Still for OxCode, in order: task 3 (security review of the Worker), task 4 (CLI tests). A task can use several runs.
 
 ## Next steps, in order (keep this list current)
 
-If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first, then carry on from the top of this list. Ashish's Cloudflare (Wrangler) and GitHub (gh) logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
+If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first, then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
 
-1. Retake the screenshots: run `node scripts/serve.js`, then `node scripts/screenshots.js` in a second terminal. Check that `docs/screenshots/ai-names.png` shows an AI-written name ("Named by AI: check it"), then commit `docs/screenshots/`.
-2. Rebuild the deck: `powershell -ExecutionPolicy Bypass -File .local\deck\build-deck.ps1` (needs PowerPoint). It reports text that overflows its box and exports every slide to `.local\deck\png\`: look at each one, then commit `docs/Pahunch-RackItUp2026.pptx` and `.pdf`. The AI numbers on the slides are parameters (`-AiHand`, `-AiWords`, `-AiIndic`, `-AiCer`, `-Tests`); keep them in step with `eval/results.md` and the README.
-3. Test the live site on a phone-sized screen and on a desktop: the three samples, Fix automatically with AI naming, and Listen. `https://pahunch-ai.pahunch.workers.dev/` should answer `{"ok":true,...}`.
-4. When OxCode pushes its GitHub Action (`action.yml`, `docs/github-action.md`): `git pull`, check that the Actions tab is green, and link `docs/github-action.md` from the README's "Command line and CI" section.
-5. When Ashish sends the team name, members and contact email, rebuild the deck with `-TeamName`, `-Members` and `-Email`; when he sends the video link, with `-Video`.
+1. **Adaption barrier pages** (in progress): Adaption is inventing dataset `indic_banking_a11y_html` (https://adaptionlabs.ai/app/dataset/2cf560e8-14e2-40c3-8d83-a48d32e1bb48), 100 HTML fragments with one planted barrier each. When it's done, read its table in Ashish's Chrome into `eval/adaption/indic_banking_a11y_html.jsonl` (prompt/completion per line, like the first dataset), read every row and list bad ones in `DROPPED` in `eval/barriers.js`, run `node scripts/eval-rules.js`, fix rules that miss real barriers, then `node scripts/build-adaption-samples.js` for the app's "A page invented by Adaption" sample (code already in `web/js/app.js`, uncommitted until the data exists).
+2. When OxCode's runs are back (5:30 AM): `oxcode continue` (see above), review the push, then tasks 3 and 4.
+3. README, deck and video script: an "Adaption, measured" story (both datasets), the "Check a web address" box, OxCode's part. Team on slides 1 and 9: Ashish Bharti and Madhukar Verma. Emails go only on the copy Ashish submits (build it with `-OutDir` outside `docs/`), not on the copy in the public repo.
+4. Retake screenshots (`node scripts/serve.js`, then `node scripts/screenshots.js`) and rebuild the deck (`powershell -ExecutionPolicy Bypass -File .local\deck\build-deck.ps1`).
+5. Test the live site on a phone-sized screen and a desktop.
 6. Ashish records the video (`docs/demo-video-script.md`) and submits on Unstop himself. Don't submit anything.
 7. No commits after Sun 13 Dec, 6 PM IST.
 
