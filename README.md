@@ -28,7 +28,7 @@ Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, bu
 
 ## What Pahunch does
 
-1. **Checks the page** with 15 India rules written for KYC, payment and government journeys, plus axe-core's WCAG 2.2 Level A and AA checks.
+1. **Checks the page** with 17 India rules written for KYC, payment and government journeys, plus axe-core's WCAG 2.2 Level A and AA checks.
 2. **Scores it out of 100** and says **who gets stopped**: blind people, people with low vision, keyboard and switch users, deaf people, people who can't pass a face check, and people with cognitive disabilities. A page with a barrier that stops someone completely is marked *Blocked*.
 3. **Explains every issue in plain language**: why it matters, who it stops, where it is (with "Show on page"), how to fix it, and the WCAG criterion and Supreme Court direction, circular or guideline behind it.
 4. **Lets you hear the page** as a screen reader would read it, top to bottom, with the voice of each line's language, using your browser's speech. You hear an unlabelled field read as "Edit text, blank", and Hindi text read by an English voice.
