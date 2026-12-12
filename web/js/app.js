@@ -28,6 +28,7 @@ const SAMPLES = {
   'bank-kyc': 'Asha Bank account opening (fictional sample)',
   'card-otp': 'Card payment OTP (fictional sample)',
   'gov-scholarship': 'Scholarship form in Hindi (fictional sample)',
+  adaption: 'A page invented by Adaption (fictional)',
 };
 const HIGHLIGHT_CSS = '[data-ph-hl]{outline:4px solid #e11d48!important;outline-offset:3px!important;box-shadow:0 0 0 9px rgba(225,29,72,.28)!important}';
 
@@ -246,6 +247,59 @@ function aiDefault(name) {
     return localStorage.getItem('pahunch-ai') === 'on';
   } catch {
     return false;
+  }
+}
+
+/* ---------- A page invented by Adaption ---------- */
+
+// The "page invented by Adaption" sample: one of the barrier pages Adaption invented for
+// Pahunch's own evaluation (eval/barriers.js, built into samples/adaption-pages.json), picked
+// at random, never the same one twice in a row. After the check it says which barrier
+// Adaption planted and whether Pahunch found it.
+let adaptionData = null;
+let lastAdaptionRow = 0;
+
+function adaptionVerdict(row, issues) {
+  const ignore = new Set(adaptionData.ignore || []);
+  if (row.barrier === 'none') {
+    const alarms = issues.filter(i => !ignore.has(i.id) && (i.blocks || i.impact === 'critical' || i.impact === 'serious'));
+    return alarms.length
+      ? { ok: false, text: `Adaption planted no barrier here, but Pahunch reported ${plural(alarms.length, 'serious issue')}.` }
+      : { ok: true, text: 'Adaption planted no barrier here, and Pahunch found nothing serious.' };
+  }
+  const hit = issues.find(i => row.expect.includes(i.id));
+  return hit
+    ? { ok: true, text: `Adaption planted: ${row.label}. Pahunch found it: "${hit.title}".` }
+    : { ok: false, text: `Adaption planted: ${row.label}. Pahunch missed it.` };
+}
+
+async function runAdaptionSample(btn, { fix = false, tab = '', row: wanted = 0 } = {}) {
+  if (btn) btn.setAttribute('aria-busy', 'true');
+  try {
+    const url = new URL('samples/adaption-pages.json', APP_URL).href;
+    if (!adaptionData) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`the server answered ${res.status}`);
+      adaptionData = await res.json();
+    }
+    const pages = adaptionData.pages.filter(p => p.n !== lastAdaptionRow);
+    const row = adaptionData.pages.find(p => p.n === wanted) || pages[Math.floor(Math.random() * pages.length)];
+    lastAdaptionRow = row.n;
+    await check({ html: row.html, label: `Invented by Adaption: ${row.page}`, name: 'adaption', base: url });
+    if (state.name !== 'adaption' || state.html !== row.html || !state.before) return;
+    const verdict = adaptionVerdict(row, state.before.result.issues);
+    const note = document.createElement('span');
+    note.className = `adaption-note ${verdict.ok ? 'adaption-ok' : 'adaption-miss'}`;
+    note.textContent = verdict.text;
+    ui.source.textContent = `Invented by Adaption: ${row.page}. `;
+    ui.source.append(note);
+    say(`${verdict.text} This page is row ${row.n} of the test pages Adaption invented for Pahunch.`);
+    if (fix && state.name === 'adaption') await autoFix();
+    if (tab && state.name === 'adaption') selectTab(tab);
+  } catch (err) {
+    fail(`Couldn't load a page invented by Adaption: ${(err && err.message) || err}.`);
+  } finally {
+    if (btn) btn.removeAttribute('aria-busy');
   }
 }
 
@@ -783,6 +837,7 @@ function openAddressLink() {
 
 async function runSample(name, btn, { fix = false, tab = '' } = {}) {
   if (!SAMPLES[name]) return;
+  if (name === 'adaption') return runAdaptionSample(btn, { fix, tab });
   if (btn) btn.setAttribute('aria-busy', 'true');
   try {
     const url = new URL(`samples/${name}.html`, APP_URL).href;
@@ -930,9 +985,17 @@ listenForBookmarklet();
 // auto-fix too, and +listen or +page to open that tab: #sample=card-otp+fix+listen.
 function openDeepLink() {
   const m = /^#sample=([\w-]+)((?:\+(?:fix|listen|page|issues))*)$/.exec(location.hash);
-  if (!m || !SAMPLES[m[1]]) return;
+  if (!m) return;
   const flags = m[2].split('+').filter(Boolean);
-  runSample(m[1], $(`.sample[data-sample="${m[1]}"]`), { fix: flags.includes('fix'), tab: flags.find(f => f !== 'fix') || '' });
+  const opts = { fix: flags.includes('fix'), tab: flags.find(f => f !== 'fix') || '' };
+  // #sample=adaption-17 opens row 17 of the pages Adaption invented, instead of a random one.
+  const row = /^adaption-(\d+)$/.exec(m[1]);
+  if (row) {
+    runAdaptionSample($('.sample[data-sample="adaption"]'), { ...opts, row: Number(row[1]) });
+    return;
+  }
+  if (!SAMPLES[m[1]]) return;
+  runSample(m[1], $(`.sample[data-sample="${m[1]}"]`), opts);
 }
 addEventListener('hashchange', openDeepLink);
 openDeepLink();

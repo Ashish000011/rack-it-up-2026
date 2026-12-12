@@ -115,6 +115,9 @@ code, pre { font-family: var(--mono); font-size: .86rem; }
 .sample-title { font-weight: 700; font-size: 1.05rem; }
 .sample-desc { color: var(--muted); font-size: .95rem; }
 .sample-tags { font-size: .82rem; font-weight: 600; color: var(--brand); }
+.adaption-note { font-weight: 700; }
+.adaption-ok { color: var(--good); }
+.adaption-miss { color: var(--critical); }
 .own label[for="html-input"] { font-weight: 700; display: block; }
 .hint { color: var(--muted); font-size: .92rem; margin: 2px 0 8px; }
 textarea { width: 100%; min-height: 150px; resize: vertical; padding: 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: .88rem/1.45 var(--mono); }
