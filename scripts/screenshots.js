@@ -32,6 +32,8 @@ const SHOTS = [
   // A real public page through the address box, and one of the pages Adaption invented.
   { name: 'web-address', hash: '#url=https%3A%2F%2Fscholarships.gov.in%2F', view: desktop, ready: '.score-main', prep: toResults },
   { name: 'adaption', hash: '#sample=adaption-17', view: desktop, ready: '.adaption-note', prep: toResults },
+  // The same note at phone width, where its words are big enough for the deck.
+  { name: 'phone-adaption', hash: '#sample=adaption-17', view: phone, ready: '.adaption-note', prep: toResults },
   {
     name: 'issue-detail', hash: '#sample=bank-kyc', view: desktop, ready: '.issue-toggle',
     prep: "document.querySelector('.issue-toggle').click(); document.querySelector('.issue-list').scrollIntoView()",
