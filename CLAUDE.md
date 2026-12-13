@@ -69,7 +69,7 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 
 If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (113 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
 
-1. Ashish submits on Unstop himself: live link, repo, https://youtu.be/W2Ia9iPH248 and `.local/submit/Pahunch-RackItUp2026.pdf` (the deck with both members' emails). Don't submit anything.
+1. **Submitted on Unstop, 13 Dec, 4:40 PM IST**, at Ashish's request: project Pahunch, theme Developer Tools & Infra, live link, repo, https://youtu.be/W2Ia9iPH248, `.local/submit/Pahunch-RackItUp2026.pdf`, Adaption: yes, OxCode: yes (his OxCode account email). It can be changed until 6 PM with "Change Submission"; don't touch it unless Ashish asks.
 2. **No commits after Sun 13 Dec, 6 PM IST**, until results on Wed 16 Dec, 10 AM IST.
 3. If we reach the semi-final (16 to 17 Dec): improve the same project, then resubmit by Thu 17 Dec, 10 PM with the updated live link, repo, video and PPT, plus a short note on what changed.
 
