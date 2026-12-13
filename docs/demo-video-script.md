@@ -4,6 +4,10 @@
 - **Format:** a screen recording of the live site with your voice over it, starting with a 15 to 20 second intro.
 - **Live link:** https://ashish000011.github.io/rack-it-up-2026/
 
+## The recorded video
+
+`node scripts/record-demo.js` records this whole script on the live site in headless Chrome, at 1920 × 1080 with a visible pointer, timed to the parts below. Waits for the AI and for the real page are cut to about two seconds, and the "Edit text, blank" line is voiced with the Windows voice Chrome uses on our PC (an English voice says nothing for the untagged Hindi line, which is the point). The voiceover is recorded over it afterwards. The steps below are for recording by hand instead.
+
 ## Before you record
 
 1. Use a laptop or desktop with Chrome or Edge, in a window about 1440 × 900 at 100% zoom. At that width the page preview sits beside the results.
@@ -39,7 +43,7 @@ About 400 words in 2:52, at an easy pace. Each part says what to show and what t
 
 **Show:** open the **Listen** tab. Press ▶ on a field line, then on the Hindi line, and let it play.
 
-**Say:** "This is what a screen-reader user hears: the fields are 'edit text, blank', and this Hindi line goes to an English voice, because the page never says it's Hindi."
+**Say:** "This is what a screen-reader user hears. A field is just… [pause while it says 'Edit text, blank']. And this Hindi line goes to an English voice, which skips it: silence. The page never says it's Hindi."
 
 ### 1:10–1:38 · Fix it in one click, with AI
 
@@ -63,7 +67,7 @@ About 400 words in 2:52, at an easy pace. Each part says what to show and what t
 
 **Show:** scroll up and click **A page invented by Adaption**. Point at the line under **Results**: which barrier Adaption planted, and whether Pahunch found it.
 
-**Say:** "To test Pahunch on pages we didn't write, Adaption's AI invented a hundred Indian banking and government pages, each with one barrier planted. After we checked every label by hand, Pahunch finds thirty-three of thirty-four barriers and passes all thirteen clean pages. Here Adaption planted [read the barrier], and Pahunch found it."
+**Say:** "To test Pahunch on pages we didn't write, Adaption's AI invented two hundred Indian bank and government pages, each with one planted barrier. After checking every label by hand, Pahunch finds thirty-three of thirty-four, and sixty-seven of sixty-nine on a held-out set. Here Adaption planted a placeholder as the only label, and Pahunch found it."
 
 ### 2:38–2:52 · Close
 

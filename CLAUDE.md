@@ -68,7 +68,7 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 
 If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (113 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
 
-1. **Video:** Ashish records it from `docs/demo-video-script.md` (2:52) and uploads it unlisted.
+1. **Video** (13 Dec, 2 PM): `node scripts/record-demo.js` (with `TTS_JSON=E:/rack-it-up-2026/.local/video/tts.json`) records the live site, timed to `docs/demo-video-script.md`, into `.local/video/pahunch-demo.mp4` (silent except the Listen line). Ashish records his voice on the teleprompter page: run `node .local/video/serve.mjs`, open http://localhost:8090/ in Chrome or Edge, and it saves each full take to `.local/video/voice/`. Then `node .local/video/mix.mjs` makes `.local/video/pahunch-demo-final.mp4`; check it's under 3:00, send it to Ashish, and he uploads it to YouTube as Unlisted. Never commit the videos.
 2. **Decks with the video link:** run `powershell -NoProfile -ExecutionPolicy Bypass -File E:\rack-it-up-2026\.local\deck\build-submission.ps1 -Video "<link>"`. It builds the public deck in `docs/` (commit and push it) and the copy for Unstop, with both members' emails, in `.local/submit/` (never commit it; send it to Ashish).
 3. Ashish submits on Unstop himself: live link, repo, video link and the PDF. Don't submit anything.
 4. No commits after Sun 13 Dec, 6 PM IST.
