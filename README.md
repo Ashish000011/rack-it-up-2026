@@ -134,7 +134,7 @@ We measure it on two test sets in `eval/`, with `node scripts/eval-ai.js` (full 
 | Test set | Cases | Result |
 |---|---|---|
 | Hand-made: sample-page images, common icons where Indian bank and government pages use them, pictures of words | 29 | **28/29 right (97%)** |
-| Words in images invented with Adaption, in 11 languages | 69 | **63/69 read exactly (91%)**: 27 of 31 in Indian languages and 36 of 38 in English, with 5.9% of letters wrong |
+| Words in images invented with Adaption, in 11 languages | 69 | **65/69 read exactly (94%)**: 27 of 31 in Indian languages and all 38 in English, with 4.2% of letters wrong |
 
 The second set comes from **Adaption's Invent a dataset**. We described images of words on Indian bank, payment, KYC and government pages in 11 languages, and it made 100 rows ([eval/adaption/](eval/adaption/indian_web_ocr_eval.jsonl)). We read every row and dropped 31: placeholders, "click here", cut-off or misspelt words and duplicates, each with its reason in [eval/adaption.js](eval/adaption.js). We draw the rest as buttons and notices, and the AI must read them back letter for letter, because voice-control users say the words they see (WCAG 2.5.3, Label in Name). We measured after each change to the prompt, and each run is in the commit history:
 
@@ -142,7 +142,8 @@ The second set comes from **Adaption's Invent a dataset**. We described images o
 |---|---|---|---|
 | 1. First prompt | 53/69 | 13.4% | 27/29 |
 | 2. Read the words in the picture first, letter for letter | 61/69 | 6.3% | 26/29 |
-| 3. Clues from the code are only clues; Pahunch turns down file names | **63/69** | **5.9%** | **28/29** |
+| 3. Clues from the code are only clues; Pahunch turns down file names | 63/69 | 5.9% | 28/29 |
+| 4. The page's own text is quoted and marked as data, so a page can't pose as instructions (OxCode's security fix) | **65/69** | **4.2%** | **28/29** |
 
 The first run showed the AI shortening labels ("Click HERE to verify" became "Verify") and copying text from the page instead of reading the picture. The second run fixed most of that, but named two pictures of words after their file names ("helpline-banner"). Its weak spot now is Odia: it read none of the 3 Odia cases.
 

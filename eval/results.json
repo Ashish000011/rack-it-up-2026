@@ -91,7 +91,7 @@
           "lang": "en",
           "answer": {
             "id": "sample-lock",
-            "text": "Secure payment",
+            "text": "Secured",
             "lang": "en",
             "decorative": false,
             "provider": "cloudflare",
@@ -99,7 +99,7 @@
             "cached": false
           },
           "pass": true,
-          "final": "Secure payment"
+          "final": "Secured"
         },
         {
           "id": "sample-portal-logo",
@@ -348,7 +348,7 @@
           "lang": "hi",
           "answer": {
             "id": "icon-mic-hindi",
-            "text": "बोलकर भेजें",
+            "text": "बोलें",
             "lang": "hi",
             "decorative": false,
             "provider": "cloudflare",
@@ -356,7 +356,7 @@
             "cached": false
           },
           "pass": true,
-          "final": "बोलकर भेजें"
+          "final": "बोलें"
         },
         {
           "id": "words-verify-otp",
@@ -750,7 +750,7 @@
           "lang": "or",
           "answer": {
             "id": "adaption-027",
-            "text": "ସକାଳ ଛାତ୍ର ପୋଟାଲ",
+            "text": "ସକାଳ ସହାୟତା କ୍ଷେତ୍ର",
             "lang": "or",
             "decorative": false,
             "provider": "cloudflare",
@@ -760,7 +760,7 @@
           "pass": false,
           "why": "not the exact words",
           "cer": 0.9375,
-          "final": "ସକାଳ ଛାତ୍ର ପୋଟାଲ"
+          "final": "ସକାଳ ସହାୟତା କ୍ଷେତ୍ର"
         },
         {
           "id": "adaption-028",
@@ -938,7 +938,7 @@
           "lang": "or",
           "answer": {
             "id": "adaption-044",
-            "text": "ଆପଲୋଡ୍ କରନ୍ତୁ",
+            "text": "ସ୍କାନ କପି",
             "lang": "or",
             "decorative": false,
             "provider": "cloudflare",
@@ -947,8 +947,8 @@
           },
           "pass": false,
           "why": "not the exact words",
-          "cer": 0.5,
-          "final": "ଆପଲୋଡ୍ କରନ୍ତୁ"
+          "cer": 0.8333333333333334,
+          "final": "ସ୍କାନ କପି"
         },
         {
           "id": "adaption-047",
@@ -1177,17 +1177,16 @@
           "lang": "en",
           "answer": {
             "id": "adaption-069",
-            "text": "Security banner",
+            "text": "Verify Identity Now",
             "lang": "en",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
             "cached": false
           },
-          "pass": false,
-          "why": "not the exact words",
-          "cer": 0.7368421052631579,
-          "final": "Security banner"
+          "pass": true,
+          "cer": 0,
+          "final": "Verify Identity Now"
         },
         {
           "id": "adaption-070",
@@ -1399,17 +1398,16 @@
           "lang": "en",
           "answer": {
             "id": "adaption-084",
-            "text": "Agree",
+            "text": "click the Agree button",
             "lang": "en",
             "decorative": false,
             "provider": "cloudflare",
             "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
             "cached": false
           },
-          "pass": false,
-          "why": "not the exact words",
-          "cer": 0.7727272727272727,
-          "final": "Agree"
+          "pass": true,
+          "cer": 0,
+          "final": "click the Agree button"
         },
         {
           "id": "adaption-085",
@@ -1651,15 +1649,15 @@
         }
       ],
       "batchMs": [
-        2125,
-        8546,
-        3628,
-        6303,
-        4141,
-        7124,
-        2928,
-        3043,
-        13160
+        46238,
+        22597,
+        11135,
+        8599,
+        11040,
+        5954,
+        3495,
+        5854,
+        4190
       ],
       "cached": 0
     }
