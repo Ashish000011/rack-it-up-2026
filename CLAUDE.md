@@ -44,8 +44,9 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - Test on a phone-sized screen. Judges may open the link on mobile.
 - Before Sun 6 PM, finish the README, a `docs/` folder with screenshots, the PPT and the video script. Keep the last ~3 hours as a buffer.
 
-## Status (13 Dec, 6:20 AM IST)
+## Status (13 Dec, 4:35 PM IST)
 
+- **Demo video: https://youtu.be/W2Ia9iPH248** (2:52, public, Ashish's voiceover over the scripted recording, with soft background music). The decks carry it as a clickable link on slide 4, with the live link and the repo.
 - The idea is final: **Pahunch**, accessibility checks for Indian KYC, payment and government pages, in the Developer Tools & Infra theme. See `README.md`.
 - Hosting: GitHub Pages from this repo. `.github/workflows/pages.yml` runs the tests and deploys `web/` on every push to `main`. Live: https://ashish000011.github.io/rack-it-up-2026/
 - AI naming: the Cloudflare Worker in `ai-worker/` (https://pahunch-ai.pahunch.workers.dev) asks Llama 4 Scout on Workers AI to name images and icons. The app checks every name and falls back to its own fixes when the AI is down. Deploy it with `npx wrangler deploy` in `ai-worker/` (needs a Cloudflare login). Gemma 4 on Adaption is built in but switched off, because Adaption's API turns away requests from Cloudflare Workers.
@@ -68,9 +69,12 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 
 If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (113 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
 
-1. **Video** (13 Dec, 2 PM): `node scripts/record-demo.js` (with `TTS_JSON=E:/rack-it-up-2026/.local/video/tts.json`) records the live site, timed to `docs/demo-video-script.md`, into `.local/video/pahunch-demo.mp4` (silent except the Listen line). Ashish records his voice on the teleprompter page: run `node .local/video/serve.mjs`, open http://localhost:8090/ in Chrome or Edge, and it saves each full take to `.local/video/voice/`. Then `node .local/video/mix.mjs` makes `.local/video/pahunch-demo-final.mp4`; check it's under 3:00, send it to Ashish, and he uploads it to YouTube as Unlisted. Never commit the videos.
-2. **Decks with the video link:** run `powershell -NoProfile -ExecutionPolicy Bypass -File E:\rack-it-up-2026\.local\deck\build-submission.ps1 -Video "<link>"`. It builds the public deck in `docs/` (commit and push it) and the copy for Unstop, with both members' emails, in `.local/submit/` (never commit it; send it to Ashish).
-3. Ashish submits on Unstop himself: live link, repo, video link and the PDF. Don't submit anything.
-4. No commits after Sun 13 Dec, 6 PM IST.
+1. Ashish submits on Unstop himself: live link, repo, https://youtu.be/W2Ia9iPH248 and `.local/submit/Pahunch-RackItUp2026.pdf` (the deck with both members' emails). Don't submit anything.
+2. **No commits after Sun 13 Dec, 6 PM IST**, until results on Wed 16 Dec, 10 AM IST.
+3. If we reach the semi-final (16 to 17 Dec): improve the same project, then resubmit by Thu 17 Dec, 10 PM with the updated live link, repo, video and PPT, plus a short note on what changed.
+
+How the video and decks were made, for a new version:
+- Video: `node scripts/record-demo.js` (with `TTS_JSON=E:/rack-it-up-2026/.local/video/tts.json`) records the live site into `.local/video/pahunch-demo.mp4`, timed to `docs/demo-video-script.md`. Ashish records his voice on the teleprompter page (`node .local/video/serve.mjs`, then http://localhost:8090/; Pause, Hear this part, Back 5 s and Redo this part work while recording). The server runs `.local/video/mix.mjs` on each finished take: it cleans up the voice and adds `music.wav` (made by `node .local/video/music.mjs`; `MUSIC_DB` sets its level, `off` leaves it out) into `.local/video/pahunch-demo-final.mp4`. Never commit the videos.
+- Decks: `powershell -NoProfile -ExecutionPolicy Bypass -File E:\rack-it-up-2026\.local\deck\build-submission.ps1 -Video "<link>"` builds the public deck in `docs/` (commit it) and the Unstop copy with both emails in `.local/submit/` (never commit it). If the second build fails to start PowerPoint, run `build-deck.ps1` again with `-OutDir` and `-Email`.
 
 Each full run of `node scripts/eval-ai.js` uses about 1,300 of the 10,000 free Workers AI neurons a day (the count resets at 5:30 AM IST). Leave enough for judges and the demo. `node scripts/eval-rules.js` uses no AI.

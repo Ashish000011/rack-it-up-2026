@@ -6,6 +6,8 @@
 
 ## The recorded video
 
+The finished video, with Ashish's voiceover: https://youtu.be/W2Ia9iPH248
+
 `node scripts/record-demo.js` records this whole script on the live site in headless Chrome, at 1920 × 1080 with a visible pointer, timed to the parts below. Waits for the AI and for the real page are cut to about two seconds, and the "Edit text, blank" line is voiced with the Windows voice Chrome uses on our PC (an English voice says nothing for the untagged Hindi line, which is the point). The voiceover is recorded over it afterwards. The steps below are for recording by hand instead.
 
 ## Before you record
