@@ -57,3 +57,17 @@ test('a barrier row splits into its page and fragment, and scores against the pl
   assert.equal(scoreRow({ barrier: 'none' }, [issue('input-purpose-missing', 'moderate'), issue('kyc-accessibility-help-missing', 'serious')]).ok, true);
   assert.deepEqual(scoreRow({ barrier: 'none' }, [issue('label', 'critical', true)]).alarms, ['label']);
 });
+
+test('the held-out set keeps 83 of its 100 rows, says why it dropped the rest, and uses known barriers', async () => {
+  const { HELDOUT_DATASET, HELDOUT_DROPPED, EXPECTED, loadBarrierRows } = await import('../eval/barriers.js');
+  const rows = loadBarrierRows(join(root, HELDOUT_DATASET));
+  assert.equal(rows.length, 100);
+  assert.equal(HELDOUT_DROPPED.size, 17);
+  for (const [n, why] of HELDOUT_DROPPED) {
+    assert.ok(n >= 1 && n <= rows.length, `row ${n} exists`);
+    assert.match(why, /^(Not clean|No barrier)/, `row ${n} has a reason`);
+  }
+  const kept = rows.filter(r => !HELDOUT_DROPPED.has(r.n));
+  assert.equal(kept.length, 83);
+  assert.ok(kept.every(r => r.barrier in EXPECTED), 'every kept row plants a barrier from the list, or none');
+});

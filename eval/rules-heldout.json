@@ -1,0 +1,1126 @@
+{
+  "summary": {
+    "dataset": "eval/adaption/indian_web_a11y_barriers.jsonl",
+    "rows": 100,
+    "kept": 83,
+    "dropped": 17,
+    "barriers": {
+      "rows": 69,
+      "found": 67
+    },
+    "clean": {
+      "rows": 14,
+      "passed": 14
+    },
+    "notClean": {
+      "rows": 10,
+      "flagged": 10
+    },
+    "noBarrier": 7,
+    "asLabelled": {
+      "barriers": {
+        "rows": 76,
+        "found": 69
+      },
+      "clean": {
+        "rows": 24,
+        "passed": 14
+      }
+    }
+  },
+  "byBarrier": [
+    {
+      "id": "no-label",
+      "label": "Input with no label at all",
+      "rows": 15,
+      "ok": 15
+    },
+    {
+      "id": "placeholder-only",
+      "label": "Placeholder used as the only label",
+      "rows": 27,
+      "ok": 27
+    },
+    {
+      "id": "image-no-alt",
+      "label": "Informative image with no alt",
+      "rows": 4,
+      "ok": 4
+    },
+    {
+      "id": "icon-button",
+      "label": "Icon-only button with no name",
+      "rows": 1,
+      "ok": 0
+    },
+    {
+      "id": "indic-no-lang",
+      "label": "Indian-language text without its lang",
+      "rows": 6,
+      "ok": 6
+    },
+    {
+      "id": "captcha-only-image",
+      "label": "Image CAPTCHA with no alternative",
+      "rows": 4,
+      "ok": 4
+    },
+    {
+      "id": "blink-liveness",
+      "label": "Video KYC asks you to blink, no other way",
+      "rows": 1,
+      "ok": 1
+    },
+    {
+      "id": "video-no-captions",
+      "label": "Video with speech and no captions",
+      "rows": 10,
+      "ok": 10
+    },
+    {
+      "id": "div-button",
+      "label": "Clickable div or span, not a button",
+      "rows": 1,
+      "ok": 0
+    },
+    {
+      "id": "none",
+      "label": "No barrier",
+      "rows": 14,
+      "ok": 14
+    }
+  ],
+  "results": [
+    {
+      "n": 1,
+      "page": "BharatPay Quick - Payment Transfer",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 3,
+      "page": "BharatSecure Bank - KYC Identity Verification",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 5,
+      "page": "BharatLife Insurance - Policy Renewal",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 6,
+      "page": "GovSeva Portal - Pension Scheme Application",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "indic-lang-missing",
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 7,
+      "page": "FinTechIndia - SIP Investment Setup",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 8,
+      "page": "DigiKisan Seva - Crop Insurance",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 9,
+      "page": "IndusValley Bank - Savings Account Opening",
+      "barrier": "none",
+      "ok": true,
+      "found": [
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 10,
+      "page": "Telugu Grama Vikas - Village Grant",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "indic-lang-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 11,
+      "page": "Udiyaan Payments - UPI PIN Setup",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 12,
+      "page": "DigitalRashtriya - Scholarship Disbursement",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "indic-lang-missing",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 13,
+      "page": "Nilgiri Finance - Fixed Deposit",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 14,
+      "page": "SouthWind Credit Union - Loan Application",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 18,
+      "page": "UpiFast Pay - Transaction Confirmation",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "captcha-no-alternative",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 19,
+      "page": "Rajya Seva Kendra - Certificate Request",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label",
+        "indic-lang-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 20,
+      "page": "Kerala Digital Treasury - Pensioner Login",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 22,
+      "page": "Suraaksha Life - Beneficiary Update",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label",
+        "select-name"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 23,
+      "page": "Jan-Dhan Mitra Bank - KYC Update",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 25,
+      "page": "GraminBank - Loan Application Step 2",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "label",
+        "indic-lang-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 26,
+      "page": "Aryavart Digital Bank - New Account Onboarding",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "video-captions-missing",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 27,
+      "page": "Deccan Digital Wallet - Profile Setup",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 28,
+      "page": "Gujarat Urban Bank - Fixed Deposit",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 29,
+      "page": "Digital India Wallet - Merchant QR Generator",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "indic-lang-missing",
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 30,
+      "page": "Pragati Pension Scheme - Registration",
+      "barrier": "none",
+      "ok": true,
+      "found": [
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 31,
+      "page": "Telangana AgriConnect - Subsidy Disbursement",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 32,
+      "page": "Swasth Bharat Portal - Vaccination Slot Booking",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "label",
+        "area-alt",
+        "image-alt",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 34,
+      "page": "RustamPay - Merchant Onboarding",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 35,
+      "page": "Rashtriya Health Cover - Policy Renewal",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "label",
+        "select-name",
+        "indic-lang-missing",
+        "otp-autofill-missing",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 37,
+      "page": "ArogyaShield Insurance - Policy Claim Form",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "label",
+        "indic-lang-missing",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 38,
+      "page": "Hind-Oceanic Bank - Video KYC",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 39,
+      "page": "Maharashtra Agri-Coop - Loan Eligibility",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 40,
+      "page": "Karnataka State Health - Ayushman Card",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 41,
+      "page": "Utkarsh Education Grant - Application",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "indic-lang-missing",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 43,
+      "page": "StateTaxPortal - GST Filing Login",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 44,
+      "page": "Swasthya Suraksha Insurance - Claim Form",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 45,
+      "page": "Gramin Vikas Portal - Scholarship Application",
+      "barrier": "indic-no-lang",
+      "ok": true,
+      "found": [
+        "select-name",
+        "indic-lang-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 46,
+      "page": "RupaySwift Payments - UPI Transfer",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 49,
+      "page": "SaralPay - UPI PIN Setup",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 51,
+      "page": "Satluj Digital Bank - KYC Video Verification",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 52,
+      "page": "BharatLakshmi Bank - KYC Document Upload",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 53,
+      "page": "BharatSeva Portal - Farmer Pension Registration",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "select-name",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 54,
+      "page": "BharatSeva Portal - Pensioner Liveness Check",
+      "barrier": "blink-liveness",
+      "ok": true,
+      "found": [
+        "kyc-liveness-blink",
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 55,
+      "page": "BharatSeva Connect - Rural Pension Registration",
+      "barrier": "captcha-only-image",
+      "ok": true,
+      "found": [
+        "captcha-no-alternative",
+        "label",
+        "image-hidden-informative",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 56,
+      "page": "Satluj Digital Bank - KYC Video Verification",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 57,
+      "page": "BharatSeva Portal - Aadhaar Linking Form",
+      "barrier": "captcha-only-image",
+      "ok": true,
+      "found": [
+        "captcha-no-alternative",
+        "image-hidden-informative",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 58,
+      "page": "BharatSeva Portal - Pension Application Form",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 59,
+      "page": "Satpura Digital Bank - KYC Document Upload",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "kyc-liveness-blink",
+        "image-alt"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 60,
+      "page": "Satluj Digital Bank - KYC Video Verification",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 61,
+      "page": "BharatSeva Portal - Pension Scheme Registration",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 62,
+      "page": "BharatSeva Connect - Pension Scheme Registration",
+      "barrier": "div-button",
+      "ok": false,
+      "found": [
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 63,
+      "page": "BharatSeva Portal - Pension Application Form",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "label",
+        "image-alt",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 65,
+      "page": "BharatSeva Portal - Pension Scheme Registration",
+      "barrier": "image-no-alt",
+      "ok": true,
+      "found": [
+        "label",
+        "image-alt",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 66,
+      "page": "Satluj Digital Bank - Secure KYC Verification",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 67,
+      "page": "SatyaGramin Bank - Rural KYC Verification",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 68,
+      "page": "ShaktiGram Panchayat Portal - Social Security Registration",
+      "barrier": "captcha-only-image",
+      "ok": true,
+      "found": [
+        "captcha-no-alternative",
+        "label",
+        "image-hidden-informative",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 70,
+      "page": "BharatSeva Portal - Pension Scheme Registration",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "select-name",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 71,
+      "page": "MetroCity Co-op Bank - Account Opening Wizard",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 72,
+      "page": "Suraksha Life - Policy Nominee Update",
+      "barrier": "none",
+      "ok": true,
+      "found": [
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 73,
+      "page": "Arogya Raksha Insurance - Claim Submission",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 74,
+      "page": "Krishi Suraksha - Farmer Insurance Claim",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 75,
+      "page": "ArogyaSettle Insurance - Claim Intimation Form",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 76,
+      "page": "UdaanPay - Digital Wallet Onboarding",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "label",
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 77,
+      "page": "BharatPay UPI - Merchant Onboarding",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 78,
+      "page": "Shikhar Digital Bank - KYC Video Verification",
+      "barrier": "video-no-captions",
+      "ok": true,
+      "found": [
+        "video-captions-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 79,
+      "page": "Suraksha Life Insurance - Claim Intimation",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 80,
+      "page": "Arogya Mitra Health Scheme - Registration",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "label",
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 81,
+      "page": "KrishiCredit Bank - KCC Top-Up Request",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 82,
+      "page": "GramSeva Portal - Pension Scheme Application",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 83,
+      "page": "UdyogMitra Gov - MSME Loan Application",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 84,
+      "page": "Gramin Seva Portal - Farmer Pension Registration",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label",
+        "select-name",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 85,
+      "page": "QuickLoan FinTech - Instant Credit Check",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 86,
+      "page": "BharatPay UPI - Merchant Onboarding",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 87,
+      "page": "QuickLoan FinTech - KYC Document Upload",
+      "barrier": "no-label",
+      "ok": true,
+      "found": [
+        "label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 88,
+      "page": "PM-Kisan Portal - Farmer Registration Update",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 90,
+      "page": "Shramik Suraksha - Accident Benefit Form",
+      "barrier": "none",
+      "ok": true,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 91,
+      "page": "QuickPay UPI - Link New Bank Account",
+      "barrier": "captcha-only-image",
+      "ok": true,
+      "found": [
+        "captcha-no-alternative",
+        "image-hidden-informative",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 92,
+      "page": "Udyog Sahayak - MSME Loan Application",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 93,
+      "page": "Suraksha Life Insurance - Policy Purchase Form",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 94,
+      "page": "Vidyadhan Scholarship - Student Renewal Portal",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 96,
+      "page": "GramSahay Portal - Farmer Scheme Registration",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 97,
+      "page": "Gramin Sewa Portal - Pension Application",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 98,
+      "page": "MetroWallet App - Add Money",
+      "barrier": "icon-button",
+      "ok": false,
+      "found": [],
+      "alarms": []
+    },
+    {
+      "n": 99,
+      "page": "BharatGramin Bank - Rural KYC Registration",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ],
+      "alarms": []
+    },
+    {
+      "n": 100,
+      "page": "JanDhan Mitra - Beneficiary Registration",
+      "barrier": "placeholder-only",
+      "ok": true,
+      "found": [
+        "placeholder-as-label",
+        "input-purpose-missing"
+      ],
+      "alarms": []
+    }
+  ],
+  "dropped": [
+    {
+      "n": 2,
+      "page": "Gramin Finance App - Crop Loan Calculator",
+      "barrier": "none",
+      "why": "Not clean: the Hindi in the heading and options has no lang.",
+      "found": [
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 4,
+      "page": "Vyapar Mitra Bank - Business Loan Dashboard",
+      "barrier": "none",
+      "why": "Not clean: the Hindi label has no lang, and the guide video has no captions.",
+      "found": [
+        "indic-lang-missing",
+        "video-captions-missing"
+      ]
+    },
+    {
+      "n": 15,
+      "page": "MetroCity Municipal - Water Tax Payment",
+      "barrier": "none",
+      "why": "Not clean: the Hindi label has no lang, and the payment radio buttons have no labels.",
+      "found": [
+        "label",
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 16,
+      "page": "KissanCredit - Card Activation",
+      "barrier": "none",
+      "why": "Not clean: the Punjabi line has no lang, and the OTP field has no one-time-code autofill.",
+      "found": [
+        "indic-lang-missing",
+        "otp-autofill-missing"
+      ]
+    },
+    {
+      "n": 17,
+      "page": "MetroLink Wallet - Recharge Interface",
+      "barrier": "video-no-captions",
+      "why": "No barrier: the video is muted, loops and has no controls, so there is no speech to caption.",
+      "found": [
+        "video-captions-missing"
+      ]
+    },
+    {
+      "n": 21,
+      "page": "Punjab State Insurance - Claim Form",
+      "barrier": "div-button",
+      "why": "No barrier: File Claim is a real <button>, not a clickable div.",
+      "found": []
+    },
+    {
+      "n": 24,
+      "page": "Bengal Finance - Digital Locker",
+      "barrier": "none",
+      "why": "Not clean: the Bengali heading has no lang.",
+      "found": [
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 33,
+      "page": "TamilNadu E-Services - Pension Portal",
+      "barrier": "none",
+      "why": "Not clean: the language list has no label, and its Tamil and Hindi names have no lang.",
+      "found": [
+        "select-name",
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 36,
+      "page": "JanSeva Connect - Pension Scheme Application",
+      "barrier": "none",
+      "why": "Not clean: the Hindi in the name label has no lang.",
+      "found": [
+        "indic-lang-missing",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 42,
+      "page": "JanDhan Seva Portal - Farmer Subsidy Application",
+      "barrier": "none",
+      "why": "Not clean: the Hindi heading and labels have no lang.",
+      "found": [
+        "indic-lang-missing",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 47,
+      "page": "Suraksha Bima Portal - Claim Registration",
+      "barrier": "none",
+      "why": "Not clean: the incident-type radio buttons have no labels.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 48,
+      "page": "Gramin Seva Bank - Rural Account Registration",
+      "barrier": "no-label",
+      "why": "No barrier as labelled: the name field's only name is its placeholder, so it's placeholder-only, which Pahunch reported.",
+      "found": [
+        "input-purpose-missing",
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 50,
+      "page": "Aravindha Gramin Bank - KYC Video Verification",
+      "barrier": "video-no-captions",
+      "why": "No barrier as labelled: the video is the muted camera feed, with no speech to caption; the real barrier is the blink test, which Pahunch reported.",
+      "found": [
+        "kyc-liveness-blink",
+        "video-captions-missing"
+      ]
+    },
+    {
+      "n": 64,
+      "page": "SatyaGramin Bank - Aadhaar Linking Portal",
+      "barrier": "placeholder-only",
+      "why": "No barrier: the Aadhaar field has a real label; the placeholder only shows the format.",
+      "found": []
+    },
+    {
+      "n": 69,
+      "page": "SatyaPay UPI - Merchant Onboarding Form",
+      "barrier": "placeholder-only",
+      "why": "No barrier as labelled: the mobile field has a real label; the real barrier is the unlabelled file field, which Pahunch reported.",
+      "found": [
+        "label",
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 89,
+      "page": "Bharat Rojgar Scheme - Job Seeker Profile",
+      "barrier": "otp-no-autocomplete",
+      "why": "No barrier: there is no OTP field (the mobile field turns autofill off, a different issue).",
+      "found": [
+        "input-purpose-missing"
+      ]
+    },
+    {
+      "n": 95,
+      "page": "MetroConnect Insurance - Claim Intimation Form",
+      "barrier": "none",
+      "why": "Not clean: the FIR radio buttons have no labels.",
+      "found": [
+        "label"
+      ]
+    }
+  ]
+}

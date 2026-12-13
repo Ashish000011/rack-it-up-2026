@@ -113,6 +113,30 @@ export const DROPPED = new Map([
   [96, "Not clean: the labels aren't tied to their fields."],
 ]);
 
+// A second, held-out set: Adaption invented 100 more pages on 13 December, after every rule above
+// was final, and no rule was changed after we read them. Scored with `--heldout`. Rows dropped the
+// same way as above, by row number, with the reason.
+export const HELDOUT_DATASET = 'eval/adaption/indian_web_a11y_barriers.jsonl';
+export const HELDOUT_DROPPED = new Map([
+  [2, "Not clean: the Hindi in the heading and options has no lang."],
+  [4, "Not clean: the Hindi label has no lang, and the guide video has no captions."],
+  [15, "Not clean: the Hindi label has no lang, and the payment radio buttons have no labels."],
+  [16, "Not clean: the Punjabi line has no lang, and the OTP field has no one-time-code autofill."],
+  [17, "No barrier: the video is muted, loops and has no controls, so there is no speech to caption."],
+  [21, "No barrier: File Claim is a real <button>, not a clickable div."],
+  [24, "Not clean: the Bengali heading has no lang."],
+  [33, "Not clean: the language list has no label, and its Tamil and Hindi names have no lang."],
+  [36, "Not clean: the Hindi in the name label has no lang."],
+  [42, "Not clean: the Hindi heading and labels have no lang."],
+  [47, "Not clean: the incident-type radio buttons have no labels."],
+  [48, "No barrier as labelled: the name field's only name is its placeholder, so it's placeholder-only, which Pahunch reported."],
+  [50, "No barrier as labelled: the video is the muted camera feed, with no speech to caption; the real barrier is the blink test, which Pahunch reported."],
+  [64, "No barrier: the Aadhaar field has a real label; the placeholder only shows the format."],
+  [69, "No barrier as labelled: the mobile field has a real label; the real barrier is the unlabelled file field, which Pahunch reported."],
+  [89, "No barrier: there is no OTP field (the mobile field turns autofill off, a different issue)."],
+  [95, "Not clean: the FIR radio buttons have no labels."],
+]);
+
 // A row's prompt is a "Page: ..." line, then the HTML fragment. Split at the first tag, so it
 // works whether or not the line breaks survived.
 export function parseRow(line, n) {
