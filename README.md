@@ -101,7 +101,7 @@ flowchart LR
 - **Auto-fix** (`fixes.js`): applies fixes to a fresh parse of the page as its author wrote it (scripts intact), then renders and checks the result again, so the "after" score is measured, not assumed. Low-contrast text is darkened until it meets the WCAG ratio that axe-core reports.
 - **AI naming** (`ai-names.js`, `web/js/ai.js`, `ai-worker/`): see [AI naming, measured](#ai-naming-measured).
 - **Its own page passes its own checks.** The look follows the yellow tactile paving that guides blind people on Indian pavements and metro platforms, and the type is Atkinson Hyperlegible Next, made by the Braille Institute for low-vision readers. Pahunch's home page scores 100 with Pahunch before every deploy, and axe-core finds no WCAG A or AA problems on the app in light or dark mode.
-- **Tests**: 112 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, the AI service's input checks, page fetch and security fixes, the web-address box, and the command line's exit codes and `--fail-on` levels. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
+- **Tests**: 113 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, the AI service's input checks, page fetch and security fixes, the web-address box, and the command line's exit codes and `--fail-on` levels. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
 
 ## Rules, measured on pages Adaption invented
 
@@ -122,6 +122,16 @@ In the app, the sample **A page invented by Adaption** opens one of the 47 pages
 ![The sample "A page invented by Adaption" on row 17, a broadband application: the note says Adaption planted a placeholder used as the only label and Pahunch found it, above the score and the list of issues](docs/screenshots/adaption.png)
 
 The pages also showed us two gaps, which we closed with new rules and tests: a UPI QR code or CAPTCHA marked as decoration with `alt=""`, which axe-core lets pass, and a button whose hidden name shares no words with what it shows (row 77 shows "Confirm Exit Request" but is named "Submit"). The one miss left is row 82, which accepts only a thumb impression; Pahunch's thumb rule looks for the reverse, a signature with no thumb option.
+
+**A held-out test.** Rules tuned on the pages you score them on can look better than they are. So after every rule was final, Adaption invented 100 more pages ([eval/adaption/indian_web_a11y_barriers.jsonl](eval/adaption/indian_web_a11y_barriers.jsonl)), and we changed no rule after reading them. We read every row the same way and dropped 17: 10 "no barrier" pages that had one, mostly Indian-language text without its `lang`, and 7 planted barriers that weren't really there. `node scripts/eval-rules.js --heldout` scores the 83 left ([eval/rules-heldout.md](eval/rules-heldout.md)):
+
+| Held-out pages | Result |
+|---|---|
+| With a planted barrier | **67 of 69 found (97%)** |
+| With no barrier | **14 of 14 passed** |
+| Labelled "no barrier" but with a real one | Pahunch reported an issue on all 10 |
+
+The two misses stay as they are: a `div` with `role="button"` and `tabindex="0"` that only responds to a mouse click (row 62), and an icon-only button hidden from screen readers with `aria-hidden="true"` (row 98).
 
 ## AI naming, measured
 
