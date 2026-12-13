@@ -44,7 +44,7 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - Test on a phone-sized screen. Judges may open the link on mobile.
 - Before Sun 6 PM, finish the README, a `docs/` folder with screenshots, the PPT and the video script. Keep the last ~3 hours as a buffer.
 
-## Status (13 Dec, 5:30 AM IST)
+## Status (13 Dec, 5:45 AM IST)
 
 - The idea is final: **Pahunch**, accessibility checks for Indian KYC, payment and government pages, in the Developer Tools & Infra theme. See `README.md`.
 - Hosting: GitHub Pages from this repo. `.github/workflows/pages.yml` runs the tests and deploys `web/` on every push to `main`. Live: https://ashish000011.github.io/rack-it-up-2026/
@@ -53,7 +53,8 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - Measure the AI with `node scripts/eval-ai.js`; results go to `eval/results.md`. The words-in-images test set was made with Adaption's Invent a dataset (`eval/adaption/`).
 - Measure the rules with `node scripts/eval-rules.js`; results go to `eval/rules-results.md`. Adaption invented 100 barrier pages (`eval/adaption/indic_banking_a11y_html.jsonl`, byte-exact). We read every row: 53 dropped with reasons in `DROPPED` in `eval/barriers.js` (48 "no barrier" pages had a real one; 5 planted barriers weren't real). On the 47 kept: 33/34 barriers found, 13/13 clean pages passed; Pahunch flagged all 48 not-clean pages. Two new rules came from it (`image-hidden-informative`, `label-not-in-name`), so there are now 17 India rules. The one miss, row 82, is thumb-impression-only; leave it as an honest miss.
 - The engine reports `empty` for pages with nothing to check (JavaScript-built shells); the CLI and the web app say "Nothing to check" instead of a score.
-- Live in the app: the "Check a web address" box (`#url=` links), the "A page invented by Adaption" sample (`#sample=adaption`, `#sample=adaption-17`) and the tactile-paving design (yellow and ink, Atkinson Hyperlegible Next). The README, screenshots, deck (`docs/Pahunch-RackItUp2026.pptx` and `.pdf`, slide 8 shows the Adaption note) and video script are up to date as of 5:20 AM. Tested live at phone size and on a desktop.
+- Live in the app: the "Check a web address" box (`#url=` links), the "A page invented by Adaption" sample (`#sample=adaption`, `#sample=adaption-17`) and the tactile-paving design (yellow and ink, Atkinson Hyperlegible Next). The README, screenshots, deck (`docs/Pahunch-RackItUp2026.pptx` and `.pdf`, slide 8 shows the Adaption note) and video script are up to date as of 5:40 AM. Tested live at phone size and on a desktop.
+- AI re-measured at 5:31 AM with OxCode's prompt v5: 28/29 hand-made, 65/69 words read exactly (27/31 Indian languages, 38/38 English), 4.2% letters wrong. README, `eval/results.md` and deck slide 7 have these numbers.
 - Organizer answers (12 Dec, see `docs/hackathon-brief.md`): redeploying the same code during the freeze is fine; OxCode CLI commits count; Adaptive Data counts for Best Use of Adaption, and a deeper, more central use and showing it clearly in the demo and PPT gives a better chance.
 - Team: **ThunderX** (the Unstop team name field is locked, so Ashish is asking the organizers to rename it). Members: Ashish Bharti (leader) and Madhukar Verma, whose Unstop confirmation still showed "pending" on 12 Dec. Don't put the old Unstop team name in the repo: it is part of an email address.
 
@@ -66,11 +67,10 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 
 If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (112 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
 
-1. **Re-measure the AI** (OxCode's security fix changed the prompt to v5, live since 5:15 AM): after 5:30 AM IST run `node scripts/eval-ai.js`. If the numbers differ from 28/29, 63/69, 27/31 and 5.9%, update the README's "AI naming, measured", `eval/results.md`, and the deck parameters (`$AiHand`, `$AiWords`, `$AiIndic`, `$AiCer`), then rebuild the deck.
-2. **Video:** Ashish records it from `docs/demo-video-script.md` (2:52) and uploads it unlisted. Then rebuild the deck with `-Video <link>` (slide 4) and commit it.
-3. **Submission copy of the deck:** build it with `-OutDir` outside `docs/` and `-Email` set to both members' emails (Ashish has them), plus `-Video`. Never commit emails.
-4. **Second Adaption dataset** `indian_web_a11y_barriers`: optional. Use it only if the dashboard shows Success and it adds barrier types the first lacks.
-5. Ashish submits on Unstop himself: live link, repo, video link and the PDF. Don't submit anything.
-6. No commits after Sun 13 Dec, 6 PM IST.
+1. **Video:** Ashish records it from `docs/demo-video-script.md` (2:52) and uploads it unlisted.
+2. **Decks with the video link:** run `powershell -NoProfile -ExecutionPolicy Bypass -File E:\rack-it-up-2026\.local\deck\build-submission.ps1 -Video "<link>"`. It builds the public deck in `docs/` (commit and push it) and the copy for Unstop, with both members' emails, in `.local/submit/` (never commit it; send it to Ashish).
+3. **Second Adaption dataset** `indian_web_a11y_barriers`: optional. Use it only if the dashboard shows Success and it adds barrier types the first lacks.
+4. Ashish submits on Unstop himself: live link, repo, video link and the PDF. Don't submit anything.
+5. No commits after Sun 13 Dec, 6 PM IST.
 
 Each full run of `node scripts/eval-ai.js` uses about 1,300 of the 10,000 free Workers AI neurons a day (the count resets at 5:30 AM IST). Leave enough for judges and the demo. `node scripts/eval-rules.js` uses no AI.
