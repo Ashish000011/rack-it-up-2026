@@ -12,6 +12,7 @@ Read these first:
 - **All project code must be written inside the hack window**, from Fri 11 Dec 2026, 6 PM IST to Sun 13 Dec, 6 PM IST. Panelists check commit history, and the first commit must be after Fri 6 PM. This repo's first commit holds docs only and was made after 6 PM on Fri 11 Dec.
 - **Don't submit a pre-built project or copy anyone's work.** Open-source libraries, frameworks, public APIs, free tiers, AI models and AI coding assistants are allowed.
 - **No commits after Sun 13 Dec, 6 PM IST** until results on Wed 16 Dec, 10 AM IST. Commits after the deadline can count against us.
+- **Semi-final: no commits after Thu 17 Dec, 10 PM IST** until the finalists are announced (Fri 18 Dec, 8 PM IST), while the panel scores the semi-final submissions. This is our own caution, the same as round 1's freeze, not a written rule.
 - **The live link must work without errors and stay live until Demo Day (20 Dec).** A video alone is not a demo.
 - **The repo must be PUBLIC when we submit**, with a README covering what it does, who it's for, the tech used and how to run it. The repo starts private; Ashish flips it in Settings.
 - Never commit secrets such as API keys or `.env` files.
@@ -44,9 +45,9 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - Test on a phone-sized screen. Judges may open the link on mobile.
 - Before Sun 6 PM, finish the README, a `docs/` folder with screenshots, the PPT and the video script. Keep the last ~3 hours as a buffer.
 
-## Semi-final status (17 Dec, 6 PM IST)
+## Semi-final status (17 Dec, 7:15 PM IST)
 
-- **Pahunch is a semi-finalist.** Resubmit on Unstop by **Thu 17 Dec, 10 PM IST** (Ashish plans to submit at 9 PM): live link, repo, a new demo video (max 3 min), the deck and a short note on what changed. Ask Ashish before resubmitting. The live link must keep working until Demo Day (20 Dec).
+- **Pahunch is a semi-finalist, and the refined version was resubmitted on Unstop on Thu 17 Dec at 7:10 PM IST** (deadline 10 PM), at Ashish's request: the live link, the repo, the new video https://youtu.be/opn459A2Nds, the Unstop deck (`.local/submit/Pahunch-RackItUp2026.pdf`) and a 139-word change note (`.local/submit/change-note-150.txt`; the form allows 150 words, so the longer `change-note.md` was not used). Unstop allows changes until 10 PM (the round's Submission button, then Change Submission). The live link must keep working until Demo Day (20 Dec).
 - New since round 1, all live and pushed (142 tests pass):
   - **Journey map** (52da791): `web/js/engine/journey.js`, `web/samples/journey/`, `#journey=savings(+fix)`, several files at once, `pahunch --journey`. Scored once on Adaption's 60 invented KYC journeys (`eval/adaption/indian_kyc_journeys.jsonl`, byte-exact; `eval/journeys.js`, `node scripts/eval-journeys.js`, 208df71): 13 dropped with reasons, 40/45 planted barriers found at the right step, 33/34 blockers shown on the map (row 29 is stopped earlier by an unplanted real barrier), 2/2 clean journeys finish. Held out: never change a rule because of it (misses: rows 12 and 20 "45s" timers, 17 and 19 drawn signatures, 54 a blink check under "Video KYC").
   - **Get it fixed** (ccb4425): `web/js/engine/letter.js` writes a complaint letter (English or Hindi; RBI, SEBI or government escalation) under the scorecard.
@@ -88,7 +89,8 @@ If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `n
 1. **Done (17 Dec, 6:05 PM):** Ashish approved the review deck and the video script.
 2. **Recorded (6:11 PM):** the live-site take ran 3:00.4, so 3.5 s of still frames were cut (136.1-137.6 and 144.3-146.3, checked seamless) and a 2.5 s end card with the "Try it" caption was added: 2:59.4. The unedited take is `.local/video/pahunch-demo.raw.mp4` (`cues.raw.json`), round-1 files are in `.local/video/round1/`, and `music.wav` was remade for 179.4 s. The voiceover server runs on port 8091 (`PORT=8091 node .local/video/serve.mjs`) because a Wondershare program holds 8090. Ashish recorded his voice at 6:49 PM (8 stretches, voice in every part; final mix -14.2 LUFS, peak -0.9 dBFS). **Semi-final video: https://youtu.be/opn459A2Nds** (2:59, public on the Ashish Bharti channel, uploaded at 7:00 PM at his request).
 3. **Done (7:04 PM):** both decks built with the new link (slide 4), the public one committed, the README links the new video.
-4. Resubmit on Unstop by 10 PM with the new video, the Unstop deck (`.local/submit/`) and the change note (`.local/submit/change-note.md`). Ashish asked for this at 6:57 PM ("upload it ... and then submit too on unstop").
+4. **Done (7:10 PM):** resubmitted on Unstop at Ashish's request (6:57 PM: "upload it ... and then submit too on unstop"). Reopening the round showed every field saved: the live link, the repo, https://youtu.be/opn459A2Nds, the change note and the deck PDF.
+5. No commits after 10 PM tonight. Finalists (top 5 per theme) are announced on Fri 18 Dec, 8 PM IST. If Pahunch is one: the Demo Day slot comes by email, a tech check (screen share, audio, live link) is on Sat 19 Dec between 10 AM and 6 PM, and the live demo is on Sun 20 Dec between 10 AM and 9 PM. Keep the live link and the AI Worker up until then, and leave the Workers AI neurons for the judges (no full `eval-ai.js` runs while judging is on).
 
 Round 1 was submitted on Unstop on 13 Dec at 4:40 PM IST (video https://youtu.be/W2Ia9iPH248).
 
