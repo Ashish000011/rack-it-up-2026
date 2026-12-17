@@ -21,6 +21,7 @@
       <nav aria-label="Main">
         <ul>
           <li><a href="#check">Check a page</a></li>
+          <li><a href="#real-pages">Real pages</a></li>
           <li><a href="#rules">What it checks</a></li>
           <li><a href="#law">The law</a></li>
           <li><a href="#developers">For developers</a></li>
@@ -157,6 +158,31 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="real-pages" class="real" aria-labelledby="real-title">
+      <div class="wrap">
+        <h2 id="real-title">On real pages</h2>
+        <p>On 17 December 2026 we checked the front pages of 45 Indian banks, payment services and government portals, the same way the address box above does. 22 could be checked: the others turned away requests from cloud servers, or build themselves with JavaScript.</p>
+        <ul class="real-stats">
+          <li><strong>14 of 22</strong> had a blocker: something that stops a disabled person completely.</li>
+          <li><strong>17 of 22</strong> had an issue that only Pahunch's India rules find.</li>
+          <li><strong>40 <span aria-hidden="true">→</span><span class="visually-hidden">to</span> 93</strong> was the median score, before and after one-click auto-fix.</li>
+          <li><strong>12 of 14</strong> pages with a blocker had every blocker cleared by auto-fix.</li>
+        </ul>
+        <table class="real-table">
+          <caption>By kind of site</caption>
+          <thead><tr><th scope="col">Kind of site</th><th scope="col">Checked</th><th scope="col">With a blocker</th><th scope="col">Median score</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Government services</th><td>10</td><td>7</td><td>49</td></tr>
+            <tr><th scope="row">Banks</th><td>8</td><td>6</td><td>27</td></tr>
+            <tr><th scope="row">Payments</th><td>2</td><td>0</td><td>88</td></tr>
+            <tr><th scope="row">KYC agencies, depositories and insurance</th><td>2</td><td>1</td><td>70</td></tr>
+          </tbody>
+        </table>
+        <p>The most common problems: links with no name (11 pages), images with no text alternative (10), buttons with no name (10), and Hindi and other Indian-language text that a screen reader reads with an English voice (8).</p>
+        <p class="note">Totals only: we don't publish any one site's score, because an automated check finds some barriers, not all, and a page can change any day. <a href="https://github.com/Ashish000011/rack-it-up-2026/blob/main/eval/real-pages.md">How we checked, and every total</a>.</p>
       </div>
     </section>
 
