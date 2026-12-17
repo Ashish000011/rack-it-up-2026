@@ -1,13 +1,13 @@
-// AI naming: for images and icon-only controls that auto-fix could only guess a name for,
-// collect what an AI model needs to write the name (the image, the text around it and any
-// hints in the markup), then check every answer with Pahunch's own rules before using it.
+// AI naming: for images, icon-only controls and form fields that auto-fix could only guess a
+// name for, collect what an AI model needs to write the name (the image, the text around it and
+// any hints in the markup), then check every answer with Pahunch's own rules before using it.
 // The browser side (drawing images, calling the AI service) lives in ../ai.js.
 import { tagOf, INLINE_TAGS } from './a11y.js';
 import { dominantScript, primaryLang, effectiveLang } from './scripts.js';
 import { excerpt } from './dom.js';
 
 // The fixes AI can improve, and the kind of element each one names.
-const AI_ISSUES = new Set(['image-alt', 'input-image-alt', 'button-name', 'link-name']);
+const AI_ISSUES = new Set(['image-alt', 'input-image-alt', 'button-name', 'link-name', 'label', 'select-name']);
 export const AI_MAX = 24;
 
 const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -22,9 +22,27 @@ export function aiCandidates(applied) {
 export function kindOf(el) {
   const tag = tagOf(el);
   if (tag === 'IMG') return 'img';
-  if (tag === 'INPUT') return 'image-button';
+  if (tag === 'INPUT') return (el.getAttribute('type') || '').toLowerCase() === 'image' ? 'image-button' : 'field';
+  if (tag === 'SELECT' || tag === 'TEXTAREA') return 'field';
   if (tag === 'A') return 'link';
   return 'button';
+}
+
+// What a form field's own code says about it: the attributes a developer chose, and a list's
+// options. Not its aria-label: that is auto-fix's guess, which the AI is asked to replace.
+const FIELD_ATTRS = ['type', 'name', 'id', 'placeholder', 'autocomplete', 'inputmode', 'maxlength', 'pattern'];
+
+export function fieldHintsOf(el) {
+  const hints = [];
+  for (const a of FIELD_ATTRS) {
+    const v = squash(a === 'id' && /^ph-(field|label)/.test(el.id) ? '' : el.getAttribute(a));
+    if (v) hints.push(`${a}: ${v.slice(0, 60)}`);
+  }
+  if (tagOf(el) === 'SELECT') {
+    const options = [...el.querySelectorAll('option')].map(o => squash(o.textContent)).filter(Boolean).slice(0, 12);
+    if (options.length) hints.push(`options: ${options.join(' | ')}`);
+  } else if (tagOf(el) === 'TEXTAREA') hints.unshift('type: text area');
+  return hints.join('; ').slice(0, 300);
 }
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'HEAD', 'SVG', 'SELECT', 'OPTION']);
@@ -111,13 +129,14 @@ export function buildTask(entry, doc) {
   const el = entry.el;
   const title = doc.querySelector('title');
   const h1 = doc.querySelector('h1');
+  const kind = kindOf(el);
   return {
-    kind: kindOf(el),
+    kind,
     lang: primaryLang(effectiveLang(el)) || pageLangOf(doc),
     page: squash(`${title ? title.textContent : ''}${h1 ? ` / ${h1.textContent}` : ''}`).slice(0, 120),
     context: contextOf(el),
-    hint: hintsOf(el),
-    source: imageSourceOf(el),
+    hint: kind === 'field' ? fieldHintsOf(el) : hintsOf(el),
+    source: kind === 'field' ? null : imageSourceOf(el),
   };
 }
 
@@ -129,6 +148,7 @@ const FILE_EXT = /\.(?:png|jpe?g|gif|svg|webp|bmp|ico|avif)$/i;
 // { ok: false, reason }.
 export function checkName(answer, task) {
   if (!answer || answer.error) return { ok: false, reason: `the AI service didn't answer${answer && answer.error ? ` (${answer.error})` : ''}` };
+  if (task.kind === 'field') return checkFieldLabel(answer, task);
   const fixes = [];
   let text = squash(answer.text).replace(/^["'“”‘’`]+|["'“”‘’`]+$/g, '');
   if (!text && answer.decorative) {
@@ -150,6 +170,38 @@ export function checkName(answer, task) {
     fixes.push('kept the CAPTCHA\'s characters out of the name');
   }
   return { ok: true, text, lang: langOfName(text, answer.lang, task.lang), decorative: false, fixes };
+}
+
+// A form field's label: what to enter, said the way the page says it. "Enter your PAN:" becomes
+// "PAN"; a vague word, an example value such as ABCDE1234F or 9876543210, or a code name such as
+// pan_no is refused, and auto-fix's own guess stays.
+const FIELD_VAGUE = /^(?:field|input|input field|text|text ?box|text field|text area|textbox|value|enter|enter here|type here|here|select|select one|choose|choose one|option|options|dropdown|list|number|data|details|information|info|form field|blank|label|answer|your answer|describe this field)$/i;
+const ENTER = /^(?:please\s+)?(?:enter|type|fill in|input|provide|select|choose)\s+(?:your\s+|the\s+|a\s+|an\s+)?/i;
+
+function checkFieldLabel(answer, task) {
+  const fixes = [];
+  let text = squash(answer.text).replace(/^["'“”‘’`]+|["'“”‘’`]+$/g, '');
+  text = text.replace(/^[*\s]+/, '').replace(/[\s:：*.।]+$/, '');
+  if (FIELD_VAGUE.test(text)) return { ok: false, reason: `"${text}" is too vague to tell anyone what to enter` };
+  if (ENTER.test(text) && text.replace(ENTER, '').trim()) {
+    text = cap(text.replace(ENTER, '').trim());
+    fixes.push('dropped "Enter your"');
+  }
+  if (!text) return { ok: false, reason: answer.decorative ? 'the AI called it decoration, but a form field needs a label' : 'the AI gave an empty label' };
+  if (isCodeName(text, task.hint)) return { ok: false, reason: 'the AI gave a code name, not a label' };
+  if (/^[a-z]/.test(text)) text = cap(text);
+  if (FIELD_VAGUE.test(text)) return { ok: false, reason: `"${text}" is too vague to tell anyone what to enter` };
+  if (/\d{4,}/.test(text) || /^[A-Z]{3,}\d+[A-Z]*$/.test(text) || /@/.test(text)) return { ok: false, reason: 'the AI gave an example value, not a label' };
+  if (text.length > 40 || text.split(' ').length > 6) return { ok: false, reason: 'the AI\'s label was too long' };
+  return { ok: true, text, lang: langOfName(text, answer.lang, task.lang), decorative: false, fixes };
+}
+
+// pan_no, panNo, or the field's own name or id (mobile-number): a developer's name for the
+// field, not words a person reads.
+function isCodeName(text, hint = '') {
+  if (/_/.test(text) || /^[a-z]+[A-Z][A-Za-z]*$/.test(text)) return true;
+  const own = [...String(hint).matchAll(/(?:^|; )(?:name|id): ([^;]+)/g)].map(m => m[1].trim().toLowerCase());
+  return !/\s/.test(text) && own.includes(text.toLowerCase());
 }
 
 // "helpline-banner" or "notice" for an image in helpline-banner.png or notice.png: the AI copied

@@ -131,15 +131,21 @@ function inferAlt(el) {
 }
 
 // Visible text just before a field that works as its label.
+// Text with no letters ("/" between date boxes, "+91" or "₹" before a box) sits next to a field
+// but never names it.
+const NOT_A_LABEL = /^[^\p{L}]*$/u;
+
 function inferLabel(el) {
   for (let n = el.previousSibling; n; n = n.previousSibling) {
     if (n.nodeType === 3) {
-      if (n.nodeValue.trim()) return n.nodeValue.trim().length <= 80 ? { textNode: n } : null;
-      continue;
+      const t = n.nodeValue.trim();
+      if (!t || NOT_A_LABEL.test(t)) continue;
+      return t.length <= 80 ? { textNode: n } : null;
     }
     if (n.nodeType !== 1) continue;
     if (n.matches('input, select, textarea, button') || n.querySelector('input, select, textarea')) break;
     const t = textOf(n).trim();
+    if (t && NOT_A_LABEL.test(t)) continue;
     if (t) return t.length <= 80 ? { el: n } : null;
   }
   const wrap = el.parentElement;

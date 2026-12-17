@@ -4,7 +4,7 @@
 import { audit, IMPACTS } from './engine/audit.js';
 import { sanitizeDocument, resolvePath, INJECTED } from './engine/dom.js';
 import { applyFixes, fixStatus } from './engine/fixes.js';
-import { aiCandidates, buildTask, checkName, applyName, pageLangOf, AI_MAX } from './engine/ai-names.js';
+import { aiCandidates, buildTask, checkName, applyName, pageLangOf, kindOf, AI_MAX } from './engine/ai-names.js';
 import { imageFor, describeAll, PROVIDER_LABEL, fetchPage, pageError, withScheme, addressFromHash } from './ai.js';
 import { readPage, LANG_NAMES } from './engine/reader.js';
 import { RULES } from './engine/rules.js';
@@ -15,6 +15,14 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// "2 images or icons and 1 form field": what the AI is asked to name.
+function aiWhat(entries) {
+  const fields = entries.filter(e => kindOf(e.el) === 'field').length;
+  const pictures = entries.length - fields;
+  return [pictures ? plural(pictures, 'image or icon', 'images and icons') : '', fields ? plural(fields, 'form field') : '']
+    .filter(Boolean).join(' and ');
+}
 const wide = () => matchMedia('(min-width: 1100px)').matches;
 
 const APP_URL = new URL('.', location.href).href;
@@ -171,7 +179,9 @@ async function check({ html, label, name = 'page', base = '' }) {
     state.fixes = fixStatus(state.before.result.issues, state.applied);
     state.fixDoc = fixDoc;
     state.fixedHtml = serialize(fixDoc);
-    state.aiCount = Math.min(aiCandidates(state.applied).length, AI_MAX);
+    const aiEntries = aiCandidates(state.applied).slice(0, AI_MAX);
+    state.aiCount = aiEntries.length;
+    state.aiWhat = aiWhat(aiEntries);
   } catch (err) {
     if (run !== state.run) return;
     ui.results.removeAttribute('aria-busy');
@@ -303,12 +313,12 @@ async function runAdaptionSample(btn, { fix = false, tab = '', row: wanted = 0 }
   }
 }
 
-// Ask the AI service to name the images and icons auto-fix could only guess at, check each
+// Ask the AI service to name the images, icons and form fields auto-fix could only guess at, check each
 // answer with Pahunch's rules, and put the names that pass into the fixed page.
 async function runAi(run) {
   const entries = aiCandidates(state.applied).slice(0, AI_MAX);
   if (!entries.length) return;
-  say(`Asking AI to name ${plural(entries.length, 'image or icon', 'images and icons')}…`);
+  say(`Asking AI to name ${aiWhat(entries)}…`);
   const doc = state.fixDoc;
   const pageLang = pageLangOf(doc);
   const tasks = await Promise.all(entries.map(async (entry, i) => {
@@ -381,8 +391,8 @@ function renderScorecard() {
       : `<p class="ai-sum"><span class="badge fix-ai">AI</span> ${esc(ai.providers.join(' and ') || 'AI')} wrote ${ai.named} of ${plural(ai.asked, 'name')}, and Pahunch's rules checked each one${ai.named < ai.asked ? `. The other ${ai.asked - ai.named} kept Pahunch's own guess` : ''}. Check that each name matches what it names.</p>`;
   const aiChoice = a || !state.aiCount ? ''
     : `<label class="ai-choice"><input type="checkbox" id="ai-on"${state.aiOn ? ' checked' : ''}>
-        <span>Let AI name the ${plural(state.aiCount, 'image or icon', 'images and icons')} that auto-fix can only guess at
-        <span class="hint">It reads the picture and the text around it. This sends those images and that text to Pahunch's AI service.</span></span>
+        <span>Let AI name the ${esc(state.aiWhat)} that auto-fix can only guess at
+        <span class="hint">It reads each picture, the text around it and a form field's own code. This sends those images and that text to Pahunch's AI service.</span></span>
       </label>`;
   ui.scorecard.innerHTML = `
     <div class="score-main">
