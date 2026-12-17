@@ -47,6 +47,8 @@ const SHOTS = [
     name: 'listen', hash: '#sample=gov-scholarship+listen', view: desktop, ready: '.transcript',
     prep: "document.querySelector('.tabs').scrollIntoView()",
   },
+  // The totals from 45 real bank, payment and government pages, on the home page.
+  { name: 'real-pages', hash: '', view: desktop, ready: '#real-pages', prep: "document.querySelector('#real-pages').scrollIntoView()" },
   { name: 'phone-home', hash: '', view: phone },
   { name: 'phone-results', hash: '#sample=bank-kyc', view: phone, ready: '.score-main', prep: toResults },
 ];

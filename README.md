@@ -1,6 +1,6 @@
 # Pahunch (<span lang="hi">पहुँच</span>)
 
-**Can a blind person open a bank account on your website?** Pahunch checks Indian KYC, payment and government web pages for the barriers that lock disabled people out, lets you hear the page the way a screen reader user does, and fixes most of the problems automatically, with AI to name the images and icons that rules can only guess at. The checks run in your browser and the pages you check stay on your device: only AI naming sends anything out, and it is off for your own pages until you switch it on.
+**Can a blind person open a bank account on your website?** Pahunch checks Indian KYC, payment and government web pages for the barriers that lock disabled people out, lets you hear the page the way a screen reader user does, and fixes most of the problems automatically, with AI to name the images, icons and form fields that rules can only guess at. The checks run in your browser and the pages you check stay on your device: only AI naming sends anything out, and it is off for your own pages until you switch it on.
 
 **Live demo: https://ashish000011.github.io/rack-it-up-2026/**
 
@@ -11,6 +11,15 @@ Try it in one click: [bank KYC](https://ashish000011.github.io/rack-it-up-2026/#
 ![Pahunch's results for a fictional bank KYC page: score 0 out of 100, blocked, with five groups of people who get stopped, and the page preview beside the list of issues](docs/screenshots/results.png)
 
 *Pahunch* is Hindi for "reach" or "access". Built in 48 hours at Rack It Up 2026, in the Developer Tools & Infra theme.
+
+## New for the semi-final (17 Dec)
+
+- **Checked on real pages.** We ran Pahunch on the front pages of 45 Indian banks, payment services and government portals. 14 of the 22 it could check had a blocker, and auto-fix took the median score from 40 to 93. The home page now shows these totals. [On real pages](#on-real-pages)
+- **AI labels for form fields.** A field with no label is now named by the AI too, from the words around it, in the form's own language. On 84 fields it hadn't seen, the AI named 74 right (88%); auto-fix alone got 20. [How we measured](#form-fields)
+- **A fourth Adaption test set:** 200 unlabelled fields from Indian forms in 12 languages, made with Adaption's Invent a dataset.
+- **Code scanning in GitHub.** The GitHub Action writes a SARIF log, so issues appear in the repository's Security tab and next to the line on a pull request, and it adds a summary table to every run. Built by OxCode.
+- **An MCP server,** so AI coding assistants such as Claude Code, Cursor and OxCode can check and fix the page they are writing. Built by OxCode.
+- 134 tests, up from 113.
 
 ## The problem
 
@@ -33,7 +42,7 @@ Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, bu
 3. **Explains every issue in plain language**: why it matters, who it stops, where it is (with "Show on page"), how to fix it, and the WCAG criterion and Supreme Court direction, circular or guideline behind it.
 4. **Lets you hear the page** as a screen reader would read it, top to bottom, with the voice of each line's language, using your browser's speech. You hear an unlabelled field read as "Edit text, blank", and Hindi text read by an English voice.
 5. **Fixes it automatically**: labels, alt text, language tags, the ₹ icon, keyboard-friendly buttons, OTP autofill, paste blocking, low-contrast text, plus an alternative to the blink test, an audio-CAPTCHA button, "Give me more time", an accessibility helpline and an accessibility-needs question. It re-checks the fixed page, shows the before and after scores side by side, marks the fixes you must finish (such as your real helpline number), and lets you download the fixed page and a Markdown report.
-6. **Names what rules can't, with AI.** For images and icons that auto-fix can only guess a name for, a vision AI (Llama 4 Scout on Cloudflare Workers AI) writes the name from the picture and the text around it, and reads the words inside images, in Hindi, Tamil, Bengali and other Indian languages too. Pahunch's rules check every name the AI writes and mark it "Named by AI: check it"; if the AI is slow or down, the rule-based fix stays. [How well it does](#ai-naming-measured).
+6. **Names what rules can't, with AI.** For images, icons and form fields that auto-fix can only guess a name for, an AI model (Llama 4 Scout on Cloudflare Workers AI) writes the name. It names an image or icon from the picture and the text around it, reading the words inside images in Hindi, Tamil, Bengali and other Indian languages too, and a form field from the words around it and its code, in the form's own language. Pahunch's rules check every name the AI writes and mark it "Named by AI: check it"; if the AI is slow or down, the rule-based fix stays. [How well it does](#ai-naming-measured).
 
 ![Auto-fix on the card-payment sample: the score goes from 0 to 93, with no blockers left](docs/screenshots/auto-fix.png)
 
@@ -49,6 +58,28 @@ Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, bu
 - **Bookmarklet:** drag "Check with Pahunch" to your bookmarks bar, open any page (even one behind a login) and click it. Pahunch opens with a copy of that page's HTML; nothing is uploaded.
 
 ![Pahunch's results for the real National Scholarship Portal home page, fetched through the web-address box: score 9 out of 100, blocked, because a button has no name and ten images have no text alternative](docs/screenshots/web-address.png)
+
+## On real pages
+
+On 17 December 2026 we checked the front pages of 45 Indian banks, payment services, KYC agencies and government portals with `node scripts/real-pages.js`. It fetches each page the way the address box does, without running the page's scripts, and runs the same checks and auto-fix as the app. 22 pages could be checked: 19 sites turned away requests from a cloud server, and 4 pages build themselves with JavaScript, so their HTML held nothing to check.
+
+| On the 22 pages checked | Result |
+|---|---|
+| Had a blocker: something that stops a disabled person completely | **14 (64%)** |
+| Had an issue that only Pahunch's India rules find | **17** |
+| Median score | **40 before auto-fix, 93 after** |
+| Pages with a blocker where auto-fix cleared every blocker | **12 of 14** |
+
+| Kind of site | Checked | With a blocker | Median score |
+|---|---|---|---|
+| Government services | 10 | 7 | 49 |
+| Banks | 8 | 6 | 27 |
+| Payments | 2 | 0 | 88 |
+| KYC agencies, depositories and insurance | 2 | 1 | 70 |
+
+The most common problems were links with no name (11 pages), images with no text alternative (10), buttons with no name (10) and Indian-language text read with an English voice (8). Auto-fix could only guess a name for 49 images, 74 icon buttons, 123 icon links and 26 form fields on these pages; with AI naming on, those go to the AI. We publish totals only, never one site's score, because an automated check finds some barriers but not all, and a page can change any day ([eval/real-pages.md](eval/real-pages.md)).
+
+![The "On real pages" section of Pahunch's home page: 14 of 22 pages had a blocker, 17 of 22 had an issue only the India rules find, the median score went from 40 to 93 with auto-fix, and a table by kind of site](docs/screenshots/real-pages.png)
 
 ## Who it's for
 
@@ -91,7 +122,7 @@ flowchart LR
     E --> F[Score, grade, who gets stopped]
     E --> G[Screen-reader model and speech]
     E --> H[Auto-fix on the original HTML]
-    H --> I[AI names unnamed images and icons; rules check each name]
+    H --> I[AI names unnamed images, icons and form fields; rules check each name]
     I --> C
 ```
 
@@ -101,7 +132,7 @@ flowchart LR
 - **Auto-fix** (`fixes.js`): applies fixes to a fresh parse of the page as its author wrote it (scripts intact), then renders and checks the result again, so the "after" score is measured, not assumed. Low-contrast text is darkened until it meets the WCAG ratio that axe-core reports.
 - **AI naming** (`ai-names.js`, `web/js/ai.js`, `ai-worker/`): see [AI naming, measured](#ai-naming-measured).
 - **Its own page passes its own checks.** The look follows the yellow tactile paving that guides blind people on Indian pavements and metro platforms, and the type is Atkinson Hyperlegible Next, made by the Braille Institute for low-vision readers. Pahunch's home page scores 100 with Pahunch before every deploy, and axe-core finds no WCAG A or AA problems on the app in light or dark mode.
-- **Tests**: 113 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name must pass, the AI service's input checks, page fetch and security fixes, the web-address box, and the command line's exit codes and `--fail-on` levels. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
+- **Tests**: 134 tests with Node's test runner and jsdom cover every India rule (with pages that should and shouldn't be flagged), the auto-fix round trip, the screen-reader transcript, the samples, the command line, Pahunch's own page, the rules every AI name and field label must pass, which fields go to the AI, the AI service's input checks, page fetch and security fixes, the web-address box, the command line's exit codes and `--fail-on` levels, the SARIF log and job summary, and the MCP server. GitHub Actions runs them and checks Pahunch's home page with Pahunch before every deploy.
 
 ## Rules, measured on pages Adaption invented
 
@@ -159,6 +190,19 @@ The first run showed the AI shortening labels ("Click HERE to verify" became "Ve
 
 We also built in Gemma 4 on Adaption's hosted inference as a second model. Adaption's API turned away every request from Cloudflare Workers (a bare 403, even with no key), while the same request from a PC got its normal reply, so that model is switched off (`ADAPTION = "off"` in `ai-worker/wrangler.toml`).
 
+### Form fields
+
+A field with no label is read as "Edit text, blank". Auto-fix ties a field to the visible label next to it when there is one; when there isn't, it could only turn the field's code name into words, such as "Fname" or "Kisan card". So the AI now names those fields too. The browser sends the words around the field and the field's own code (type, name, placeholder, autocomplete, a list's options), never a picture, and the AI answers in the form's own language. Pahunch's rules check every label: they turn down vague words ("field", "enter here"), example values such as ABCDE1234F, the field's own code name, and labels that are too long, and they drop a leading "Enter your". Radio buttons, checkboxes and file pickers keep auto-fix's guess, because they are named by the option beside them.
+
+To measure it, **Adaption's Invent a dataset** made 200 unlabelled fields from Indian bank, payment, KYC and government forms in 12 languages, each with the words around it and the label a sighted person reads there ([eval/adaption/indian_form_field_labels.jsonl](eval/adaption/indian_form_field_labels.jsonl), exactly as downloaded, in JSON lines). We read every row and dropped 38, each with its reason in [eval/fields.js](eval/fields.js): 10 that weren't one field, 10 checkboxes, radio buttons and file pickers, 5 with garbled or misspelt text, and 13 whose label was wrong, unclear or missing. We wrote the field prompt on the odd rows only, and scored the even rows once, after it was final (`node scripts/eval-fields.js --heldout`, [eval/fields-heldout.md](eval/fields-heldout.md)):
+
+| 84 held-out fields | Same key words | Exact | Indian-language labels in the right script |
+|---|---|---|---|
+| Auto-fix alone, without AI | 20 (24%) | 9 (11%) | 0 of 22 |
+| **AI label** | **74 (88%)** | **69 (82%)** | **22 of 22** |
+
+"Same key words" accepts "PAN" for "PAN number", but not "Name" for "Mother's name". On the 78 rows we wrote the prompt on, the AI got 72 (92%) ([eval/fields-results.md](eval/fields-results.md)). Most misses are a near label, such as "UPI ID" for "UPI Virtual Payment Address" or "Mobile number" for "Registered mobile number". The checks turned down one answer, "CVV" for a field whose code name is also cvv; the app then showed auto-fix's guess, which was right there. We changed nothing after reading the held-out rows.
+
 ## Run it locally
 
 You need Node.js 20 or later.
@@ -186,20 +230,40 @@ npx --yes github:Ashish000011/rack-it-up-2026 dist/*.html --fail-on=serious --fi
 - `--fail-on=LEVEL` exits with code 1 when it finds a blocker or an issue at `critical`, `serious` (the default), `moderate` or `minor` level; `none` never fails.
 - `--json` prints the results as JSON.
 - `--fix` writes an auto-fixed copy of each file as `NAME.fixed.html`.
+- `--sarif=FILE` writes a SARIF 2.1.0 log for GitHub's code scanning, and `--summary=FILE` adds a Markdown summary of the run to FILE.
 
-To run it on every push or pull request, add Pahunch's GitHub Action to a workflow. The job fails when Pahunch finds a blocker or a serious issue:
+To run it on every push or pull request, add Pahunch's GitHub Action to a workflow. The job fails when Pahunch finds a blocker or a serious issue, and it adds a table of scores and top issues to the run's summary page. Its SARIF log puts every issue in the repository's **Security** tab, and on a pull request next to the line of the element that causes it:
 
 ```yaml
+permissions:
+  contents: read
+  security-events: write
+# ...
 - uses: actions/checkout@v4
 - uses: Ashish000011/rack-it-up-2026@main
+  id: pahunch
   with:
     files: dist/*.html
     fail-on: serious
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: ${{ steps.pahunch.outputs.sarif-file }}
 ```
 
 See [docs/github-action.md](docs/github-action.md) for its inputs and limits. The Action was built and pushed with the OxCode agent, and `.github/workflows/action-check.yml` tests it on every push: Pahunch's own home page must pass, and the bank KYC sample must fail.
 
 The colour-contrast and tap-target checks need a real browser, so they run on the website but not on the command line.
+
+### For AI coding assistants (MCP)
+
+`bin/pahunch-mcp.js` is a [Model Context Protocol](https://modelcontextprotocol.io) server with two tools: `check_page` returns the score, the blockers and every issue with who it stops, and `fix_page` returns the auto-fixed HTML and the fixes a person still has to check. An assistant such as Claude Code, Cursor, VS Code or OxCode can then check a KYC page while it writes it. In Claude Code:
+
+```bash
+claude mcp add pahunch -- npx -y -p github:Ashish000011/rack-it-up-2026 pahunch-mcp
+```
+
+See [docs/mcp.md](docs/mcp.md) for other editors.
 
 ## Built with OxCode
 
@@ -210,14 +274,16 @@ OxCode, the coding agent behind the Best Build with OxCode track, built these pa
 - **The "Check a web address" box**: the form, `fetchPage()` with a plain sentence for every error the service can send, `#url=` links that work while the page is open, a real page to try, and tests.
 - **A security review of the AI service** ([docs/security-review.md](docs/security-review.md)), with fixes and tests: an unexpected error still comes back as JSON the app can read, the rate-limit tables can't grow without end, a public name that resolves to a private address is refused (a DNS lookup before every fetch), and the page text in the AI prompt is marked as data, so a page can't pose as instructions. We reviewed it and deployed it on 13 December.
 - **Command-line tests** (`test/cli.test.js`) for what CI relies on: exit codes, the `--fail-on` levels, `--fix` and missing files.
+- **For the semi-final: SARIF and a job summary** for the GitHub Action and the command line (`--sarif`, `--summary`), so issues show up in GitHub's code scanning and on pull requests. We fixed one step of its test workflow afterwards: GitHub gives each step its own summary file, so the step that checks the summary now writes one it can read.
+- **For the semi-final: the MCP server** (`bin/pahunch-mcp.js`, [docs/mcp.md](docs/mcp.md)), with its tests.
 
 ## Limits
 
 - Pahunch is a first check, not a certified accessibility audit. Automated tools find many barriers but not all of them; test with disabled users too, as the judgment requires.
 - The screen-reader view is a simplified model of NVDA and TalkBack, and speech depends on the voices installed on your device.
 - Auto-fix inserts placeholders that need you, such as your real helpline number, a real audio CAPTCHA and a captions file. Pahunch marks these "check the wording".
-- AI names can be wrong, so each one is marked "Named by AI: check it". The AI can't read Odia yet (0 of 3 in our test set). The AI service runs on Cloudflare's free tier, which has a daily limit; when it runs out, Pahunch uses its rule-based fixes until the next day.
-- The bookmarklet needs pop-ups allowed, and a few sites block it. Pasting the page's HTML works when the HTML holds the page; a page that builds itself with JavaScript arrives empty, and Pahunch says "Nothing to check" rather than giving it a score.
+- AI names and field labels can be wrong, so each one is marked "Named by AI: check it". A field with no words near it and a code name like "f1" still gets only a guess. The AI can't read Odia yet (0 of 3 in our test set). The AI service runs on Cloudflare's free tier, which has a daily limit; when it runs out, Pahunch uses its rule-based fixes until the next day.
+- Many bank sites turn away requests from cloud servers, so the address box can't fetch them (19 of the 45 real pages we tried); use the bookmarklet there. The bookmarklet needs pop-ups allowed, and a few sites block it. Pasting the page's HTML works when the HTML holds the page; a page that builds itself with JavaScript arrives empty, and Pahunch says "Nothing to check" rather than giving it a score.
 - The banks, merchants and portals in the samples are fictional.
 
 ## Credits
@@ -226,5 +292,5 @@ OxCode, the coding agent behind the Best Build with OxCode track, built these pa
 - WCAG checks by [axe-core](https://github.com/dequelabs/axe-core) 4.14 (MPL-2.0), included unmodified in `web/vendor/`.
 - jsdom for the command line and tests.
 - AI naming by Meta's Llama 4 Scout on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
-- Both Adaption test sets, the barrier pages and the words in images, were made with [Adaption](https://adaptionlabs.ai)'s Invent a dataset. The icons in the hand-made test set follow [Feather](https://feathericons.com) (MIT).
-- Built during Rack It Up 2026 (11 to 13 Dec 2026) by team ThunderX (Ashish Bharti and Madhukar Verma), with Claude Code and [OxCode](https://www.oxcode.ai) as AI coding assistants, which the hackathon rules allow. Commits made by the OxCode agent carry a `Co-authored-by: OxCode` line.
+- All four Adaption test sets were made with [Adaption](https://adaptionlabs.ai)'s Invent a dataset: two sets of barrier pages, the words in images and the form fields. The icons in the hand-made test set follow [Feather](https://feathericons.com) (MIT).
+- Built during Rack It Up 2026 (11 to 13 Dec 2026, and 16 to 17 Dec for the semi-final) by team ThunderX (Ashish Bharti and Madhukar Verma), with Claude Code and [OxCode](https://www.oxcode.ai) as AI coding assistants, which the hackathon rules allow. Commits made by the OxCode agent carry a `Co-authored-by: OxCode` line.
