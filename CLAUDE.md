@@ -46,7 +46,7 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 
 ## Semi-final status (17 Dec, 6 PM IST)
 
-- **Pahunch is a semi-finalist.** Resubmit on Unstop by **Thu 17 Dec, 10 PM IST** (aim for 7:30 PM): live link, repo, a new demo video (max 3 min), the deck and a short note on what changed. Ask Ashish before resubmitting. The live link must keep working until Demo Day (20 Dec).
+- **Pahunch is a semi-finalist.** Resubmit on Unstop by **Thu 17 Dec, 10 PM IST** (Ashish plans to submit at 9 PM): live link, repo, a new demo video (max 3 min), the deck and a short note on what changed. Ask Ashish before resubmitting. The live link must keep working until Demo Day (20 Dec).
 - New since round 1, all live and pushed (142 tests pass):
   - **Journey map** (52da791): `web/js/engine/journey.js`, `web/samples/journey/`, `#journey=savings(+fix)`, several files at once, `pahunch --journey`. Scored once on Adaption's 60 invented KYC journeys (`eval/adaption/indian_kyc_journeys.jsonl`, byte-exact; `eval/journeys.js`, `node scripts/eval-journeys.js`, 208df71): 13 dropped with reasons, 40/45 planted barriers found at the right step, 33/34 blockers shown on the map (row 29 is stopped earlier by an unplanted real barrier), 2/2 clean journeys finish. Held out: never change a rule because of it (misses: rows 12 and 20 "45s" timers, 17 and 19 drawn signatures, 54 a blink check under "Video KYC").
   - **Get it fixed** (ccb4425): `web/js/engine/letter.js` writes a complaint letter (English or Hindi; RBI, SEBI or government escalation) under the scorecard.
@@ -56,7 +56,7 @@ A 12-person panel opens the live link and tries it, and checks the repo.
   - **OxCode** pushed SARIF and a job summary for the Action (3100d0c; we fixed its test workflow in 9d21eab) and the MCP server (`bin/pahunch-mcp.js`, b1197c1, `docs/mcp.md`). The app's For developers section shows both.
   - README: "New for the semi-final", "On real pages" and "Form fields" sections, with the screenshots `real-pages.png` and `ai-field.png` and two charts from Adaption's Measure tab.
 - Deck: `.local/deck/build-deck.ps1` has the semi-final slides (round-1 copy: `build-deck.round1.ps1`; copy from before the journey map: `build-deck.before-journey.ps1`); the review build (17 Dec, 5:55 PM) is in `.local/deck/review/`. Slide 5 shows the journey map, slide 8 is "Five test sets, invented by Adaption".
-- Video script: `docs/demo-video-script.md` holds the semi-final draft (2:56, with the complaint letter, See it as and the journey map), uncommitted until Ashish approves it (round-1 copy: `.local/video/demo-video-script.round1.md`). `scripts/record-demo.js` now follows it (uncommitted too; round-1 copy in the scratchpad), and `.local/video/lines.semi.json` holds its teleprompter lines: copy it over `lines.json` before the voiceover.
+- Video script: `docs/demo-video-script.md` holds the semi-final draft (2:56, with the complaint letter, See it as and the journey map), uncommitted until Ashish approves it (round-1 copy: `.local/video/demo-video-script.round1.md`). `scripts/record-demo.js` now follows it (uncommitted too; round-1 copy: `.local/video/record-demo.round1.js`), and `.local/video/lines.semi.json` holds its teleprompter lines: copy it over `lines.json` before the voiceover.
 - OxCode's runs for today are used up; they come back at 5:30 AM.
 
 ## Round-1 status (13 Dec, 4:35 PM IST)
@@ -82,7 +82,7 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 
 ## Next steps, in order (keep this list current)
 
-If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (134 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
+If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (142 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
 
 0. **Done (17 Dec, 6 PM):** the journey map, the complaint letter and See it as are live; PDF form checks were left out for time. The README covers them (dcfe5e7). Ashish's WhatsApp message to OxCode asking for Pro until 20 Dec was drafted for him; the email went at 5:25 PM. OxCode has 0 runs today.
 1. **Ashish reviews** the review deck (`.local/deck/review/Pahunch-RackItUp2026.pdf`) and the video script (both sent to him at 5:55 PM). Don't record anything until he says so.
