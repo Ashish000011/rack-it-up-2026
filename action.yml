@@ -18,6 +18,17 @@ inputs:
       blocker: critical, serious, moderate, minor or none.
     required: false
     default: serious
+  sarif:
+    description: >-
+      Where to write a SARIF 2.1.0 log of the results, for GitHub code scanning
+      and the Security tab. Leave it empty to skip the log.
+    required: false
+    default: pahunch.sarif
+
+outputs:
+  sarif-file:
+    description: The SARIF file that was written, or empty when the sarif input is empty.
+    value: ${{ steps.check.outputs.sarif-file }}
 
 runs:
   using: composite
@@ -33,8 +44,14 @@ runs:
       run: npm ci --omit=dev
 
     - name: Run Pahunch
+      id: check
       shell: bash
       env:
         FILES: ${{ inputs.files }}
         FAIL_ON: ${{ inputs.fail-on }}
-      run: node "$GITHUB_ACTION_PATH/bin/pahunch.js" --fail-on="$FAIL_ON" $FILES
+        SARIF: ${{ inputs.sarif }}
+      run: |
+        args=(--fail-on="$FAIL_ON" --summary="$GITHUB_STEP_SUMMARY")
+        if [ -n "$SARIF" ]; then args+=("--sarif=$SARIF"); fi
+        echo "sarif-file=$SARIF" >> "$GITHUB_OUTPUT"
+        node "$GITHUB_ACTION_PATH/bin/pahunch.js" "${args[@]}" $FILES

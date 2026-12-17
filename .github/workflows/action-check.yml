@@ -20,6 +20,7 @@ jobs:
         uses: ./
         with:
           files: web/index.html
+          sarif: home.sarif
 
       - name: The bank KYC sample must fail
         id: kyc
@@ -27,6 +28,7 @@ jobs:
         uses: ./
         with:
           files: web/samples/bank-kyc.html
+          sarif: kyc.sarif
 
       - name: Check that the bank KYC sample failed
         if: steps.kyc.outcome != 'failure'
@@ -34,3 +36,25 @@ jobs:
         run: |
           echo "::error::Pahunch passed web/samples/bank-kyc.html, but that sample is meant to fail: it has critical and serious barriers planted in it."
           exit 1
+
+      # Exercise the new sarif input and sarif-file output, and the job summary.
+      - name: Check the SARIF log and the job summary
+        if: always()
+        shell: bash
+        env:
+          SARIF_FILE: ${{ steps.kyc.outputs.sarif-file }}
+        run: |
+          if [ "$SARIF_FILE" != "kyc.sarif" ]; then
+            echo "::error::the sarif-file output was '$SARIF_FILE', not 'kyc.sarif'"
+            exit 1
+          fi
+          node -e '
+            const fs = require("fs");
+            const log = JSON.parse(fs.readFileSync(process.env.SARIF_FILE, "utf8"));
+            if (log.version !== "2.1.0") throw new Error("the SARIF version is " + log.version);
+            const results = log.runs[0].results;
+            if (!results.some(r => r.level === "error")) throw new Error("the SARIF log has no error result");
+            const summary = fs.readFileSync(process.env.GITHUB_STEP_SUMMARY, "utf8");
+            if (!summary.includes("web/samples/bank-kyc.html")) throw new Error("the job summary has no row for the bank KYC sample");
+            console.log("SARIF log: " + results.length + " results, " + log.runs[0].tool.driver.rules.length + " rules");
+          '
