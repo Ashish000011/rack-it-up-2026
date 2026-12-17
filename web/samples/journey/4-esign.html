@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 4 of 4: e-Sign | Asha Bank</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", sans-serif; background: #eef2f8; color: #1d2433; }
+  .demo-note { background: #fff4ce; color: #5c4400; font-size: 13px; padding: 6px 16px; text-align: center; }
+  .top { display: flex; align-items: center; gap: 10px; background: #0b3d91; color: #fff; padding: 12px 20px; }
+  .bank-name { font-weight: 700; font-size: 18px; }
+  .tag { margin-left: auto; font-size: 13px; color: #dfe7f7; }
+  .card { max-width: 560px; margin: 20px auto; background: #fff; border-radius: 14px; padding: 22px 22px 26px; box-shadow: 0 6px 24px rgba(11, 61, 145, .12); }
+  .steps { font-size: 13px; color: #4a5368; text-transform: uppercase; letter-spacing: .6px; margin: 0; }
+  h1 { font-size: 22px; margin: 6px 0 4px; }
+  .field { margin: 14px 0; }
+  label, .lbl { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  input[type=text], input[type=tel] { width: 100%; padding: 11px 12px; border: 1px solid #6b7489; border-radius: 8px; font: inherit; }
+  .check { display: flex; gap: 10px; align-items: flex-start; }
+  .check label { font-weight: 400; }
+  .captcha-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .camera { height: 170px; border-radius: 12px; background: #1d2433; display: grid; place-items: center; }
+  .oval { width: 110px; height: 140px; border: 3px dashed #ffb300; border-radius: 50%; }
+  .timer { font-size: 14px; color: #a12a1c; }
+  .btn-primary { margin-top: 16px; width: 100%; border: 0; background: #0b3d91; color: #fff; font: 700 16px/1.2 inherit; padding: 14px; border-radius: 10px; cursor: pointer; }
+  .btn-light { border: 1px solid #0b3d91; background: #fff; color: #0b3d91; font: 600 14px/1.2 inherit; padding: 9px 12px; border-radius: 8px; cursor: pointer; }
+  .sign-btn { display: grid; place-items: center; width: 64px; height: 64px; margin: 16px auto 0; border: 0; border-radius: 50%; background: #0b3d91; cursor: pointer; }
+  footer { text-align: center; font-size: 12px; color: #4a5368; padding: 6px 0 30px; }
+</style>
+</head>
+<body>
+<div class="demo-note">Fictional sample journey made for the Pahunch demo. Asha Bank is not a real bank.</div>
+<header class="top">
+  <img class="logo" src="../img/asha-logo.svg" width="36" height="36" alt="Asha Bank">
+  <span class="bank-name" aria-hidden="true">Asha Bank</span>
+  <span class="tag">Open a savings account</span>
+</header>
+<main class="card">
+  <p class="steps">Step 4 of 4 · e-Sign</p>
+  <h1>Sign your account form with an Aadhaar OTP</h1>
+  <p>We've sent a 6-digit OTP to your mobile number ending 4821.</p>
+  <form>
+    <div class="field">
+      <label for="otp">Aadhaar OTP</label>
+      <input type="text" id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    </div>
+    <p class="timer">OTP expires in <span id="countdown">0:30</span></p>
+    <p>Read the <a href="#terms">account terms</a> before you sign.</p>
+    <button type="submit" class="sign-btn"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+  </form>
+</main>
+<footer>© 2026 Asha Bank (fictional) · Made for the Pahunch demo</footer>
+</body>
+</html>

@@ -69,6 +69,13 @@
                 </button>
               </li>
               <li>
+                <button type="button" class="sample sample-journey" data-journey="savings">
+                  <span class="sample-title">A whole account opening, 4 steps</span>
+                  <span class="sample-desc">Mobile number, PAN and Aadhaar, a live selfie and e-Sign at the fictional Asha Bank</span>
+                  <span class="sample-tags">Journey map · Who gets stopped where?</span>
+                </button>
+              </li>
+              <li>
                 <button type="button" class="sample" data-sample="card-otp">
                   <span class="sample-title">Card payment OTP</span>
                   <span class="sample-desc">Six OTP boxes, a 30-second timer and a rupee icon</span>
@@ -110,9 +117,10 @@
               <div class="own-actions">
                 <button type="submit" class="btn primary">Check this HTML</button>
                 <span class="or">or</span>
-                <label class="btn file-btn" for="file-input">Open an HTML file</label>
-                <input type="file" id="file-input" accept=".html,.htm,text/html" class="visually-hidden">
+                <label class="btn file-btn" for="file-input">Open HTML files</label>
+                <input type="file" id="file-input" accept=".html,.htm,text/html" multiple class="visually-hidden" aria-describedby="file-hint">
               </div>
+              <p class="hint" id="file-hint">Choose several files to check them as one journey, in the order of their names.</p>
               <details class="bookmarklet">
                 <summary>Check a live page, even one behind a login</summary>
                 <p>Drag this button to your bookmarks bar: <a id="bookmarklet" class="btn bm" href="#check">Check with Pahunch</a></p>
@@ -124,6 +132,17 @@
         <p id="status" class="status" role="status" aria-live="polite"></p>
 
         <div id="error" class="error" role="alert" hidden></div>
+      </div>
+    </section>
+
+    <section id="journey" class="journey" aria-labelledby="journey-title" hidden>
+      <div class="wrap">
+        <div class="results-head">
+          <h2 id="journey-title" tabindex="-1">Journey map</h2>
+          <p id="journey-source" class="results-source"></p>
+        </div>
+        <div id="journey-body" class="j-body"></div>
+        <iframe id="frame-journey" class="journey-frame" title="Preview used to check each step of the journey" sandbox="allow-scripts allow-same-origin" tabindex="-1"></iframe>
       </div>
     </section>
 

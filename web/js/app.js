@@ -10,6 +10,7 @@ import { readPage, LANG_NAMES } from './engine/reader.js';
 import { RULES } from './engine/rules.js';
 import { WHO, lawRefs } from './engine/refs.js';
 import { dominantScript } from './engine/scripts.js';
+import { journeyMap, finishLine } from './engine/journey.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -38,6 +39,19 @@ const SAMPLES = {
   'gov-scholarship': 'Scholarship form in Hindi (fictional sample)',
   adaption: 'A page invented by Adaption (fictional)',
 };
+// Built-in journeys: several fictional pages a person has to get through in order.
+const JOURNEYS = {
+  savings: {
+    label: 'Opening a savings account at the fictional Asha Bank, in 4 steps',
+    steps: [
+      ['1-mobile', 'Mobile number'],
+      ['2-pan-aadhaar', 'PAN and Aadhaar'],
+      ['3-selfie', 'Live selfie'],
+      ['4-esign', 'e-Sign'],
+    ],
+  },
+};
+const JOURNEY_MAX = 8;
 const HIGHLIGHT_CSS = '[data-ph-hl]{outline:4px solid #e11d48!important;outline-offset:3px!important;box-shadow:0 0 0 9px rgba(225,29,72,.28)!important}';
 
 const ui = {
@@ -56,6 +70,11 @@ const ui = {
   url: $('#url-input'),
   urlForm: $('#url-form'),
   urlBtn: $('#url-check'),
+  journey: $('#journey'),
+  journeyTitle: $('#journey-title'),
+  journeySource: $('#journey-source'),
+  journeyBody: $('#journey-body'),
+  journeyFrame: $('#frame-journey'),
 };
 
 const state = {
@@ -148,10 +167,14 @@ async function auditFrame(frame, html, url) {
 
 /* ---------- Checking ---------- */
 
-async function check({ html, label, name = 'page', base = '' }) {
+async function check({ html, label, name = 'page', base = '', fromJourney = false }) {
   const run = ++state.run;
   stopSpeech();
   clearError();
+  if (!fromJourney) {
+    ui.journey.hidden = true;
+    journey.open = -1;
+  }
   if (!html || !/<[a-z!]/i.test(html)) {
     fail('That doesn\'t look like HTML. Paste the page\'s source code, which starts with <!doctype html> or <html>.');
     return;
@@ -243,6 +266,166 @@ async function autoFix() {
   say(`Auto-fix made ${plural(state.applied.length, 'change')}. The score went from ${state.before.result.score} to ${a.score}.${aiSaid}${toCheck ? (toCheck === 1 ? ' 1 of the changes needs you to check or finish it.' : ` ${toCheck} of the changes need you to check or finish them.`) : ''}`);
   const next = $('#download-fixed');
   if (next) next.focus();
+}
+
+/* ---------- Journeys: several pages in order ---------- */
+
+// One blocked step stops the whole journey, so each step is checked in turn in an offstage
+// preview, and the map shows, for each group of people, the first step that stops them.
+// `pages` is [{ name, html, base }].
+const journey = { label: '', name: '', steps: [], fixed: false, open: -1 };
+
+async function checkJourney({ label, name, pages }) {
+  const run = ++state.run;
+  stopSpeech();
+  clearError();
+  Object.assign(journey, { label, name, steps: pages.map(p => ({ ...p, before: null, after: null, fixedHtml: '' })), fixed: false, open: -1 });
+  ui.results.hidden = true;
+  ui.journey.hidden = false;
+  ui.journey.setAttribute('aria-busy', 'true');
+  ui.journeySource.textContent = label;
+  ui.journeyBody.innerHTML = '<p>Checking the journey…</p>';
+  try {
+    for (const [i, step] of journey.steps.entries()) {
+      say(`Checking step ${i + 1} of ${journey.steps.length}: ${step.name}…`);
+      await render(ui.journeyFrame, prepare(step.html, step.base));
+      if (run !== state.run) return;
+      step.before = (await auditFrame(ui.journeyFrame, step.html, step.base)).result;
+      if (run !== state.run) return;
+      const fixDoc = new DOMParser().parseFromString(step.html, 'text/html');
+      applyFixes(fixDoc, step.before.issues);
+      step.fixedHtml = serialize(fixDoc);
+    }
+  } catch (err) {
+    if (run !== state.run) return;
+    ui.journey.removeAttribute('aria-busy');
+    ui.journey.hidden = true;
+    fail(`Pahunch couldn't check this journey: ${(err && err.message) || err}.`);
+    return;
+  }
+  ui.journey.removeAttribute('aria-busy');
+  renderJourney();
+  const map = journeyMap(journey.steps.map(s => ({ name: s.name, result: s.before })));
+  say(`Checked ${plural(journey.steps.length, 'step')}. ${finishLine(map)}`);
+  ui.journeyTitle.focus();
+}
+
+async function fixJourney() {
+  if (journey.fixed || !journey.steps.length) return;
+  const run = state.run;
+  const btn = $('#journey-fix');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Fixing…';
+  }
+  try {
+    for (const [i, step] of journey.steps.entries()) {
+      say(`Fixing step ${i + 1} of ${journey.steps.length} and checking it again…`);
+      await render(ui.journeyFrame, prepare(step.fixedHtml, step.base));
+      if (run !== state.run) return;
+      step.after = (await auditFrame(ui.journeyFrame, step.fixedHtml, step.base)).result;
+    }
+  } catch (err) {
+    if (run !== state.run) return;
+    fail(`Auto-fix couldn't finish: ${(err && err.message) || err}.`);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Fix the whole journey';
+    }
+    return;
+  }
+  if (run !== state.run) return;
+  journey.fixed = true;
+  renderJourney();
+  const after = journeyMap(journey.steps.map(s => ({ name: s.name, result: s.after })));
+  say(`Auto-fix done. ${finishLine(after)}`);
+  const next = $('#journey-report');
+  if (next) next.focus();
+}
+
+const stopText = g => (g.stoppedAt < 0 ? 'Finishes' : `Stopped at step ${g.stoppedAt + 1}`);
+
+function renderJourney() {
+  const before = journeyMap(journey.steps.map(s => ({ name: s.name, result: s.before })));
+  const after = journey.fixed ? journeyMap(journey.steps.map(s => ({ name: s.name, result: s.after }))) : null;
+  const head = journey.steps.map((s, i) => {
+    const b = before.steps[i];
+    const a = after && after.steps[i];
+    const cls = b.empty ? '' : (GRADE_CLASS[b.grade] || '');
+    const score = b.empty ? 'Nothing to check' : `${b.score}, ${b.grade}${a ? ` → ${a.score}, ${a.grade}` : ''}`;
+    return `<th scope="col"><button type="button" class="j-step" data-step="${i}"${journey.open === i ? ' aria-current="true"' : ''}><span class="j-n">Step ${i + 1}</span> ${esc(s.name)}</button><span class="j-score ${cls}">${esc(score)}</span></th>`;
+  }).join('');
+  const rows = before.groups.map((g, gi) => {
+    const cells = journey.steps.map((s, i) => {
+      if (g.stoppedAt === i) return `<td class="j-stop"><span class="j-mark" aria-hidden="true">✕</span> <strong>Stopped</strong> <span class="j-why">${esc(g.by)}</span></td>`;
+      if (g.stoppedAt >= 0 && i > g.stoppedAt) return '<td class="j-none">Never gets here</td>';
+      return '<td class="j-ok"><span class="j-mark" aria-hidden="true">✓</span> Gets through</td>';
+    }).join('');
+    const ag = after && after.groups[gi];
+    return `<tr><th scope="row">${esc(g.label)}</th>${cells}<td class="j-result ${g.stoppedAt < 0 ? 'ok' : 'stop'}">${stopText(g)}${ag ? `<span class="j-after ${ag.stoppedAt < 0 ? 'ok' : 'stop'}">After auto-fix: ${stopText(ag)}</span>` : ''}</td></tr>`;
+  }).join('');
+  const empty = before.steps.filter(s => s.empty).length;
+  ui.journeyBody.innerHTML = `
+    <p class="j-sum"><strong>${esc(finishLine(before))}</strong>${after ? ` <strong>After auto-fix: ${after.finish} of ${after.groups.length}.</strong>` : ''} One blocked step stops the whole journey, however good the other steps are.</p>
+    ${empty ? `<p class="note">${plural(empty, 'step')} had nothing to check: ${empty === 1 ? 'it probably builds' : 'they probably build'} itself with JavaScript, which Pahunch never runs.</p>` : ''}
+    <div class="j-wrap" role="region" aria-labelledby="journey-title" tabindex="0">
+      <table class="j-map">
+        <caption class="visually-hidden">Where each group of people gets stopped, step by step</caption>
+        <thead><tr><th scope="col">People</th>${head}<th scope="col">Whole journey</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <p class="hint">Open a step to see its issues, hear it with a screen reader, let AI name its images, icons and form fields, and download its fixed page.</p>
+    <div class="actions">
+      ${after ? '' : '<button type="button" class="btn primary" id="journey-fix">Fix the whole journey</button>'}
+      <button type="button" class="btn${after ? ' primary' : ''}" id="journey-report">Download journey report</button>
+    </div>`;
+}
+
+async function openJourneyStep(i) {
+  const step = journey.steps[i];
+  if (!step) return;
+  journey.open = i;
+  renderJourney();
+  await check({ html: step.html, label: `Step ${i + 1} of ${journey.steps.length}: ${step.name}`, name: `${journey.name}-step-${i + 1}`, base: step.base, fromJourney: true });
+}
+
+function journeyMarkdown() {
+  const before = journeyMap(journey.steps.map(s => ({ name: s.name, result: s.before })));
+  const after = journey.fixed ? journeyMap(journey.steps.map(s => ({ name: s.name, result: s.after }))) : null;
+  const lines = ['# Pahunch journey report', '', `${journey.label}. Checked ${new Date().toISOString().slice(0, 10)}.`, '',
+    `**${finishLine(before)}**${after ? ` After auto-fix: ${after.finish} of ${after.groups.length}.` : ''}`, '',
+    '| Step | Score | Blockers |' + (after ? ' After auto-fix |' : ''), '|---|---|---|' + (after ? '---|' : '')];
+  before.steps.forEach((s, i) => {
+    const a = after && after.steps[i];
+    lines.push(`| ${i + 1}. ${s.name} | ${s.empty ? 'Nothing to check' : `${s.score}, ${s.grade}`} | ${s.blockers} |${a ? ` ${a.score}, ${a.grade} |` : ''}`);
+  });
+  lines.push('', '## Who gets stopped where', '');
+  for (const g of before.groups) {
+    lines.push(g.stoppedAt < 0 ? `- **${g.label}:** can finish.` : `- **${g.label}:** stopped at step ${g.stoppedAt + 1} (${before.steps[g.stoppedAt].name}): ${g.by}.`);
+  }
+  lines.push('', 'Automated checks can\'t find everything: test the journey with disabled people too.', '');
+  return lines.join('\n');
+}
+
+async function runJourney(key, btn, { fix = false } = {}) {
+  const j = JOURNEYS[key];
+  if (!j) return;
+  if (btn) btn.setAttribute('aria-busy', 'true');
+  try {
+    const pages = await Promise.all(j.steps.map(async ([file, name]) => {
+      const url = new URL(`samples/journey/${file}.html`, APP_URL).href;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`the server answered ${res.status}`);
+      return { name, html: await res.text(), base: url };
+    }));
+    await checkJourney({ label: j.label, name: key, pages });
+    if (fix && journey.name === key && !ui.journey.hidden) await fixJourney();
+  } catch (err) {
+    fail(`Couldn't load the journey: ${(err && err.message) || err}.`);
+  } finally {
+    if (btn) btn.removeAttribute('aria-busy');
+  }
 }
 
 /* ---------- AI naming ---------- */
@@ -865,7 +1048,16 @@ async function runSample(name, btn, { fix = false, tab = '' } = {}) {
 }
 
 function wire() {
-  for (const btn of $$('.sample')) btn.addEventListener('click', () => runSample(btn.dataset.sample, btn));
+  for (const btn of $$('.sample[data-sample]')) btn.addEventListener('click', () => runSample(btn.dataset.sample, btn));
+  for (const btn of $$('.sample[data-journey]')) btn.addEventListener('click', () => runJourney(btn.dataset.journey, btn));
+
+  ui.journeyBody.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.id === 'journey-fix') fixJourney();
+    else if (t.id === 'journey-report') download(`${journey.name}-journey-report.md`, journeyMarkdown(), 'text/markdown');
+    else if (t.dataset.step) openJourneyStep(Number(t.dataset.step));
+  });
 
   ui.urlForm.addEventListener('submit', e => {
     e.preventDefault();
@@ -884,13 +1076,26 @@ function wire() {
   });
 
   ui.file.addEventListener('change', async () => {
-    const f = ui.file.files[0];
-    if (!f) return;
+    const files = [...ui.file.files];
+    if (!files.length) return;
     ui.file.value = '';
-    if (f.size > 5e6) {
-      fail('That file is over 5 MB. Pahunch checks one HTML page at a time.');
+    if (files.some(f => f.size > 5e6)) {
+      fail('A file is over 5 MB. Pahunch checks HTML pages of up to 5 MB each.');
       return;
     }
+    if (files.length > JOURNEY_MAX) {
+      fail(`Choose up to ${JOURNEY_MAX} pages for a journey.`);
+      return;
+    }
+    // Several files are checked as one journey, in the order of their names: name them
+    // 1-mobile.html, 2-details.html and so on.
+    if (files.length > 1) {
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      const pages = await Promise.all(files.map(async f => ({ name: f.name, html: await f.text(), base: '' })));
+      checkJourney({ label: `Your journey: ${plural(files.length, 'page')}, in name order`, name: 'journey', pages });
+      return;
+    }
+    const f = files[0];
     check({ html: await f.text(), label: f.name, name: f.name.replace(/\.[^.]+$/, '') });
   });
 
@@ -995,6 +1200,11 @@ listenForBookmarklet();
 // Links such as #sample=bank-kyc open straight into a sample's results. Add +fix to apply
 // auto-fix too, and +listen or +page to open that tab: #sample=card-otp+fix+listen.
 function openDeepLink() {
+  const jm = /^#journey=([\w-]+)(\+fix)?$/.exec(location.hash);
+  if (jm && JOURNEYS[jm[1]]) {
+    runJourney(jm[1], $(`.sample[data-journey="${jm[1]}"]`), { fix: Boolean(jm[2]) });
+    return;
+  }
   const m = /^#sample=([\w-]+)((?:\+(?:fix|listen|page|issues))*)$/.exec(location.hash);
   if (!m) return;
   const flags = m[2].split('+').filter(Boolean);

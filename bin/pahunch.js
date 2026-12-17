@@ -5,6 +5,7 @@ import { relative, resolve } from 'node:path';
 import { auditHtml, fixHtml } from '../lib/node.js';
 import { IMPACTS } from '../web/js/engine/audit.js';
 import { WHO } from '../web/js/engine/refs.js';
+import { journeyMap, journeyText } from '../web/js/engine/journey.js';
 import { loadPage } from './load.js';
 import { elementText, toSarif } from './sarif.js';
 import { summaryMarkdown } from './summary.js';
@@ -18,6 +19,9 @@ Options:
   --fail-on=LEVEL    Exit with code 1 when an issue at LEVEL or worse is found, or any
                      blocker: critical, serious (the default), moderate, minor or none.
   --fix              Also write an auto-fixed copy of each file, as NAME.fixed.html.
+  --journey          Treat the pages as the steps of one journey, in the order given, and
+                     show which step stops each group of disabled people, before and after
+                     auto-fix. One blocked step stops the whole journey.
   --sarif=FILE       Also write the results as a SARIF 2.1.0 log to FILE, for GitHub's code
                      scanning and Security tab.
   --summary=FILE     Also add a short Markdown summary of the run to FILE, which is how the
@@ -28,13 +32,14 @@ The colour-contrast and tap-target checks need a real browser, so they only run 
 the website: https://ashish000011.github.io/rack-it-up-2026/`;
 
 const args = process.argv.slice(2);
-const opts = { json: false, failOn: 'serious', fix: false, sarif: '', summary: '', targets: [] };
+const opts = { json: false, failOn: 'serious', fix: false, journey: false, sarif: '', summary: '', targets: [] };
 for (const a of args) {
   if (a === '-h' || a === '--help') {
     console.log(HELP);
     process.exit(0);
   } else if (a === '--json') opts.json = true;
   else if (a === '--fix') opts.fix = true;
+  else if (a === '--journey') opts.journey = true;
   else if (a.startsWith('--fail-on=')) opts.failOn = a.slice('--fail-on='.length);
   else if (a.startsWith('--sarif=')) opts.sarif = a.slice('--sarif='.length);
   else if (a.startsWith('--summary=')) opts.summary = a.slice('--summary='.length);
@@ -65,6 +70,7 @@ let errors = 0;
 let writeFailed = false;
 const report = [];
 const pages = [];
+const steps = [];
 for (const target of opts.targets) {
   let page;
   try {
@@ -75,6 +81,7 @@ for (const target of opts.targets) {
     continue;
   }
   const r = await auditHtml(page.html, page.url ? { url: page.url } : {});
+  if (opts.journey) steps.push({ name: page.url || relativeUri(target), result: r, html: page.html, url: page.url });
   const failing = r.issues.filter(i => i.blocks || (worstAllowed >= 0 && IMPACTS.indexOf(i.impact) <= worstAllowed));
   if (failing.length && opts.failOn !== 'none') failed = true;
 
@@ -123,7 +130,19 @@ for (const target of opts.targets) {
   if (fixedPath) console.log(`  Wrote an auto-fixed copy to ${fixedPath}`);
 }
 
-if (opts.json) console.log(JSON.stringify(report.length === 1 ? report[0] : report, null, 2));
+// A journey: the same pages again after auto-fix, so the map can show both.
+let journey = null;
+if (opts.journey && steps.length) {
+  const after = [];
+  for (const st of steps) {
+    const { html } = fixHtml(st.html, st.result.issues);
+    after.push({ name: st.name, result: await auditHtml(html, st.url ? { url: st.url } : {}) });
+  }
+  journey = { before: journeyMap(steps), after: journeyMap(after) };
+  if (!opts.json) console.log(`\n${journeyText(journey.before, journey.after)}`);
+}
+
+if (opts.json) console.log(JSON.stringify(journey ? { pages: report, journey } : (report.length === 1 ? report[0] : report), null, 2));
 else console.log(`\nChecked ${opts.targets.length - errors} page${opts.targets.length - errors === 1 ? '' : 's'}.${failed ? ` Failing: issues at "${opts.failOn}" or worse, or blockers.` : ''}`);
 
 // The reports are written whether or not the check failed, so a failing run still leaves a
