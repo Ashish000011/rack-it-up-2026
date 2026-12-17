@@ -1,6 +1,6 @@
 // Record the demo video: headless Chrome plays the live site, timed to docs/demo-video-script.md,
 // with a visible pointer. The DevTools screencast captures 1920x1080 frames and ffmpeg makes the MP4.
-// Waits for the AI and for a real page are cut to about two seconds. The two Listen lines are
+// Waits for the AI are cut to about two seconds. The two Listen lines are
 // voiced with this PC's Windows voices (TTS_JSON from .local/video/tts.ps1), where they play.
 // The voiceover is added afterwards.
 //   node scripts/record-demo.js   ->   .local/video/pahunch-demo.mp4, cues.md, spoken.json
@@ -23,11 +23,12 @@ const CHROME = [
 ].find(p => p && existsSync(p));
 // Where each part of the script starts, in seconds of video.
 const PARTS = [
-  ['Intro', 0], ['A KYC page, scored', 18], ['One barrier, explained', 38], ['What a screen-reader user hears', 56],
-  ['Fix it in one click, with AI', 70], ['AI reads Hindi inside an image', 98], ['A real page', 116],
-  ['Pages invented by Adaption', 136], ['Close', 158],
+  ['Intro', 0], ['On real pages', 17], ['A KYC page, scored', 31], ['Get it fixed', 47],
+  ['What a screen-reader user hears', 62], ['See it as', 74], ['Fix it in one click, with AI', 82],
+  ['AI labels form fields', 99], ['The whole journey', 115], ['Five test sets invented by Adaption', 139],
+  ['For developers, and close', 157],
 ];
-const END = 172;
+const END = 176;
 
 // Runs in the page before its own scripts: a pointer, highlights, smooth scrolling, a caption, and
 // speech that only pretends to play (the real voices are mixed into the video afterwards).
@@ -181,7 +182,7 @@ async function waitCut(js, timeout = 60) {
   const a = now();
   const ok = await waitFor(js, timeout);
   const b = now();
-  if (b - a > 2.6) cuts.push([a + 1.6, b - 0.6]);
+  if (b - a > 1.6) cuts.push([a + 0.9, b - 0.4]);
   if (!ok) throw new Error(`never happened: ${js}`);
 }
 async function holdUntil(sec) {
@@ -268,124 +269,152 @@ try {
   await sleep(3000);
   await point(3500, "document.querySelector('.hero-word')");
   await sleep(2500);
-  await point(3500, "document.querySelector('#hero-title')");
-  await pick("document.querySelector('.hero-cta a[href=\"#sample=bank-kyc\"]')");
-  const cta = await box();
-  await moveTo(Math.round(cta.x + cta.w / 2), Math.round(cta.y + cta.h / 2));
-  await holdUntil(16.5);
+  await point(4000, "document.querySelector('#hero-title')");
+  await holdUntil(16.3);
   await ev('window.__caption()');
 
-  // 0:18 A KYC page, scored
+  // 0:17 On real pages: the totals from 45 real bank, payment and government front pages.
   await part(1);
+  await pick("document.querySelector('#real-pages')");
+  await scrollTo(0.04, 1800);
+  await sleep(800);
+  await point(5200, "document.querySelector('.real-stats')");
+  await point(4500, "document.querySelector('.real-table')");
+
+  // 0:31 A KYC page, scored, and one barrier explained
+  await part(2);
+  await ev('window.__scrollTo(0, 1000)');
+  await sleep(1100);
   await click("document.querySelector('.hero-cta a[href=\"#sample=bank-kyc\"]')");
   await waitCut(ready, 30);
-  await sleep(500);
+  await sleep(200);
   await pick("document.querySelector('#results')");
-  await scrollTo(0.02, 1100);
-  await sleep(2500);
-  await point(4500, "document.querySelector('.score-main')");
-  await point(6000, "document.querySelector('.who')");
-
-  // 0:38 One barrier, explained
-  await part(2);
+  await scrollTo(0.02, 800);
+  await point(2100, "document.querySelector('.score-main')");
+  await point(2100, "document.querySelector('.who')");
   await pick(toggle('blink'));
-  await scrollTo(0.18, 1000);
+  await scrollTo(0.18, 700);
   await click(toggle('blink'));
-  await sleep(1200);
-  await click(`${card('blink')}.querySelector('.show-on-page')`);
-  await sleep(3500);
+  await sleep(400);
   await pick(`[...${card('blink')}.querySelectorAll('h4')].find(h => h.textContent.includes('How to fix'))`);
-  await scrollTo(0.2, 1400);
-  await sleep(1500);
-  await point(4500, `[...${card('blink')}.querySelectorAll('.refs li')].find(li => /Supreme Court|Pragya/.test(li.textContent)) || ${card('blink')}.querySelector('.refs')`);
+  await scrollTo(0.2, 800);
+  await point(2300, `[...${card('blink')}.querySelectorAll('.refs li')].find(li => /Supreme Court|Pragya/.test(li.textContent)) || ${card('blink')}.querySelector('.refs')`);
 
-  // 0:56 What a screen-reader user hears
+  // 0:47 Get it fixed: the complaint letter, then the same letter in Hindi.
   await part(3);
+  await pick("document.querySelector('#letter-box summary')");
+  await scrollTo(0.12, 1200);
+  await click("document.querySelector('#letter-box summary')");
+  await sleep(900);
+  await pick("document.querySelector('#letter-text')");
+  await scrollTo(0.08, 1000);
+  await point(2000, "document.querySelector('#letter-text')");
+  await ev("(() => { const t = document.querySelector('#letter-text'); const a = t.scrollTop, b = Math.min(t.scrollHeight - t.clientHeight, 520), t0 = performance.now(); const step = n => { const k = Math.min(1, (n - t0) / 1800); t.scrollTop = a + (b - a) * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); })()");
+  await sleep(2600);
+  await click("document.querySelector('input[name=\"letter-lang\"][value=\"hi\"]')");
+  await sleep(400);
+  await point(2500, "document.querySelector('#letter-text')");
+
+  // 1:02 What a screen-reader user hears
+  await part(4);
   await pick("document.querySelector('.tabs') || document.querySelector('#tab-listen')");
   await scrollTo(0.04, 900);
   await click("document.querySelector('#tab-listen')");
   await waitFor("document.querySelector('.transcript li')", 10);
-  await sleep(700);
+  await sleep(500);
   const field = "[...document.querySelectorAll('.transcript li.has-problem')].find(li => /edit text|edit box|blank/i.test(li.querySelector('.t-say').textContent))";
   const hindi = "[...document.querySelectorAll('.transcript li.has-problem')].find(li => li.querySelector('.t-say [lang=\"hi\"]'))";
   await pick(field);
   await scrollTo(0.4, 700);
   await click(`${field}.querySelector('.t-play')`);
   await waitFor("!window.speechSynthesis.speaking", 12);
-  await sleep(900);
+  await sleep(600);
   await pick(hindi);
   await scrollTo(0.45, 700);
   await click(`${hindi}.querySelector('.t-play')`);
   await waitFor("!window.speechSynthesis.speaking", 12);
-  await point(3000, hindi);
+  await point(1200, hindi);
 
-  // 1:10 Fix it in one click, with AI
-  await part(4);
-  await pick("document.querySelector('#tab-issues')");
-  await scrollTo(0.3, 800);
-  await click("document.querySelector('#tab-issues')");
-  await sleep(400);
-  await pick("document.querySelector('#scorecard')");
-  await scrollTo(0.02, 1000);
-  if (await ev("!!document.querySelector('#ai-on') && !document.querySelector('#ai-on').checked")) await click("document.querySelector('#ai-on')");
-  await point(3000, "document.querySelector('.ai-choice')");
-  await click("document.querySelector('#fix-btn')");
-  await waitCut("document.querySelector('.after-score') && !document.querySelector('[aria-busy=\"true\"]')", 60);
-  await sleep(800);
-  await pick("document.querySelector('.after-score')");
-  await scrollTo(0.05, 900);
-  await point(3200, "document.querySelector('.after-score .pair')");
-  await point(3500, "document.querySelector('.ai-sum')");
-  await pick(toggle('Buttons have no name'));
-  await scrollTo(0.15, 1000);
-  await click(toggle('Buttons have no name'));
-  await sleep(900);
-  await pick(`${card('Buttons have no name')}.querySelector('.ai-made')`);
-  await scrollTo(0.5, 1000);
-  await point(3200, `[...${card('Buttons have no name')}.querySelectorAll('pre.ins')].find(p => /selfie/i.test(p.textContent)) || ${card('Buttons have no name')}.querySelector('pre.ins')`);
-  await point(2000, `${card('Buttons have no name')}.querySelector('.badge.fix-ai')`);
-
-  // 1:38 AI reads Hindi inside an image
+  // 1:14 See it as: the preview blurred for low vision, then as someone green-blind sees it.
   await part(5);
-  await pick("document.querySelector('.sample[data-sample=\"gov-scholarship\"]')");
-  await scrollTo(0.35, 1000);
-  await click("document.querySelector('.sample[data-sample=\"gov-scholarship\"]')");
-  await waitCut(`${ready} && /scholarship/i.test(document.querySelector('#results-source').textContent)`, 30);
+  const seeAs = async v => {
+    await click("document.querySelector('#see-as')");
+    await ev(`(() => { const s = document.querySelector('#see-as'); s.value = '${v}'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  };
+  await pick("document.querySelector('#see-as')");
+  await scrollTo(0.1, 800);
+  await seeAs('lowvision');
+  await sleep(2000);
+  await seeAs('deuteranopia');
+  await sleep(2000);
+  await seeAs('');
+  await sleep(200);
+
+  // 1:22 Fix it in one click, with AI
+  await part(6);
+  await pick("document.querySelector('#tab-issues')");
+  await scrollTo(0.3, 500);
+  await click("document.querySelector('#tab-issues')");
+  await sleep(150);
   await pick("document.querySelector('#scorecard')");
-  await scrollTo(0.02, 1000);
+  await scrollTo(0.02, 700);
   if (await ev("!!document.querySelector('#ai-on') && !document.querySelector('#ai-on').checked")) await click("document.querySelector('#ai-on')");
+  await point(1300, "document.querySelector('.ai-choice')");
   await click("document.querySelector('#fix-btn')");
   await waitCut("document.querySelector('.after-score') && !document.querySelector('[aria-busy=\"true\"]')", 60);
-  await sleep(600);
-  await pick(toggle('Image buttons have no text alternative'));
-  await scrollTo(0.15, 1000);
-  await click(toggle('Image buttons have no text alternative'));
-  await sleep(900);
-  const hindiAlt = `[...${card('Image buttons have no text alternative')}.querySelectorAll('pre.ins')].find(p => /[\\u0900-\\u097F]/.test(p.textContent))`;
-  await pick(hindiAlt);
-  await scrollTo(0.45, 1000);
-  await point(4500, hindiAlt);
-
-  // 1:56 A real page
-  await part(6);
-  await pick("document.querySelector('#url-form')");
-  await scrollTo(0.3, 1300);
-  await click("document.querySelector('#url-input')");
-  await type('scholarships.gov.in');
+  await sleep(300);
+  await pick("document.querySelector('.after-score')");
+  await scrollTo(0.05, 700);
+  await point(2300, "document.querySelector('.after-score .pair')");
+  await pick(toggle('Buttons have no name'));
+  await scrollTo(0.15, 700);
+  await click(toggle('Buttons have no name'));
   await sleep(400);
-  await click("document.querySelector('#url-check')");
-  await waitCut(`${ready} && /scholarships\\.gov\\.in/i.test(document.querySelector('#results-source').textContent)`, 45);
-  await sleep(600);
-  await pick("document.querySelector('#results')");
-  await scrollTo(0.02, 1100);
-  await sleep(3000);
-  await pick("document.querySelector('.issue-list')");
-  await scrollTo(0.2, 1800);
-  await sleep(2500);
-  await ev('window.__scrollTo(scrollY + 380, 1600)');
+  await pick(`${card('Buttons have no name')}.querySelector('.ai-made')`);
+  await scrollTo(0.5, 700);
+  await point(2600, `[...${card('Buttons have no name')}.querySelectorAll('pre.ins')].find(p => /selfie/i.test(p.textContent)) || ${card('Buttons have no name')}.querySelector('pre.ins')`);
 
-  // 2:16 Pages invented by Adaption: row 17 every time, picked through the button's own random choice.
+  // 1:39 AI labels form fields: the Hindi form, already fixed, and the date-of-birth day box.
   await part(7);
+  await ev("location.hash = '#sample=gov-scholarship+fix'");
+  await waitCut("document.querySelector('.after-score') && !document.querySelector('[aria-busy=\"true\"]') && /scholarship/i.test(document.querySelector('#results-source').textContent)", 60);
+  await sleep(500);
+  const dayBox = "[...document.querySelectorAll('.ai-made')].find(e => e.parentElement.textContent.includes('dob_d'))";
+  const dayCard = `${dayBox}.closest('.issue')`;
+  await pick(`${dayCard}.querySelector('.issue-toggle')`);
+  await scrollTo(0.15, 1000);
+  if (await ev(`${dayCard}.querySelector('.issue-toggle').getAttribute('aria-expanded') !== 'true'`)) await click(`${dayCard}.querySelector('.issue-toggle')`);
+  await sleep(700);
+  await pick(`${dayBox}.parentElement`);
+  await scrollTo(0.42, 1100);
+  await point(4200, `${dayBox}.parentElement.querySelector('pre.ins') || ${dayBox}.parentElement`);
+  await point(3200, dayBox);
+
+  // 1:55 The whole journey: four steps, who is stopped where, then the whole journey fixed.
+  await part(8);
+  await pick("document.querySelector('.sample-journey')");
+  await scrollTo(0.35, 1300);
+  await click("document.querySelector('.sample-journey')");
+  await waitCut("document.querySelector('#journey:not([hidden]) .j-map') && !document.querySelector('[aria-busy=\"true\"]')", 60);
+  await sleep(500);
+  await pick("document.querySelector('#journey')");
+  await scrollTo(0.0, 1100);
+  await point(2400, "document.querySelector('.j-sum')");
+  await point(1700, "document.querySelectorAll('.j-map td.j-stop')[0]");
+  await point(1700, "[...document.querySelectorAll('.j-map td.j-stop')].find(td => td.cellIndex === 2)");
+  await point(1700, "[...document.querySelectorAll('.j-map td.j-stop')].find(td => td.cellIndex === 3)");
+  await pick("document.querySelector('#journey-fix')");
+  await scrollTo(0.6, 900);
+  await click("document.querySelector('#journey-fix')");
+  await waitCut("document.querySelector('.j-after') && !document.querySelector('#journey-fix')", 90);
+  await sleep(400);
+  await pick("document.querySelector('#journey')");
+  await scrollTo(0.0, 900);
+  await point(3000, "document.querySelector('.j-sum')");
+  await point(2500, "document.querySelector('.j-after')");
+
+  // 2:19 Five test sets invented by Adaption: row 17 every time, picked through the button's own random choice.
+  await part(9);
   await pick("document.querySelector('.sample-adaption')");
   await scrollTo(0.35, 1300);
   await ev(`fetch(new URL('samples/adaption-pages.json', location.href)).then(r => r.json()).then(d => {
@@ -396,19 +425,21 @@ try {
   })`);
   await click("document.querySelector('.sample-adaption')");
   await waitCut(`${ready} && document.querySelector('.adaption-note')`, 30);
-  await sleep(500);
+  await sleep(400);
   await pick("document.querySelector('#results')");
   await scrollTo(0.02, 1100);
-  await sleep(1500);
-  await point(10000, "document.querySelector('.adaption-note')");
-  await point(3500, "document.querySelector('.score-main')");
+  await sleep(1000);
+  await point(8000, "document.querySelector('.adaption-note')");
+  await point(2500, "document.querySelector('.score-main')");
 
-  // 2:38 Close
-  await part(8);
+  // 2:37 For developers, and close
+  await part(10);
   await pick("document.querySelector('#developers')");
   await scrollTo(0.08, 2200);
-  await sleep(1000);
-  await point(3500, "document.querySelector('#developers h2') || document.querySelector('#developers')");
+  await sleep(800);
+  await point(2500, "document.querySelector('#developers h2') || document.querySelector('#developers')");
+  await point(3500, "[...document.querySelectorAll('#developers article')].find(a => /GitHub Action/.test(a.textContent))");
+  await point(3000, "[...document.querySelectorAll('#developers article')].find(a => /MCP|coding assistant/i.test(a.textContent)) || document.querySelector('#developers')");
   await ev('window.__scrollTo(0, 2200)');
   await sleep(2300);
   await ev("window.__caption('Try it: ashish000011.github.io/rack-it-up-2026')");
