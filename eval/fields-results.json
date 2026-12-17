@@ -1,0 +1,2460 @@
+{
+  "dataset": "eval/adaption/indian_form_field_labels.jsonl",
+  "set": "dev",
+  "total": 200,
+  "kept": 78,
+  "dropped": [
+    {
+      "row": 15,
+      "label": "",
+      "why": "not a field with page, words around it and a tag"
+    },
+    {
+      "row": 17,
+      "label": "Physical Copy",
+      "why": "A checkbox: its name is the option next to it, which the AI is not asked to write."
+    },
+    {
+      "row": 19,
+      "label": "Street",
+      "why": "Unclear: the words before the box say House No, but its placeholder says Street."
+    },
+    {
+      "row": 29,
+      "label": "आवेदक क ा न ाम",
+      "why": "The label is garbled: the Hindi has stray spaces inside its words."
+    },
+    {
+      "row": 49,
+      "label": "वीपीए आईड",
+      "why": "The label is cut short: \"आईडी\" is missing its last letter."
+    },
+    {
+      "row": 59,
+      "label": "मालमत्त कमांक",
+      "why": "The label is misspelt: the Marathi should read \"मालमत्ता क्रमांक\"."
+    },
+    {
+      "row": 67,
+      "label": "",
+      "why": "not a field with page, words around it and a tag"
+    },
+    {
+      "row": 77,
+      "label": "N",
+      "why": "A radio button: its name is the option next to it, which the AI is not asked to write."
+    },
+    {
+      "row": 81,
+      "label": ">50",
+      "why": "A radio button: its name is the option next to it, which the AI is not asked to write."
+    },
+    {
+      "row": 91,
+      "label": "MM",
+      "why": "The label given is the placeholder \"MM\"; the words around the box say Expiry Month."
+    },
+    {
+      "row": 97,
+      "label": "",
+      "why": "not a field with page, words around it and a tag"
+    },
+    {
+      "row": 101,
+      "label": "I wish to nominate",
+      "why": "A radio button: its name is the option next to it, which the AI is not asked to write."
+    },
+    {
+      "row": 133,
+      "label": "",
+      "why": "not a field with page, words around it and a tag"
+    },
+    {
+      "row": 147,
+      "label": "Upload Marksheet",
+      "why": "A file upload, not a text box, list or text area."
+    },
+    {
+      "row": 149,
+      "label": "प्रवस वर्ग",
+      "why": "The label is misspelt: the Marathi should read \"प्रवास वर्ग\"."
+    },
+    {
+      "row": 163,
+      "label": "Indian",
+      "why": "A radio button: its name is the option next to it, which the AI is not asked to write."
+    },
+    {
+      "row": 165,
+      "label": "Email",
+      "why": "The label given (Email) follows the code of the field, but the words around it ask for a UPI ID (VPA)."
+    },
+    {
+      "row": 173,
+      "label": "",
+      "why": "not a field with page, words around it and a tag"
+    },
+    {
+      "row": 175,
+      "label": "Select Year",
+      "why": "The label given is the first option of the list (\"Select Year\"); the words before it say Assessment Year."
+    },
+    {
+      "row": 177,
+      "label": "Others",
+      "why": "Unclear: the box could be the proof-of-address code or the \"please specify\" box for Others."
+    },
+    {
+      "row": 181,
+      "label": "",
+      "why": "not a field with page, words around it and a tag"
+    },
+    {
+      "row": 183,
+      "label": "",
+      "why": "not a field with page, words around it and a tag"
+    }
+  ],
+  "rows": [
+    {
+      "id": "field-001",
+      "n": 1,
+      "lang": "gu",
+      "tag": "input",
+      "label": "જીએસટી નંબર",
+      "autofix": "Gst in",
+      "answer": "જીએસટી નંબર",
+      "ai": "જીએસટી નંબર",
+      "turnedDown": false,
+      "reason": "",
+      "app": "જીએસટી નંબર",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-003",
+      "n": 3,
+      "lang": "en",
+      "tag": "input",
+      "label": "Company PAN",
+      "autofix": "Comp pan",
+      "answer": "Company PAN",
+      "ai": "Company PAN",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Company PAN",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-005",
+      "n": 5,
+      "lang": "en",
+      "tag": "select",
+      "label": "Assessment Year",
+      "autofix": "Ay select",
+      "answer": "Assessment Year",
+      "ai": "Assessment Year",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Assessment Year",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-007",
+      "n": 7,
+      "lang": "en",
+      "tag": "input",
+      "label": "Monthly Pension Amount",
+      "autofix": "Pen amt",
+      "answer": "Monthly Pension Amount",
+      "ai": "Monthly Pension Amount",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Monthly Pension Amount",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-009",
+      "n": 9,
+      "lang": "en",
+      "tag": "input",
+      "label": "Occupation Type",
+      "autofix": "Occ type",
+      "answer": "Occupation Type",
+      "ai": "Occupation Type",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Occupation Type",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-011",
+      "n": 11,
+      "lang": "bn",
+      "tag": "select",
+      "label": "বিভাগ",
+      "autofix": "Doc category",
+      "answer": "বিভাগ",
+      "ai": "বিভাগ",
+      "turnedDown": false,
+      "reason": "",
+      "app": "বিভাগ",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-013",
+      "n": 13,
+      "lang": "en",
+      "tag": "input",
+      "label": "Card Number",
+      "autofix": "Card num",
+      "answer": "Card number",
+      "ai": "Card number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Card number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-021",
+      "n": 21,
+      "lang": "en",
+      "tag": "input",
+      "label": "Full Name",
+      "autofix": "Donor name",
+      "answer": "Full name",
+      "ai": "Full name",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Full name",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-023",
+      "n": 23,
+      "lang": "gu",
+      "tag": "input",
+      "label": "ગ્રાહક નંબર",
+      "autofix": "Consumer id",
+      "answer": "ગ્રાહક નંબર",
+      "ai": "ગ્રાહક નંબર",
+      "turnedDown": false,
+      "reason": "",
+      "app": "ગ્રાહક નંબર",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-025",
+      "n": 25,
+      "lang": "en",
+      "tag": "input",
+      "label": "Company Legal Name",
+      "autofix": "Comp legal",
+      "answer": "Company Legal Name",
+      "ai": "Company Legal Name",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Company Legal Name",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-027",
+      "n": 27,
+      "lang": "en",
+      "tag": "input",
+      "label": "Monthly household income",
+      "autofix": "Monthly income",
+      "answer": "Monthly household income",
+      "ai": "Monthly household income",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Monthly household income",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-031",
+      "n": 31,
+      "lang": "en",
+      "tag": "input",
+      "label": "Firm Registration Number",
+      "autofix": "Firm reg num",
+      "answer": "Firm Registration Number",
+      "ai": "Firm Registration Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Firm Registration Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-033",
+      "n": 33,
+      "lang": "en",
+      "tag": "input",
+      "label": "Street Address",
+      "autofix": "Addr l1",
+      "answer": "Street Address",
+      "ai": "Street Address",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Street Address",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-035",
+      "n": 35,
+      "lang": "en",
+      "tag": "select",
+      "label": "Residence Type",
+      "autofix": "Residence type overseas",
+      "answer": "Residence Type",
+      "ai": "Residence Type",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Residence Type",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-037",
+      "n": 37,
+      "lang": "en",
+      "tag": "input",
+      "label": "Mobile number",
+      "autofix": "Mob num",
+      "answer": "Mobile number",
+      "ai": "Mobile number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Mobile number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-039",
+      "n": 39,
+      "lang": "en",
+      "tag": "input",
+      "label": "Username",
+      "autofix": "Usr",
+      "answer": "Username",
+      "ai": "Username",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Username",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-041",
+      "n": 41,
+      "lang": "en",
+      "tag": "select",
+      "label": "Select Bank",
+      "autofix": "MOP TYPE",
+      "answer": "Select Bank",
+      "ai": "Bank",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Bank",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": false,
+          "close": true
+        },
+        "app": {
+          "exact": false,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-043",
+      "n": 43,
+      "lang": "en",
+      "tag": "input",
+      "label": "Street Address Line 1",
+      "autofix": "Addr l1",
+      "answer": "Street Address Line 1",
+      "ai": "Street Address Line 1",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Street Address Line 1",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-045",
+      "n": 45,
+      "lang": "ta",
+      "tag": "input",
+      "label": "கணக்கு எண்",
+      "autofix": "Pension acc",
+      "answer": "கணக்கு எண்",
+      "ai": "கணக்கு எண்",
+      "turnedDown": false,
+      "reason": "",
+      "app": "கணக்கு எண்",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-047",
+      "n": 47,
+      "lang": "en",
+      "tag": "input",
+      "label": "License Number",
+      "autofix": "Dl num",
+      "answer": "License Number",
+      "ai": "License Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "License Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-051",
+      "n": 51,
+      "lang": "en",
+      "tag": "input",
+      "label": "Street Address",
+      "autofix": "Addr line1",
+      "answer": "Street Address",
+      "ai": "Street Address",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Street Address",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-053",
+      "n": 53,
+      "lang": "en",
+      "tag": "select",
+      "label": "Currency",
+      "autofix": "Rfc currency select",
+      "answer": "Currency",
+      "ai": "Currency",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Currency",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-055",
+      "n": 55,
+      "lang": "en",
+      "tag": "input",
+      "label": "City",
+      "autofix": "City res",
+      "answer": "City",
+      "ai": "City",
+      "turnedDown": false,
+      "reason": "",
+      "app": "City",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-057",
+      "n": 57,
+      "lang": "en",
+      "tag": "input",
+      "label": "Street Address",
+      "autofix": "Addr line1",
+      "answer": "Street Address",
+      "ai": "Street Address",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Street Address",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-061",
+      "n": 61,
+      "lang": "en",
+      "tag": "input",
+      "label": "Policy number",
+      "autofix": "Pol no",
+      "answer": "Policy number",
+      "ai": "Policy number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Policy number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-063",
+      "n": 63,
+      "lang": "en",
+      "tag": "input",
+      "label": "Aadhaar Number",
+      "autofix": "Aadhaar val",
+      "answer": "Aadhaar number",
+      "ai": "Aadhaar number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Aadhaar number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-065",
+      "n": 65,
+      "lang": "en",
+      "tag": "input",
+      "label": "Registered mobile number",
+      "autofix": "Applicant mobile",
+      "answer": "Mobile number",
+      "ai": "Mobile number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Mobile number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": false,
+          "close": false
+        },
+        "app": {
+          "exact": false,
+          "close": false
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-069",
+      "n": 69,
+      "lang": "hi",
+      "tag": "input",
+      "label": "मोबाइल नंबर",
+      "autofix": "Mob num",
+      "answer": "मोबाइल नंबर",
+      "ai": "मोबाइल नंबर",
+      "turnedDown": false,
+      "reason": "",
+      "app": "मोबाइल नंबर",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-071",
+      "n": 71,
+      "lang": "en",
+      "tag": "input",
+      "label": "Architect's license number",
+      "autofix": "Arch license id",
+      "answer": "Architect's license number",
+      "ai": "Architect's license number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Architect's license number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-073",
+      "n": 73,
+      "lang": "en",
+      "tag": "textarea",
+      "label": "Purpose of fund transfer",
+      "autofix": "Transfer remarks",
+      "answer": "Purpose of fund transfer",
+      "ai": "Purpose of fund transfer",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Purpose of fund transfer",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-075",
+      "n": 75,
+      "lang": "en",
+      "tag": "input",
+      "label": "Legal name of primary nominee",
+      "autofix": "Nominee full name",
+      "answer": "Nominee full name",
+      "ai": "Nominee full name",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Nominee full name",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": false,
+          "close": false
+        },
+        "app": {
+          "exact": false,
+          "close": false
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-079",
+      "n": 79,
+      "lang": "en",
+      "tag": "input",
+      "label": "PAN Number",
+      "autofix": "Pan id",
+      "answer": "PAN Number",
+      "ai": "PAN Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "PAN Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-083",
+      "n": 83,
+      "lang": "bn",
+      "tag": "input",
+      "label": "যাত্রীর নাম",
+      "autofix": "Pax name",
+      "answer": "যাত্রীর নাম",
+      "ai": "যাত্রীর নাম",
+      "turnedDown": false,
+      "reason": "",
+      "app": "যাত্রীর নাম",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-085",
+      "n": 85,
+      "lang": "en",
+      "tag": "input",
+      "label": "Business registration number",
+      "autofix": "Biz reg num",
+      "answer": "Business registration number",
+      "ai": "Business registration number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Business registration number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-087",
+      "n": 87,
+      "lang": "en",
+      "tag": "select",
+      "label": "Branch",
+      "autofix": "Branch code",
+      "answer": "Branch",
+      "ai": "Branch",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Branch",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-089",
+      "n": 89,
+      "lang": "hi",
+      "tag": "input",
+      "label": "आधार नंबर",
+      "autofix": "Aadhaar num",
+      "answer": "आवेदक का आधार नंबर",
+      "ai": "आवेदक का आधार नंबर",
+      "turnedDown": false,
+      "reason": "",
+      "app": "आवेदक का आधार नंबर",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": false,
+          "close": false
+        },
+        "app": {
+          "exact": false,
+          "close": false
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-093",
+      "n": 93,
+      "lang": "en",
+      "tag": "input",
+      "label": "Applicant ID",
+      "autofix": "App id",
+      "answer": "Applicant ID",
+      "ai": "Applicant ID",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Applicant ID",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-095",
+      "n": 95,
+      "lang": "en",
+      "tag": "input",
+      "label": "User ID",
+      "autofix": "Uid",
+      "answer": "User ID",
+      "ai": "User ID",
+      "turnedDown": false,
+      "reason": "",
+      "app": "User ID",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-099",
+      "n": 99,
+      "lang": "en",
+      "tag": "input",
+      "label": "Username",
+      "autofix": "Uid",
+      "answer": "Username",
+      "ai": "Username",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Username",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-103",
+      "n": 103,
+      "lang": "te",
+      "tag": "input",
+      "label": "మొత్తం",
+      "autofix": "Loan amt",
+      "answer": "మొత్తం",
+      "ai": "మొత్తం",
+      "turnedDown": false,
+      "reason": "",
+      "app": "మొత్తం",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-105",
+      "n": 105,
+      "lang": "or",
+      "tag": "input",
+      "label": "ଋଣ ଖାତା ନମ୍ବର",
+      "autofix": "Mf acc",
+      "answer": "ଋଣ ଖାତା ନମ୍ବର",
+      "ai": "ଋଣ ଖାତା ନମ୍ବର",
+      "turnedDown": false,
+      "reason": "",
+      "app": "ଋଣ ଖାତା ନମ୍ବର",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-107",
+      "n": 107,
+      "lang": "en",
+      "tag": "input",
+      "label": "Consumer Number",
+      "autofix": "Cons num",
+      "answer": "Consumer Number",
+      "ai": "Consumer Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Consumer Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-109",
+      "n": 109,
+      "lang": "en",
+      "tag": "input",
+      "label": "PAN",
+      "autofix": "Pan num",
+      "answer": "PAN",
+      "ai": "PAN",
+      "turnedDown": false,
+      "reason": "",
+      "app": "PAN",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-111",
+      "n": 111,
+      "lang": "en",
+      "tag": "input",
+      "label": "Proposed restoration start date",
+      "autofix": "Proj start dt",
+      "answer": "Restoration start date",
+      "ai": "Restoration start date",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Restoration start date",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": false,
+          "close": true
+        },
+        "app": {
+          "exact": false,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-113",
+      "n": 113,
+      "lang": "or",
+      "tag": "input",
+      "label": "ମୃତ୍ୟୁ ତାରିଖ",
+      "autofix": "Death date",
+      "answer": "ମୃତ୍ୟୁ ତାରିଖ",
+      "ai": "ମୃତ୍ୟୁ ତାରିଖ",
+      "turnedDown": false,
+      "reason": "",
+      "app": "ମୃତ୍ୟୁ ତାରିଖ",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-115",
+      "n": 115,
+      "lang": "en",
+      "tag": "input",
+      "label": "Setback distance",
+      "autofix": "Setback dist",
+      "answer": "Setback distance",
+      "ai": "Setback distance",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Setback distance",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-117",
+      "n": 117,
+      "lang": "en",
+      "tag": "input",
+      "label": "Annual Income",
+      "autofix": "Ann inc 99",
+      "answer": "Annual income",
+      "ai": "Annual income",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Annual income",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-119",
+      "n": 119,
+      "lang": "en",
+      "tag": "input",
+      "label": "Mobile Number",
+      "autofix": "Mob num",
+      "answer": "Mobile Number",
+      "ai": "Mobile Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Mobile Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-121",
+      "n": 121,
+      "lang": "en",
+      "tag": "select",
+      "label": "Type of Guardian",
+      "autofix": "Guardian type",
+      "answer": "Type of Guardian",
+      "ai": "Type of Guardian",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Type of Guardian",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-123",
+      "n": 123,
+      "lang": "en",
+      "tag": "input",
+      "label": "License Number",
+      "autofix": "Lic num",
+      "answer": "License Number",
+      "ai": "License Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "License Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-125",
+      "n": 125,
+      "lang": "en",
+      "tag": "input",
+      "label": "Mobile Number",
+      "autofix": "Mob num",
+      "answer": "Mobile Number",
+      "ai": "Mobile Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Mobile Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-127",
+      "n": 127,
+      "lang": "en",
+      "tag": "input",
+      "label": "Full Name",
+      "autofix": "Cust fullname",
+      "answer": "Full Name",
+      "ai": "Full Name",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Full Name",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-129",
+      "n": 129,
+      "lang": "en",
+      "tag": "input",
+      "label": "Roll Number",
+      "autofix": "Roll no",
+      "answer": "Roll Number",
+      "ai": "Roll Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Roll Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-131",
+      "n": 131,
+      "lang": "pa",
+      "tag": "input",
+      "label": "ਜ਼ਮੀਨ ਦਾ ਆਕਾਰ",
+      "autofix": "Land size",
+      "answer": "ਜ਼ਮੀਨ ਦਾ ਆਕਾਰ",
+      "ai": "ਜ਼ਮੀਨ ਦਾ ਆਕਾਰ",
+      "turnedDown": false,
+      "reason": "",
+      "app": "ਜ਼ਮੀਨ ਦਾ ਆਕਾਰ",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-135",
+      "n": 135,
+      "lang": "en",
+      "tag": "input",
+      "label": "Policy Number",
+      "autofix": "Pol num",
+      "answer": "Policy Number",
+      "ai": "Policy Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Policy Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-137",
+      "n": 137,
+      "lang": "en",
+      "tag": "input",
+      "label": "Monthly contribution amount",
+      "autofix": "Usr cntrb amt",
+      "answer": "Monthly contribution amount",
+      "ai": "Monthly contribution amount",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Monthly contribution amount",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-139",
+      "n": 139,
+      "lang": "en",
+      "tag": "input",
+      "label": "EPIC Number",
+      "autofix": "Epic no",
+      "answer": "EPIC Number",
+      "ai": "EPIC Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "EPIC Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-141",
+      "n": 141,
+      "lang": "ta",
+      "tag": "input",
+      "label": "கணக்கு எண்",
+      "autofix": "Acc no",
+      "answer": "கணக்கு எண்",
+      "ai": "கணக்கு எண்",
+      "turnedDown": false,
+      "reason": "",
+      "app": "கணக்கு எண்",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-143",
+      "n": 143,
+      "lang": "en",
+      "tag": "input",
+      "label": "Cardholder Name",
+      "autofix": "Card holder",
+      "answer": "Cardholder Name",
+      "ai": "Cardholder Name",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Cardholder Name",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-145",
+      "n": 145,
+      "lang": "en",
+      "tag": "select",
+      "label": "Blood Group",
+      "autofix": "Blood grp",
+      "answer": "Blood Group",
+      "ai": "Blood Group",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Blood Group",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-151",
+      "n": 151,
+      "lang": "en",
+      "tag": "select",
+      "label": "Choose Wallet",
+      "autofix": "Describe this field",
+      "answer": "Wallet",
+      "ai": "Wallet",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Wallet",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": false,
+          "close": true
+        },
+        "app": {
+          "exact": false,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-153",
+      "n": 153,
+      "lang": "en",
+      "tag": "input",
+      "label": "Username",
+      "autofix": "Uid",
+      "answer": "Username",
+      "ai": "Username",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Username",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-155",
+      "n": 155,
+      "lang": "en",
+      "tag": "textarea",
+      "label": "Asset Description",
+      "autofix": "Asset desc",
+      "answer": "Asset Description",
+      "ai": "Asset Description",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Asset Description",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-157",
+      "n": 157,
+      "lang": "en",
+      "tag": "textarea",
+      "label": "Primary source of income",
+      "autofix": "Income desc",
+      "answer": "Primary source of income",
+      "ai": "Primary source of income",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Primary source of income",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-159",
+      "n": 159,
+      "lang": "en",
+      "tag": "input",
+      "label": "Permanent residential address",
+      "autofix": "Addr line1",
+      "answer": "Address Line 1",
+      "ai": "Address Line 1",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Address Line 1",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": false,
+          "close": false
+        },
+        "app": {
+          "exact": false,
+          "close": false
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-161",
+      "n": 161,
+      "lang": "en",
+      "tag": "input",
+      "label": "PRAN",
+      "autofix": "Pran id",
+      "answer": "Permanent Retirement Account Number",
+      "ai": "Permanent Retirement Account Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Permanent Retirement Account Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": true
+        },
+        "ai": {
+          "exact": false,
+          "close": false
+        },
+        "app": {
+          "exact": false,
+          "close": false
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-167",
+      "n": 167,
+      "lang": "en",
+      "tag": "input",
+      "label": "Monthly income",
+      "autofix": "Monthly income",
+      "answer": "Monthly income",
+      "ai": "Monthly income",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Monthly income",
+      "s": {
+        "autofix": {
+          "exact": true,
+          "close": true
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-169",
+      "n": 169,
+      "lang": "en",
+      "tag": "input",
+      "label": "Company CIN",
+      "autofix": "Cin no",
+      "answer": "CIN",
+      "ai": "CIN",
+      "turnedDown": false,
+      "reason": "",
+      "app": "CIN",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": false,
+          "close": false
+        },
+        "app": {
+          "exact": false,
+          "close": false
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-171",
+      "n": 171,
+      "lang": "en",
+      "tag": "input",
+      "label": "Total Income from Other Sources",
+      "autofix": "Other inc",
+      "answer": "Total Income from Other Sources",
+      "ai": "Total Income from Other Sources",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Total Income from Other Sources",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-179",
+      "n": 179,
+      "lang": "en",
+      "tag": "textarea",
+      "label": "Address Line 1",
+      "autofix": "Addr line 1",
+      "answer": "Address Line 1",
+      "ai": "Address Line 1",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Address Line 1",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-185",
+      "n": 185,
+      "lang": "hi",
+      "tag": "input",
+      "label": "पेंशन खाता संख्या",
+      "autofix": "Pension acc",
+      "answer": "पेंशन खाता नंबर",
+      "ai": "पेंशन खाता नंबर",
+      "turnedDown": false,
+      "reason": "",
+      "app": "पेंशन खाता नंबर",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": false,
+          "close": true
+        },
+        "app": {
+          "exact": false,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-187",
+      "n": 187,
+      "lang": "en",
+      "tag": "input",
+      "label": "Pensioner Account Number",
+      "autofix": "P acc no",
+      "answer": "Pensioner Account Number",
+      "ai": "Pensioner Account Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Pensioner Account Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-189",
+      "n": 189,
+      "lang": "en",
+      "tag": "select",
+      "label": "Primary Nominee Relationship",
+      "autofix": "Nominee rel",
+      "answer": "Primary Nominee Relationship",
+      "ai": "Primary Nominee Relationship",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Primary Nominee Relationship",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-191",
+      "n": 191,
+      "lang": "en",
+      "tag": "select",
+      "label": "Related Person Type",
+      "autofix": "Rel person type",
+      "answer": "Related Person Type",
+      "ai": "Related Person Type",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Related Person Type",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-193",
+      "n": 193,
+      "lang": "en",
+      "tag": "input",
+      "label": "Annual Income",
+      "autofix": "Ann inc 01",
+      "answer": "Annual income",
+      "ai": "Annual income",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Annual income",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-195",
+      "n": 195,
+      "lang": "ta",
+      "tag": "input",
+      "label": "கோப்பு எண்",
+      "autofix": "File no",
+      "answer": "கோப்பு எண்",
+      "ai": "கோப்பு எண்",
+      "turnedDown": false,
+      "reason": "",
+      "app": "கோப்பு எண்",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-197",
+      "n": 197,
+      "lang": "en",
+      "tag": "input",
+      "label": "Annual Income",
+      "autofix": "Income yearly",
+      "answer": "Annual income",
+      "ai": "Annual income",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Annual income",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    },
+    {
+      "id": "field-199",
+      "n": 199,
+      "lang": "en",
+      "tag": "input",
+      "label": "Policy Number",
+      "autofix": "Pol num",
+      "answer": "Policy Number",
+      "ai": "Policy Number",
+      "turnedDown": false,
+      "reason": "",
+      "app": "Policy Number",
+      "s": {
+        "autofix": {
+          "exact": false,
+          "close": false
+        },
+        "ai": {
+          "exact": true,
+          "close": true
+        },
+        "app": {
+          "exact": true,
+          "close": true
+        }
+      },
+      "script": {
+        "ai": true
+      }
+    }
+  ]
+}
