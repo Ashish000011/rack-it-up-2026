@@ -1,0 +1,278 @@
+{
+  "when": "17 Dec 2026, 12:40 pm IST",
+  "attempted": 45,
+  "fetched": 26,
+  "notFetched": [
+    "upstream_403",
+    "upstream_403",
+    "upstream_403",
+    "upstream_403",
+    "upstream_403",
+    "upstream_403",
+    "upstream_403",
+    "upstream_403",
+    "upstream_403",
+    "upstream_403",
+    "upstream_520",
+    "upstream_522",
+    "upstream_522",
+    "upstream_522",
+    "upstream_530",
+    "upstream_530",
+    "upstream_530",
+    "upstream_530",
+    "upstream_530"
+  ],
+  "empty": 4,
+  "checked": 22,
+  "withBlocker": 14,
+  "withIndiaIssue": 17,
+  "medianScore": 40,
+  "medianAfterFix": 93,
+  "blockersBefore": 18,
+  "blockersAfter": 2,
+  "clearedByFix": 12,
+  "kinds": [
+    {
+      "kind": "government",
+      "checked": 10,
+      "blocked": 7,
+      "median": 49
+    },
+    {
+      "kind": "bank",
+      "checked": 8,
+      "blocked": 6,
+      "median": 27
+    },
+    {
+      "kind": "payments",
+      "checked": 2,
+      "blocked": 0,
+      "median": 88
+    },
+    {
+      "kind": "finance",
+      "checked": 2,
+      "blocked": 1,
+      "median": 70
+    }
+  ],
+  "ai": {
+    "img": 49,
+    "image-button": 0,
+    "button": 74,
+    "link": 123,
+    "field": 26
+  },
+  "issues": [
+    {
+      "id": "link-name",
+      "title": "Links have no name",
+      "india": false,
+      "blocks": false,
+      "pages": 11,
+      "elements": 123
+    },
+    {
+      "id": "image-alt",
+      "title": "Images have no text alternative",
+      "india": false,
+      "blocks": false,
+      "pages": 10,
+      "elements": 116
+    },
+    {
+      "id": "button-name",
+      "title": "Buttons have no name",
+      "india": false,
+      "blocks": true,
+      "pages": 10,
+      "elements": 74
+    },
+    {
+      "id": "indic-lang-missing",
+      "title": "Indian-language text is read with the wrong voice",
+      "india": true,
+      "blocks": false,
+      "pages": 8,
+      "elements": 846
+    },
+    {
+      "id": "list",
+      "title": "Lists are built incorrectly",
+      "india": false,
+      "blocks": false,
+      "pages": 8,
+      "elements": 67
+    },
+    {
+      "id": "kyc-disability-field-missing",
+      "title": "The KYC form can't record accessibility needs",
+      "india": true,
+      "blocks": false,
+      "pages": 6,
+      "elements": 6
+    },
+    {
+      "id": "label-not-in-name",
+      "title": "A button's hidden name doesn't match the words on it",
+      "india": true,
+      "blocks": false,
+      "pages": 5,
+      "elements": 13
+    },
+    {
+      "id": "label",
+      "title": "Form fields have no label",
+      "india": false,
+      "blocks": true,
+      "pages": 4,
+      "elements": 29
+    },
+    {
+      "id": "placeholder-as-label",
+      "title": "Fields are labelled only by placeholder text",
+      "india": true,
+      "blocks": false,
+      "pages": 4,
+      "elements": 11
+    },
+    {
+      "id": "aria-required-children",
+      "title": "A list, menu or table is missing the parts it needs",
+      "india": false,
+      "blocks": false,
+      "pages": 4,
+      "elements": 8
+    },
+    {
+      "id": "aria-allowed-attr",
+      "title": "ARIA attributes are used where they aren't allowed",
+      "india": false,
+      "blocks": false,
+      "pages": 3,
+      "elements": 42
+    },
+    {
+      "id": "aria-prohibited-attr",
+      "title": "A label is set where screen readers ignore it",
+      "india": false,
+      "blocks": false,
+      "pages": 3,
+      "elements": 10
+    },
+    {
+      "id": "select-name",
+      "title": "Dropdowns have no label",
+      "india": false,
+      "blocks": true,
+      "pages": 3,
+      "elements": 4
+    },
+    {
+      "id": "kyc-accessibility-help-missing",
+      "title": "No accessibility help on the KYC journey",
+      "india": true,
+      "blocks": false,
+      "pages": 3,
+      "elements": 3
+    },
+    {
+      "id": "meta-viewport",
+      "title": "Zooming is turned off on phones",
+      "india": false,
+      "blocks": false,
+      "pages": 3,
+      "elements": 3
+    },
+    {
+      "id": "listitem",
+      "title": "List items are outside a list",
+      "india": false,
+      "blocks": false,
+      "pages": 2,
+      "elements": 186
+    },
+    {
+      "id": "aria-required-parent",
+      "title": "Items sit outside the list, menu or table they belong to",
+      "india": false,
+      "blocks": false,
+      "pages": 2,
+      "elements": 28
+    },
+    {
+      "id": "aria-valid-attr-value",
+      "title": "An ARIA attribute has an invalid value",
+      "india": false,
+      "blocks": false,
+      "pages": 2,
+      "elements": 9
+    },
+    {
+      "id": "clickable-not-keyboard",
+      "title": "A control works only with a mouse or touch",
+      "india": true,
+      "blocks": false,
+      "pages": 2,
+      "elements": 7
+    },
+    {
+      "id": "video-captions-missing",
+      "title": "A video has no captions",
+      "india": true,
+      "blocks": false,
+      "pages": 2,
+      "elements": 5
+    },
+    {
+      "id": "nested-interactive",
+      "title": "Controls are nested inside other controls",
+      "india": false,
+      "blocks": false,
+      "pages": 1,
+      "elements": 38
+    },
+    {
+      "id": "input-purpose-missing",
+      "title": "Personal-detail fields don't say what they're for",
+      "india": true,
+      "blocks": false,
+      "pages": 1,
+      "elements": 3
+    },
+    {
+      "id": "aria-input-field-name",
+      "title": "Custom input fields have no name",
+      "india": false,
+      "blocks": true,
+      "pages": 1,
+      "elements": 2
+    },
+    {
+      "id": "html-has-lang",
+      "title": "The page doesn't say what language it's in",
+      "india": false,
+      "blocks": false,
+      "pages": 1,
+      "elements": 1
+    },
+    {
+      "id": "image-hidden-informative",
+      "title": "A QR code or CAPTCHA is hidden from screen readers",
+      "india": true,
+      "blocks": false,
+      "pages": 1,
+      "elements": 1
+    },
+    {
+      "id": "paste-blocked",
+      "title": "Pasting is blocked",
+      "india": true,
+      "blocks": false,
+      "pages": 1,
+      "elements": 1
+    }
+  ]
+}
