@@ -44,7 +44,19 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 - Test on a phone-sized screen. Judges may open the link on mobile.
 - Before Sun 6 PM, finish the README, a `docs/` folder with screenshots, the PPT and the video script. Keep the last ~3 hours as a buffer.
 
-## Status (13 Dec, 4:35 PM IST)
+## Semi-final status (17 Dec, 2 PM IST)
+
+- **Pahunch is a semi-finalist.** Resubmit on Unstop by **Thu 17 Dec, 10 PM IST** (aim for 7:30 PM): live link, repo, a new demo video (max 3 min), the deck and a short note on what changed. Ask Ashish before resubmitting. The live link must keep working until Demo Day (20 Dec).
+- New since round 1, all live and pushed (134 tests pass):
+  - **AI labels for form fields.** `aiCandidates` sends unlabelled text fields to the AI (never radio buttons, checkboxes or file pickers), and `checkFieldLabel` in `web/js/engine/ai-names.js` checks each label. Measured on Adaption's 200-field set (`eval/adaption/indian_form_field_labels.jsonl`, byte-exact from Adaption's CSV; 38 rows dropped with reasons in `eval/fields.js`). Odd rows were used to write the prompt (72/78); even rows were held out and scored once: 74/84 with the same key words, against 20/84 for auto-fix alone, and 22/22 Indian-language labels in the right script. `node scripts/eval-fields.js [--heldout]`. Never change the prompt or the checks because of the held-out rows (row 82, "CVV" turned down as a code name, stays).
+  - **Real pages.** `node scripts/real-pages.js` checked 45 public front pages of Indian banks, payment services and government portals: 22 checked, 14 with a blocker, median score 40 before auto-fix and 93 after (`eval/real-pages.md`, totals only, never one site's score). The home page's "On real pages" section shows these totals.
+  - **OxCode** pushed SARIF and a job summary for the Action (3100d0c; we fixed its test workflow in 9d21eab) and the MCP server (`bin/pahunch-mcp.js`, b1197c1, `docs/mcp.md`). The app's For developers section shows both.
+  - README: "New for the semi-final", "On real pages" and "Form fields" sections, with the screenshots `real-pages.png` and `ai-field.png` and two charts from Adaption's Measure tab.
+- Deck: `.local/deck/build-deck.ps1` has the semi-final slides (round-1 copy: `build-deck.round1.ps1`); a review build is in `.local/deck/review/`. Slide 8 is "Four test sets, invented by Adaption", with Adaption's sector chart. `docs/` keeps the round-1 deck until the new video link is in.
+- Video script: `docs/demo-video-script.md` holds the semi-final draft, uncommitted until Ashish approves it (round-1 copy: `.local/video/demo-video-script.round1.md`). `scripts/record-demo.js` still follows round 1 and needs the new parts: real pages, the AI field label and For developers.
+- OxCode's runs for today are used up; they come back at 5:30 AM.
+
+## Round-1 status (13 Dec, 4:35 PM IST)
 
 - **Demo video: https://youtu.be/W2Ia9iPH248** (2:52, public, Ashish's voiceover over the scripted recording, with soft background music). The decks carry it as a clickable link on slide 4, with the live link and the repo.
 - The idea is final: **Pahunch**, accessibility checks for Indian KYC, payment and government pages, in the Developer Tools & Infra theme. See `README.md`.
@@ -67,11 +79,14 @@ A 12-person panel opens the live link and tries it, and checks the repo.
 
 ## Next steps, in order (keep this list current)
 
-If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (113 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
+If you're a new Claude Code session taking over: run `git pull`, `npm ci` and `npm test` first (134 tests pass), then carry on from the top of this list. Ashish's Cloudflare (Wrangler), GitHub (gh) and OxCode logins, PowerPoint, and the deck script in `.local/deck/` are only on his PC.
 
-1. **Submitted on Unstop, 13 Dec, 4:40 PM IST**, at Ashish's request: project Pahunch, theme Developer Tools & Infra, live link, repo, https://youtu.be/W2Ia9iPH248, `.local/submit/Pahunch-RackItUp2026.pdf`, Adaption: yes, OxCode: yes (his OxCode account email). It can be changed until 6 PM with "Change Submission"; don't touch it unless Ashish asks.
-2. **No commits after Sun 13 Dec, 6 PM IST**, until results on Wed 16 Dec, 10 AM IST.
-3. If we reach the semi-final (16 to 17 Dec): improve the same project, then resubmit by Thu 17 Dec, 10 PM with the updated live link, repo, video and PPT, plus a short note on what changed.
+1. **Ashish reviews** the new features, the review deck (`.local/deck/review/Pahunch-RackItUp2026.pdf`) and the video script. Don't record anything until he says so.
+2. Update `scripts/record-demo.js` to the approved script and record the live site; Ashish records his voice on the teleprompter page; the server mixes it; he uploads it to YouTube and sends the link.
+3. Build both decks with the new link (`build-submission.ps1 -Video "<link>"`), commit the public one and the video script, and put the new link in the README and here.
+4. Ask Ashish, then resubmit on Unstop by 10 PM with the change note (the README's "New for the semi-final" list).
+
+Round 1 was submitted on Unstop on 13 Dec at 4:40 PM IST (video https://youtu.be/W2Ia9iPH248).
 
 How the video and decks were made, for a new version:
 - Video: `node scripts/record-demo.js` (with `TTS_JSON=E:/rack-it-up-2026/.local/video/tts.json`) records the live site into `.local/video/pahunch-demo.mp4`, timed to `docs/demo-video-script.md`. Ashish records his voice on the teleprompter page (`node .local/video/serve.mjs`, then http://localhost:8090/; Pause, Hear this part, Back 5 s and Redo this part work while recording). The server runs `.local/video/mix.mjs` on each finished take: it cleans up the voice and adds `music.wav` (made by `node .local/video/music.mjs`; `MUSIC_DB` sets its level, `off` leaves it out) into `.local/video/pahunch-demo-final.mp4`. Never commit the videos.
