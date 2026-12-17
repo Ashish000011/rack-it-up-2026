@@ -14,8 +14,14 @@ const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const squash = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 
 // Fixes whose name was a guess: marked to check, or worded from icon class names.
+// A radio button's or checkbox's name is the option written next to it ("Yes", "Rented"), not a
+// question the AI can answer from the page around it, and a file picker or slider isn't a text
+// box, list or text area: those keep auto-fix's guess for a person to check.
+const NOT_FOR_AI = /^(?:radio|checkbox|file|range|color|hidden)$/i;
+
 export function aiCandidates(applied) {
   return applied.filter(a => AI_ISSUES.has(a.issue) && a.el && a.el.isConnected
+    && !(tagOf(a.el) === 'INPUT' && NOT_FOR_AI.test(a.el.getAttribute('type') || ''))
     && (a.needsInput || /check the wording/i.test(a.note || '')));
 }
 
@@ -192,14 +198,17 @@ export function checkName(answer, task) {
 // "PAN"; a vague word, an example value such as ABCDE1234F or 9876543210, or a code name such as
 // pan_no is refused, and auto-fix's own guess stays.
 const FIELD_VAGUE = /^(?:field|input|input field|text|text ?box|text field|text area|textbox|value|enter|enter here|type here|here|select|select one|choose|choose one|option|options|dropdown|list|number|data|details|information|info|form field|blank|label|answer|your answer|describe this field)$/i;
-const ENTER = /^(?:please\s+)?(?:enter|type|fill in|input|provide|select|choose)\s+(?:your\s+|the\s+|a\s+|an\s+)?/i;
+// "Type" and "Input" start real labels too ("Type of account", "Input tax credit"), so they are
+// dropped only before "your", "the", "a", "an" or "in".
+const ENTER = /^(?:please\s+)?(?:(?:enter|fill in|provide|select|choose)\s+(?:your\s+|the\s+|a\s+|an\s+)?|(?:type|input)\s+(?:your|the|a|an|in)\s+)/i;
+const STILL_A_PHRASE = /^(?:of|for|to|from|in|on|at|by|with|and|or)\b/i;
 
 function checkFieldLabel(answer, task) {
   const fixes = [];
   let text = squash(answer.text).replace(/^["'“”‘’`]+|["'“”‘’`]+$/g, '');
   text = text.replace(/^[*\s]+/, '').replace(/[\s:：*.।]+$/, '');
   if (FIELD_VAGUE.test(text)) return { ok: false, reason: `"${text}" is too vague to tell anyone what to enter` };
-  if (ENTER.test(text) && text.replace(ENTER, '').trim()) {
+  if (ENTER.test(text) && text.replace(ENTER, '').trim() && !STILL_A_PHRASE.test(text.replace(ENTER, '').trim())) {
     text = cap(text.replace(ENTER, '').trim());
     fixes.push('dropped "Enter your"');
   }

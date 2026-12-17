@@ -314,6 +314,17 @@ test('form fields with no label and no nearby words go to the AI; fields auto-fi
   assert.equal(kindOf(docOf('<textarea></textarea>').querySelector('textarea')), 'field');
 });
 
+test('radio buttons, checkboxes and file pickers keep auto-fix\'s guess instead of going to the AI', () => {
+  const doc = docOf(`<html lang="en"><body><form>
+  <p>Debit card</p><div><input type="radio" name="dc" id="dc_yes"><input type="radio" name="dc" id="dc_no"></div>
+  <div><input type="checkbox" name="stmt_physical_copy"></div>
+  <div><input type="file" name="doc_upload"></div>
+  <div><input name="pan_no"></div>
+</form></body></html>`);
+  const applied = applyFixes(doc, issuesFor(doc, [['label', 'input']]));
+  assert.deepEqual(aiCandidates(applied).map(a => a.el.getAttribute('name')), ['pan_no']);
+});
+
 test('a field task carries the words around it and its own code, never a picture', () => {
   const doc = docOf(FIELD_PAGE);
   const applied = applyFixes(doc, issuesFor(doc, [['label', 'input[name=dob_m], input[name=fld_7]'], ['select-name', 'select']]));
@@ -345,6 +356,11 @@ test('good field labels pass, and small slips are fixed', () => {
   assert.equal(ok('Enter your PAN:').text, 'PAN');
   assert.deepEqual(ok('Enter your PAN:').fixes, ['dropped "Enter your"']);
   assert.equal(ok('mobile number *').text, 'Mobile number');
+  assert.equal(ok('Select Bank').text, 'Bank');
+  assert.equal(ok('Type your name').text, 'Name');
+  // "Type" and "Input" also start real labels, which stay as they are.
+  assert.equal(ok('Type of Guardian').text, 'Type of Guardian');
+  assert.equal(ok('Input tax credit').text, 'Input tax credit');
   const hi = checkName({ text: 'जन्म तिथि', lang: 'hi' }, { ...field, lang: 'hi' });
   assert.equal(hi.text, 'जन्म तिथि');
   assert.equal(hi.lang, 'hi');
