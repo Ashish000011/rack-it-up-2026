@@ -308,11 +308,15 @@ try {
   await sleep(900);
   await pick("document.querySelector('#letter-text')");
   await scrollTo(0.08, 1000);
-  await point(2000, "document.querySelector('#letter-text')");
+  await point(1700, "document.querySelector('#letter-text')");
   await ev("(() => { const t = document.querySelector('#letter-text'); const a = t.scrollTop, b = Math.min(t.scrollHeight - t.clientHeight, 520), t0 = performance.now(); const step = n => { const k = Math.min(1, (n - t0) / 1800); t.scrollTop = a + (b - a) * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); })()");
-  await sleep(2600);
-  await click("document.querySelector('input[name=\"letter-lang\"][value=\"hi\"]')");
-  await sleep(400);
+  await sleep(2000);
+  // The language buttons sit above the letter: bring them into view before clicking हिन्दी.
+  await pick("document.querySelector('input[name=\"letter-lang\"][value=\"hi\"]')");
+  await scrollTo(0.12, 600);
+  await click("document.querySelector('input[name=\"letter-lang\"][value=\"hi\"]').closest('label')");
+  await sleep(300);
+  if (!(await ev("document.querySelector('#letter-text').lang === 'hi'"))) throw new Error('the letter did not switch to Hindi');
   await point(2500, "document.querySelector('#letter-text')");
 
   // 1:02 What a screen-reader user hears
