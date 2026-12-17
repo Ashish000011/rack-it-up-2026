@@ -3,7 +3,7 @@
 // any hints in the markup), then check every answer with Pahunch's own rules before using it.
 // The browser side (drawing images, calling the AI service) lives in ../ai.js.
 import { tagOf, INLINE_TAGS } from './a11y.js';
-import { dominantScript, primaryLang, effectiveLang } from './scripts.js';
+import { dominantScript, primaryLang, effectiveLang, langFits } from './scripts.js';
 import { excerpt } from './dom.js';
 
 // The fixes AI can improve, and the kind of element each one names.
@@ -38,12 +38,19 @@ export function fieldHintsOf(el) {
     const v = squash(a === 'id' && /^ph-(field|label)/.test(el.id) ? '' : el.getAttribute(a));
     if (v) hints.push(`${a}: ${v.slice(0, 60)}`);
   }
+  // Boxes side by side, such as day, month and year, share one line of words: only their
+  // order tells them apart.
+  const row = el.parentElement ? [...el.parentElement.children].filter(isBox) : [];
+  if (row.length >= 2 && row.length <= 6 && row.includes(el)) hints.push(`position: box ${row.indexOf(el) + 1} of ${row.length} side by side`);
   if (tagOf(el) === 'SELECT') {
     const options = [...el.querySelectorAll('option')].map(o => squash(o.textContent)).filter(Boolean).slice(0, 12);
     if (options.length) hints.push(`options: ${options.join(' | ')}`);
   } else if (tagOf(el) === 'TEXTAREA') hints.unshift('type: text area');
   return hints.join('; ').slice(0, 300);
 }
+
+const NOT_BOXES = new Set(['hidden', 'submit', 'button', 'image', 'reset', 'checkbox', 'radio', 'file']);
+const isBox = n => ['INPUT', 'SELECT', 'TEXTAREA'].includes(tagOf(n)) && !NOT_BOXES.has((n.getAttribute('type') || '').toLowerCase());
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'HEAD', 'SVG', 'SELECT', 'OPTION']);
 const HERE = Symbol('here');
@@ -130,14 +137,23 @@ export function buildTask(entry, doc) {
   const title = doc.querySelector('title');
   const h1 = doc.querySelector('h1');
   const kind = kindOf(el);
+  const context = contextOf(el);
+  const lang = primaryLang(effectiveLang(el)) || pageLangOf(doc);
   return {
     kind,
-    lang: primaryLang(effectiveLang(el)) || pageLangOf(doc),
+    lang: kind === 'field' ? fieldLang(lang, context) : lang,
     page: squash(`${title ? title.textContent : ''}${h1 ? ` / ${h1.textContent}` : ''}`).slice(0, 120),
-    context: contextOf(el),
+    context,
     hint: kind === 'field' ? fieldHintsOf(el) : hintsOf(el),
     source: kind === 'field' ? null : imageSourceOf(el),
   };
+}
+
+// A field's label should be in the language of the words just before it. A Hindi form on a page
+// marked lang="en" (a common slip) gets a Hindi label, not an English one.
+function fieldLang(lang, context) {
+  const near = dominantScript(context.split('[HERE]')[0].slice(-60), 3);
+  return near && !langFits(lang, near.script) ? near.script.lang : lang;
 }
 
 const PREFIX = /^(?:an?\s+|the\s+)?(?:image|picture|photo|photograph|icon|graphic|illustration|drawing)\s+(?:of|showing)\s+/i;

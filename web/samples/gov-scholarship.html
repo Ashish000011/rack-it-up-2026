@@ -17,6 +17,9 @@
   .apply { background: #fff; border-radius: 12px; padding: 4px 18px 20px; box-shadow: 0 4px 16px rgba(20, 83, 45, .1); }
   .apply label { display: block; margin-top: 14px; font-weight: 600; }
   .apply input[type=text], .apply input[type=tel], .apply select { width: 100%; padding: 10px; border: 1px solid #b9c7b4; border-radius: 8px; font: inherit; }
+  .apply .dob { display: flex; align-items: center; gap: 6px; color: #5b6b57; }
+  .apply .dob input { width: 4.2em; padding: 10px; border: 1px solid #b9c7b4; border-radius: 8px; font: inherit; text-align: center; }
+  .apply .dob input.year { width: 5.6em; }
   .note { font-size: 13px; color: #8c978a; }
   footer { text-align: center; font-size: 13px; color: #6b766a; padding-bottom: 30px; }
 </style>
@@ -38,6 +41,8 @@
     <input type="text" name="name">
     <label>मोबाइल नंबर *</label>
     <input type="tel" name="mobile">
+    <label>जन्म तिथि *</label>
+    <div class="dob"><input type="text" name="dob_d" maxlength="2" inputmode="numeric"> / <input type="text" name="dob_m" maxlength="2" inputmode="numeric"> / <input type="text" name="dob_y" class="year" maxlength="4" inputmode="numeric"></div>
     <label>ज़िला *</label>
     <select name="district">
       <option>-- चुनें --</option>

@@ -322,7 +322,7 @@ test('a field task carries the words around it and its own code, never a picture
   assert.equal(month.kind, 'field');
   assert.equal(month.source, null);
   assert.match(month.context, /Date of birth \(DD \/ MM \/ YYYY\)\s*\/?\s*\[HERE\]/);
-  assert.equal(month.hint, 'name: dob_m; inputmode: numeric; maxlength: 2');
+  assert.equal(month.hint, 'name: dob_m; inputmode: numeric; maxlength: 2; position: box 2 of 3 side by side');
   assert.match(month.page, /Asha Bank \/ Your details/);
   assert.match(pan.hint, /pattern: \[A-Z\]\{5\}/);
   assert.match(pan.hint, /placeholder: ABCDE1234F/);
@@ -330,6 +330,11 @@ test('a field task carries the words around it and its own code, never a picture
   // Auto-fix's guess is not sent as a clue: the AI is asked to replace it.
   assert.doesNotMatch(pan.hint, /aria-label/);
   assert.equal(fieldHintsOf(docOf('<textarea name="addr"></textarea>').querySelector('textarea')), 'type: text area; name: addr');
+  // A Hindi form on a page marked lang="en" gets a Hindi label; English words keep English.
+  const hindi = docOf('<html lang="en"><body><form><p>जन्म तिथि *</p><div><input name="d"> / <input name="m"></div></form></body></html>');
+  const [d] = aiCandidates(applyFixes(hindi, issuesFor(hindi, [['label', 'input']])));
+  assert.equal(buildTask(d, hindi).lang, 'hi');
+  assert.equal(month.lang, 'en');
 });
 
 test('good field labels pass, and small slips are fixed', () => {
@@ -378,6 +383,7 @@ test('the AI service has its own prompt for form fields, and refuses a field wit
   assert.equal(cleanTask({ kind: 'field', context: 'x', image: 'data:image/png;base64,AAAA' }, 0).error, 'bad_image');
   const prompt = userPrompt(t);
   assert.match(prompt, /a form field/);
+  assert.match(prompt, /Write the label in Hindi, in Devanagari script\./);
   assert.match(prompt, /Clues from the field's code: "name: dob_m;/);
   assert.doesNotMatch(prompt, /picture/);
   assert.equal(systemFor(t), SYSTEM_FIELD);
@@ -396,5 +402,5 @@ test('field answers are cached apart from image answers, under their own prompt 
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.results[0].text, 'Month');
-  assert.match(keys[0], /^f1:cloudflare:/);
+  assert.match(keys[0], /^f3:cloudflare:/);
 });
