@@ -71,3 +71,19 @@ test('the held-out set keeps 83 of its 100 rows, says why it dropped the rest, a
   assert.equal(kept.length, 83);
   assert.ok(kept.every(r => r.barrier in EXPECTED), 'every kept row plants a barrier from the list, or none');
 });
+
+test('the journeys invented with Adaption are each kept, clean or dropped once, with known barriers', async () => {
+  const { JOURNEY_DATASET, PLANTED, CLEAN, JOURNEY_DROPPED, loadJourneys } = await import('../eval/journeys.js');
+  const { EXPECTED } = await import('../eval/barriers.js');
+  if (!existsSync(join(root, JOURNEY_DATASET))) return;
+  const rows = loadJourneys(join(root, JOURNEY_DATASET));
+  assert.equal(rows.length, 60);
+  for (const r of rows) {
+    assert.equal([PLANTED.has(r.n), CLEAN.has(r.n), JOURNEY_DROPPED.has(r.n)].filter(Boolean).length, 1, `row ${r.n}`);
+    assert.ok(r.steps.length >= 3 && r.steps.every(s => s.html.includes('<')), `row ${r.n} steps`);
+  }
+  for (const [n, p] of PLANTED) {
+    assert.ok(rows[n - 1].steps.some(s => s.n === p.step), `row ${n} has step ${p.step}`);
+    for (const b of p.barriers) assert.ok(EXPECTED[b], `row ${n}: ${b}`);
+  }
+});

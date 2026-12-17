@@ -1,10 +1,10 @@
 # Pahunch (<span lang="hi">पहुँच</span>)
 
-**Can a blind person open a bank account on your website?** Pahunch checks Indian KYC, payment and government web pages for the barriers that lock disabled people out, lets you hear the page the way a screen reader user does, and fixes most of the problems automatically, with AI to name the images, icons and form fields that rules can only guess at. The checks run in your browser and the pages you check stay on your device: only AI naming sends anything out, and it is off for your own pages until you switch it on.
+**Can a blind person open a bank account on your website?** Pahunch checks Indian KYC, payment and government web pages for the barriers that lock disabled people out, lets you hear the page the way a screen reader user does, maps who gets stopped at which step of a whole KYC journey, and fixes most of the problems automatically, with AI to name the images, icons and form fields that rules can only guess at. The checks run in your browser and the pages you check stay on your device: only AI naming sends anything out, and it is off for your own pages until you switch it on.
 
 **Live demo: https://ashish000011.github.io/rack-it-up-2026/**
 
-Try it in one click: [bank KYC](https://ashish000011.github.io/rack-it-up-2026/#sample=bank-kyc) · [card payment OTP, already fixed](https://ashish000011.github.io/rack-it-up-2026/#sample=card-otp+fix) · [Hindi scholarship form, Listen view](https://ashish000011.github.io/rack-it-up-2026/#sample=gov-scholarship+listen) · [a page invented by Adaption](https://ashish000011.github.io/rack-it-up-2026/#sample=adaption) · [a real page: the National Scholarship Portal](https://ashish000011.github.io/rack-it-up-2026/#url=https%3A%2F%2Fscholarships.gov.in%2F)
+Try it in one click: [bank KYC](https://ashish000011.github.io/rack-it-up-2026/#sample=bank-kyc) · [card payment OTP, already fixed](https://ashish000011.github.io/rack-it-up-2026/#sample=card-otp+fix) · [Hindi scholarship form, Listen view](https://ashish000011.github.io/rack-it-up-2026/#sample=gov-scholarship+listen) · [a page invented by Adaption](https://ashish000011.github.io/rack-it-up-2026/#sample=adaption) · [a 4-step KYC journey, mapped](https://ashish000011.github.io/rack-it-up-2026/#journey=savings) · [a real page: the National Scholarship Portal](https://ashish000011.github.io/rack-it-up-2026/#url=https%3A%2F%2Fscholarships.gov.in%2F)
 
 **Demo video (2:52):** [youtu.be/W2Ia9iPH248](https://youtu.be/W2Ia9iPH248) · **Slides:** [PDF](docs/Pahunch-RackItUp2026.pdf) · [PowerPoint](docs/Pahunch-RackItUp2026.pptx) · **Demo video script:** [docs/demo-video-script.md](docs/demo-video-script.md)
 
@@ -14,12 +14,15 @@ Try it in one click: [bank KYC](https://ashish000011.github.io/rack-it-up-2026/#
 
 ## New for the semi-final (17 Dec)
 
+- **A journey map.** One blocked step stops a whole KYC journey, so Pahunch now checks every step of one (mobile number, PAN and Aadhaar, live selfie, e-sign) and shows, for each group of disabled people, the step where they're stopped, before and after auto-fix. Try the sample journey, or open several files at once. On 45 journeys Adaption invented, it found 40 planted barriers at the right step. [How we measured](#journeys)
+- **Get it fixed.** For someone a page stops, one click writes a complaint letter in English or Hindi: the barriers Pahunch found and who they stop, the Supreme Court's April 2025 judgment, the regulator's rules, and where to go next if nobody replies (the RBI Ombudsman, SEBI SCORES or CPGRAMS).
+- **See it as.** Preview the page with low vision, with red, green or blue colour blindness, or with no colour at all.
 - **Checked on real pages.** We ran Pahunch on the front pages of 45 Indian banks, payment services and government portals. 14 of the 22 it could check had a blocker, and auto-fix took the median score from 40 to 93. The home page now shows these totals. [On real pages](#on-real-pages)
 - **AI labels for form fields.** A field with no label is now named by the AI too, from the words around it, in the form's own language. On 84 fields it hadn't seen, the AI named 74 right (88%); auto-fix alone got 20. [How we measured](#form-fields)
-- **A fourth Adaption test set:** 200 unlabelled fields from Indian forms in 12 languages, made with Adaption's Invent a dataset.
+- **Two more Adaption test sets:** 200 unlabelled fields from Indian forms in 12 languages, and 60 KYC journeys of 3 or 4 steps, both made with Adaption's Invent a dataset.
 - **Code scanning in GitHub.** The GitHub Action writes a SARIF log, so issues appear in the repository's Security tab and next to the line on a pull request, and it adds a summary table to every run. Built by OxCode.
 - **An MCP server,** so AI coding assistants such as Claude Code, Cursor and OxCode can check and fix the page they are writing. Built by OxCode.
-- 134 tests, up from 113.
+- 142 tests, up from 113.
 
 ## The problem
 
@@ -43,6 +46,9 @@ Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, bu
 4. **Lets you hear the page** as a screen reader would read it, top to bottom, with the voice of each line's language, using your browser's speech. You hear an unlabelled field read as "Edit text, blank", and Hindi text read by an English voice.
 5. **Fixes it automatically**: labels, alt text, language tags, the ₹ icon, keyboard-friendly buttons, OTP autofill, paste blocking, low-contrast text, plus an alternative to the blink test, an audio-CAPTCHA button, "Give me more time", an accessibility helpline and an accessibility-needs question. It re-checks the fixed page, shows the before and after scores side by side, marks the fixes you must finish (such as your real helpline number), and lets you download the fixed page and a Markdown report.
 6. **Names what rules can't, with AI.** For images, icons and form fields that auto-fix can only guess a name for, an AI model (Llama 4 Scout on Cloudflare Workers AI) writes the name. It names an image or icon from the picture and the text around it, reading the words inside images in Hindi, Tamil, Bengali and other Indian languages too, and a form field from the words around it and its code, in the form's own language. Pahunch's rules check every name the AI writes and mark it "Named by AI: check it"; if the AI is slow or down, the rule-based fix stays. [How well it does](#ai-naming-measured).
+7. **Maps a whole journey.** Give it the steps of a journey, in order, and it shows for each group of people the first step that stops them, and whether everyone gets through after auto-fix.
+8. **Writes the complaint** for someone a page stops, in English or Hindi, addressed to the grievance officer, with the barriers found, the law behind them and the next place to go: the RBI Ombudsman for banks and payment apps, SEBI SCORES for brokers, or CPGRAMS and the Chief Commissioner for Persons with Disabilities for government sites. Copy it or download it.
+9. **Shows the page as others see it:** blurred, as with low vision, or through a filter for protanopia, deuteranopia, tritanopia or no colour vision.
 
 ![Auto-fix on the card-payment sample: the score goes from 0 to 93, with no blockers left](docs/screenshots/auto-fix.png)
 
@@ -50,11 +56,15 @@ Generic checkers such as axe, WAVE and Lighthouse find general WCAG problems, bu
 |---|---|
 | ![The Listen tab: a transcript of what a screen reader says, with Hindi lines marked "Wrong voice"](docs/screenshots/listen.png) | ![Pahunch's results on a phone-sized screen](docs/screenshots/phone-results.png) |
 
+![The journey map for a fictional 4-step savings account: 1 of 6 groups of people can finish it, and 6 of 6 after auto-fix. Blind people, people with low vision and people with cognitive disabilities are stopped at step 1 by a CAPTCHA, keyboard users at step 2 by unlabelled fields, and people who can't blink on cue at step 3](docs/screenshots/journey.png)
+
+![Get it fixed: a complaint letter for the bank KYC sample, in English, to a bank, listing the most serious barriers and who they stop, with buttons to copy or download it](docs/screenshots/letter.png)
+
 ### Four ways to check a page
 
-- **Samples:** three fictional pages with real-world barriers planted in them (a bank KYC step, a card-payment OTP screen and a Hindi scholarship form), and **a page invented by Adaption**, a different one each time, which says which barrier Adaption planted and whether Pahunch found it.
+- **Samples:** three fictional pages with real-world barriers planted in them (a bank KYC step, a card-payment OTP screen and a Hindi scholarship form), a 4-step savings account journey, and **a page invented by Adaption**, a different one each time, which says which barrier Adaption planted and whether Pahunch found it.
 - **A web address:** type the address of any public page, such as a bank's account-opening page or a government portal, and Pahunch's own service fetches its HTML. The service takes only public http and https addresses on the default port, refuses local and private-network addresses, including public names that point at one (on every redirect too), and gives up at 3 MB or 25 seconds; the page's scripts never run. A link ending in `#url=<address>` checks a page as soon as it opens.
-- **Paste HTML or open a file**, for a page you're building.
+- **Paste HTML or open a file**, for a page you're building. Choose several files to check them as the steps of one journey.
 - **Bookmarklet:** drag "Check with Pahunch" to your bookmarks bar, open any page (even one behind a login) and click it. Pahunch opens with a copy of that page's HTML; nothing is uploaded.
 
 ![Pahunch's results for the real National Scholarship Portal home page, fetched through the web-address box: score 9 out of 100, blocked, because a button has no name and ten images have no text alternative](docs/screenshots/web-address.png)
@@ -164,6 +174,20 @@ The pages also showed us two gaps, which we closed with new rules and tests: a U
 
 The two misses stay as they are: a `div` with `role="button"` and `tabindex="0"` that only responds to a mouse click (row 62), and an icon-only button hidden from screen readers with `aria-hidden="true"` (row 98).
 
+### Journeys
+
+One barrier anywhere in a journey stops the whole journey, so we tested the journey map too. Adaption's Invent a dataset made 60 KYC journeys of 3 or 4 steps through fictional Indian banks, insurers, wallets and government services, each with one barrier planted at one step, or none ([eval/adaption/indian_kyc_journeys.jsonl](eval/adaption/indian_kyc_journeys.jsonl), exactly as Adaption made it). The journey map and every rule were final before the set was invented, so this is a held-out test, scored once with `node scripts/eval-journeys.js` ([results](eval/journeys-results.md)).
+
+We read every journey. Adaption often wrote a group of people ("face", "motor") where the barrier's name should be, so each journey is scored on the barrier we read in the HTML of the step it named. We dropped 13, each with its reason in [eval/journeys.js](eval/journeys.js): in 10 the named step had no real barrier, and 3 "no barrier" journeys had one.
+
+| Journeys | Result |
+|---|---|
+| With a planted barrier | **40 of 45 found at the right step (89%)** |
+| Where that barrier stops someone completely | the map shows them stopped at that step in **33 of 34**; in the other, a real barrier Adaption didn't plant stops them one step earlier |
+| With no barrier | **2 of 2**: all six groups of people finish |
+
+The five misses stay as they are: two OTP timers written as "45s" rather than "45 seconds", two signature pads that only take a drawn signature, and a blink check under the heading "Video KYC", which the rule reads as the video call with an official that it accepts as another way through.
+
 ## AI naming, measured
 
 Pahunch's AI service (`ai-worker/`) is a Cloudflare Worker. For each image or icon that auto-fix can only guess a name for, the browser draws the picture to a small PNG and sends it with the text around it and clues from the page's code; the Worker asks Llama 4 Scout, a vision model on Cloudflare Workers AI. The Worker only answers Pahunch's own site, limits requests per minute, and caches answers for 30 days, so checking the same sample again uses no AI quota. Pahunch's rules (`web/js/engine/ai-names.js`) check every answer: they turn down vague names ("image", "click here"), file names, names that are too long and "decoration" on a button, keep a CAPTCHA's characters out, and set the name's language from its script, adding a `lang` attribute so the right voice reads it.
@@ -238,6 +262,7 @@ npx --yes github:Ashish000011/rack-it-up-2026 dist/*.html --fail-on=serious --fi
 - `--fail-on=LEVEL` exits with code 1 when it finds a blocker or an issue at `critical`, `serious` (the default), `moderate` or `minor` level; `none` never fails.
 - `--json` prints the results as JSON.
 - `--fix` writes an auto-fixed copy of each file as `NAME.fixed.html`.
+- `--journey` treats the pages as the steps of one journey, in the order given, and prints who is stopped at which step, before and after auto-fix.
 - `--sarif=FILE` writes a SARIF 2.1.0 log for GitHub's code scanning, and `--summary=FILE` adds a Markdown summary of the run to FILE.
 
 To run it on every push or pull request, add Pahunch's GitHub Action to a workflow. The job fails when Pahunch finds a blocker or a serious issue, and it adds a table of scores and top issues to the run's summary page. Its SARIF log puts every issue in the repository's **Security** tab, and on a pull request next to the line of the element that causes it:
@@ -292,6 +317,9 @@ OxCode, the coding agent behind the Best Build with OxCode track, built these pa
 - Auto-fix inserts placeholders that need you, such as your real helpline number, a real audio CAPTCHA and a captions file. Pahunch marks these "check the wording".
 - AI names and field labels can be wrong, so each one is marked "Named by AI: check it". A field with no words near it and a code name like "f1" still gets only a guess. The AI can't read Odia yet (0 of 3 in our test set). The AI service runs on Cloudflare's free tier, which has a daily limit; when it runs out, Pahunch uses its rule-based fixes until the next day.
 - Many bank sites turn away requests from cloud servers, so the address box can't fetch them (19 of the 45 real pages we tried); use the bookmarklet there. The bookmarklet needs pop-ups allowed, and a few sites block it. Pasting the page's HTML works when the HTML holds the page; a page that builds itself with JavaScript arrives empty, and Pahunch says "Nothing to check" rather than giving it a score.
+- The journey map checks each step on its own, so it can't see a barrier that only shows up between steps, such as a session that ends while you look for a document.
+- The complaint letter is a starting point, not legal advice: check the barriers it lists, fill in the parts in [square brackets], and send it to the company's grievance officer before going to the regulator.
+- "See it as" is a simulation, a rough guide to what some people see, not a test.
 - The banks, merchants and portals in the samples are fictional.
 
 ## Credits
@@ -300,5 +328,5 @@ OxCode, the coding agent behind the Best Build with OxCode track, built these pa
 - WCAG checks by [axe-core](https://github.com/dequelabs/axe-core) 4.14 (MPL-2.0), included unmodified in `web/vendor/`.
 - jsdom for the command line and tests.
 - AI naming by Meta's Llama 4 Scout on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
-- All four Adaption test sets were made with [Adaption](https://adaptionlabs.ai)'s Invent a dataset: two sets of barrier pages, the words in images and the form fields. The icons in the hand-made test set follow [Feather](https://feathericons.com) (MIT).
+- All five Adaption test sets were made with [Adaption](https://adaptionlabs.ai)'s Invent a dataset: two sets of barrier pages, the words in images, the form fields and the KYC journeys. The icons in the hand-made test set follow [Feather](https://feathericons.com) (MIT).
 - Built during Rack It Up 2026 (11 to 13 Dec 2026, and 16 to 17 Dec for the semi-final) by team ThunderX (Ashish Bharti and Madhukar Verma), with Claude Code and [OxCode](https://www.oxcode.ai) as AI coding assistants, which the hackathon rules allow. Commits made by the OxCode agent carry a `Co-authored-by: OxCode` line.

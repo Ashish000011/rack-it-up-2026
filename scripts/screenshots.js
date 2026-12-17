@@ -55,6 +55,13 @@ const SHOTS = [
   },
   // The totals from 45 real bank, payment and government pages, on the home page.
   { name: 'real-pages', hash: '', view: desktop, ready: '#real-pages', prep: "document.querySelector('#real-pages').scrollIntoView()" },
+  // The 4-step journey after auto-fix: who was stopped where, and that everyone finishes now.
+  { name: 'journey', hash: '#journey=savings+fix', view: desktop, ready: '.j-after', prep: "document.querySelector('#journey').scrollIntoView()" },
+  // The complaint letter for the bank KYC sample, open.
+  {
+    name: 'letter', hash: '#sample=bank-kyc', view: desktop, ready: '#letter-box',
+    prep: "const b = document.querySelector('#letter-box'); b.open = true; b.scrollIntoView()",
+  },
   { name: 'phone-home', hash: '', view: phone },
   { name: 'phone-results', hash: '#sample=bank-kyc', view: phone, ready: '.score-main', prep: toResults },
 ];
