@@ -37,7 +37,9 @@ jobs:
           echo "::error::Pahunch passed web/samples/bank-kyc.html, but that sample is meant to fail: it has critical and serious barriers planted in it."
           exit 1
 
-      # Exercise the new sarif input and sarif-file output, and the job summary.
+      # Exercise the new sarif input and sarif-file output, and the job summary. Each step has a
+      # job summary file of its own, so the summary is checked by running the CLI the way the
+      # action does, into a file this step can read.
       - name: Check the SARIF log and the job summary
         if: always()
         shell: bash
@@ -54,7 +56,11 @@ jobs:
             if (log.version !== "2.1.0") throw new Error("the SARIF version is " + log.version);
             const results = log.runs[0].results;
             if (!results.some(r => r.level === "error")) throw new Error("the SARIF log has no error result");
-            const summary = fs.readFileSync(process.env.GITHUB_STEP_SUMMARY, "utf8");
-            if (!summary.includes("web/samples/bank-kyc.html")) throw new Error("the job summary has no row for the bank KYC sample");
             console.log("SARIF log: " + results.length + " results, " + log.runs[0].tool.driver.rules.length + " rules");
           '
+          node bin/pahunch.js --fail-on=none --summary=summary.md web/samples/bank-kyc.html > /dev/null
+          if ! grep -q "web/samples/bank-kyc.html" summary.md; then
+            echo "::error::the job summary has no row for the bank KYC sample"
+            exit 1
+          fi
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
