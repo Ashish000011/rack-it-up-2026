@@ -231,20 +231,25 @@
             <h3>Command line</h3>
             <p>Check HTML files or URLs from your terminal. Needs Node.js 20 or later.</p>
             <pre><code>npx --yes github:Ashish000011/rack-it-up-2026 page.html</code></pre>
-            <p>Add <code>--json</code> for machine-readable output, or <code>--fail-on=serious</code> to exit with an error when serious or critical issues are found.</p>
+            <p>Add <code>--json</code> for machine-readable output, <code>--fail-on=serious</code> to exit with an error when serious or critical issues are found, or <code>--fix</code> for a fixed copy.</p>
           </article>
           <article>
-            <h3>In CI</h3>
-            <p>Stop accessibility regressions before they ship. In a GitHub Actions job:</p>
-            <pre><code>- uses: actions/checkout@v4
-- run: npx --yes github:Ashish000011/rack-it-up-2026 \
-    dist/*.html --fail-on=serious</code></pre>
+            <h3>GitHub Action</h3>
+            <p>Stop accessibility regressions before they ship. The job fails on a blocker, adds a summary to the run, and writes a SARIF log, so every issue shows in the Security tab and beside its line on a pull request.</p>
+            <pre><code>- uses: Ashish000011/rack-it-up-2026@main
+  with:
+    files: dist/*.html</code></pre>
+            <p><a href="https://github.com/Ashish000011/rack-it-up-2026/blob/main/docs/github-action.md">Set it up, with code scanning</a></p>
           </article>
           <article>
-            <h3>Open source</h3>
-            <p>The rules, fixes and screen-reader model are plain JavaScript modules with tests. Read them, or add a rule, on <a href="https://github.com/Ashish000011/rack-it-up-2026">GitHub</a>.</p>
-            <p>The colour-contrast and tap-target checks need a real browser, so they run on this website but not on the command line.</p>
+            <h3>AI coding assistants</h3>
+            <p>An MCP server with two tools, <code>check_page</code> and <code>fix_page</code>, so Claude Code, Cursor, VS Code or OxCode can check a KYC page while it writes it.</p>
+            <pre><code>claude mcp add pahunch -- npx -y -p \
+  github:Ashish000011/rack-it-up-2026 pahunch-mcp</code></pre>
+            <p><a href="https://github.com/Ashish000011/rack-it-up-2026/blob/main/docs/mcp.md">Other editors</a></p>
           </article>
+        </div>
+        <p class="note">The rules, fixes and screen-reader model are plain JavaScript modules with tests: read them, or add a rule, on <a href="https://github.com/Ashish000011/rack-it-up-2026">GitHub</a>. The colour-contrast and tap-target checks need a real browser, so they run on this website but not on the command line.</p>
         </div>
       </div>
     </section>
