@@ -1,0 +1,872 @@
+{
+  "summary": {
+    "dataset": "eval/adaption/indian_kyc_journeys.jsonl",
+    "rows": 60,
+    "dropped": 13,
+    "planted": {
+      "total": 45,
+      "found": 40,
+      "blockers": 34,
+      "mapStops": 33
+    },
+    "clean": {
+      "total": 2,
+      "allFinish": 2
+    }
+  },
+  "planted": [
+    {
+      "n": 1,
+      "step": 1,
+      "steps": 3,
+      "barriers": [
+        "captcha-only-image"
+      ],
+      "note": "Copy-the-characters CAPTCHA with no other way (WCAG 3.3.8)",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "lowvision",
+        "motor",
+        "cognitive"
+      ],
+      "rules": [
+        "captcha-no-alternative"
+      ]
+    },
+    {
+      "n": 2,
+      "step": 3,
+      "steps": 4,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 3,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "no-label",
+        "div-button"
+      ],
+      "note": "Labelled \"motor\": radio buttons with no label, and a clickable div",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "label",
+        "clickable-not-keyboard"
+      ]
+    },
+    {
+      "n": 5,
+      "step": 3,
+      "steps": 4,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 8,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "In Hindi: turn your face or blink",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 9,
+      "step": 3,
+      "steps": 4,
+      "barriers": [
+        "icon-button",
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink",
+        "button-name"
+      ]
+    },
+    {
+      "n": 10,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "div-button"
+      ],
+      "note": "Labelled \"face\", but the step's barrier is a clickable span",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "clickable-not-keyboard"
+      ]
+    },
+    {
+      "n": 12,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "short-timeout"
+      ],
+      "note": "\"Time remaining: 45s\" for the OTP, no way to extend",
+      "found": false,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": []
+    },
+    {
+      "n": 13,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "captcha-only-image"
+      ],
+      "note": "Labelled \"face\", but the step's barrier is an image CAPTCHA",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "lowvision",
+        "motor",
+        "cognitive"
+      ],
+      "rules": [
+        "captcha-no-alternative"
+      ]
+    },
+    {
+      "n": 14,
+      "step": 3,
+      "steps": 4,
+      "barriers": [
+        "icon-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "button-name"
+      ]
+    },
+    {
+      "n": 15,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "indic-no-lang"
+      ],
+      "note": "Labelled \"cognitive\": a Hindi warning without lang",
+      "found": true,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": [
+        "indic-lang-missing"
+      ]
+    },
+    {
+      "n": 16,
+      "step": 4,
+      "steps": 4,
+      "barriers": [
+        "captcha-only-image"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "lowvision",
+        "cognitive"
+      ],
+      "rules": [
+        "captcha-no-alternative"
+      ]
+    },
+    {
+      "n": 17,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "thumb-impression"
+      ],
+      "note": "Draw a signature on a canvas, no other way",
+      "found": false,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": []
+    },
+    {
+      "n": 19,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "thumb-impression"
+      ],
+      "note": "Draw a signature on a canvas, no other way",
+      "found": false,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": []
+    },
+    {
+      "n": 20,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "short-timeout"
+      ],
+      "note": "Labelled \"deaf\", but the step's barrier is a 45-second OTP timer",
+      "found": false,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": []
+    },
+    {
+      "n": 22,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "icon-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "button-name"
+      ]
+    },
+    {
+      "n": 23,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 24,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "captcha-only-image"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "lowvision",
+        "cognitive"
+      ],
+      "rules": [
+        "captcha-no-alternative"
+      ]
+    },
+    {
+      "n": 25,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "placeholder-only"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": [
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 26,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "div-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "clickable-not-keyboard"
+      ]
+    },
+    {
+      "n": 27,
+      "step": 3,
+      "steps": 4,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 28,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 29,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "div-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [],
+      "rules": [
+        "clickable-not-keyboard"
+      ]
+    },
+    {
+      "n": 30,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "div-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "clickable-not-keyboard"
+      ]
+    },
+    {
+      "n": 32,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "captcha-only-image"
+      ],
+      "note": "Labelled \"face\", but the step's barrier is an image CAPTCHA",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "lowvision",
+        "cognitive"
+      ],
+      "rules": [
+        "captcha-no-alternative"
+      ]
+    },
+    {
+      "n": 34,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 35,
+      "step": 3,
+      "steps": 4,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 36,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "div-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "clickable-not-keyboard"
+      ]
+    },
+    {
+      "n": 37,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "div-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "clickable-not-keyboard"
+      ]
+    },
+    {
+      "n": 38,
+      "step": 3,
+      "steps": 4,
+      "barriers": [
+        "icon-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "button-name"
+      ]
+    },
+    {
+      "n": 39,
+      "step": 3,
+      "steps": 4,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 41,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "div-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "clickable-not-keyboard"
+      ]
+    },
+    {
+      "n": 42,
+      "step": 3,
+      "steps": 4,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 43,
+      "step": 1,
+      "steps": 3,
+      "barriers": [
+        "placeholder-only"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": [
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 44,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "placeholder-only",
+        "short-timeout"
+      ],
+      "note": "Labelled \"face\": an OTP field labelled only by its placeholder, and a 45-second timer",
+      "found": true,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": [
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 45,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "captcha-only-image"
+      ],
+      "note": "Labelled \"blind\": an image CAPTCHA",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "lowvision",
+        "motor",
+        "cognitive"
+      ],
+      "rules": [
+        "captcha-no-alternative"
+      ]
+    },
+    {
+      "n": 46,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "icon-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "button-name"
+      ]
+    },
+    {
+      "n": 48,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 49,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "icon-button"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "motor"
+      ],
+      "rules": [
+        "button-name"
+      ]
+    },
+    {
+      "n": 50,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "placeholder-only"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": [
+        "placeholder-as-label"
+      ]
+    },
+    {
+      "n": 53,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "face"
+      ],
+      "rules": [
+        "kyc-liveness-blink"
+      ]
+    },
+    {
+      "n": 54,
+      "step": 2,
+      "steps": 3,
+      "barriers": [
+        "blink-liveness"
+      ],
+      "note": "\"Blink your eyes three times to proceed\"",
+      "found": false,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": []
+    },
+    {
+      "n": 55,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "captcha-only-image"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "lowvision",
+        "motor",
+        "cognitive"
+      ],
+      "rules": [
+        "captcha-no-alternative"
+      ]
+    },
+    {
+      "n": 59,
+      "step": 3,
+      "steps": 3,
+      "barriers": [
+        "captcha-only-image"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": true,
+      "stoppedHere": [
+        "blind",
+        "lowvision",
+        "cognitive"
+      ],
+      "rules": [
+        "captcha-no-alternative"
+      ]
+    },
+    {
+      "n": 60,
+      "step": 2,
+      "steps": 4,
+      "barriers": [
+        "short-timeout"
+      ],
+      "note": "",
+      "found": true,
+      "blocker": false,
+      "stoppedHere": [],
+      "rules": [
+        "short-time-limit"
+      ]
+    }
+  ],
+  "clean": [
+    {
+      "n": 7,
+      "steps": 4,
+      "finish": 6,
+      "groups": 6,
+      "ok": true
+    },
+    {
+      "n": 47,
+      "steps": 4,
+      "finish": 6,
+      "groups": 6,
+      "ok": true
+    }
+  ],
+  "dropped": [
+    {
+      "n": 4,
+      "why": "No barrier: step 3 is a labelled select, labelled radio buttons and a button; nothing stops keyboard users"
+    },
+    {
+      "n": 6,
+      "why": "Not clean: step 2's name fields are labelled only by placeholder text"
+    },
+    {
+      "n": 11,
+      "why": "No barrier of the labelled kind: step 4 has no face check, only an e-Sign button whose name differs from its text"
+    },
+    {
+      "n": 18,
+      "why": "No barrier: the page is lang=\"hi\", so its Hindi text is marked"
+    },
+    {
+      "n": 21,
+      "why": "No barrier: step 3 is a labelled range slider, which works from the keyboard"
+    },
+    {
+      "n": 31,
+      "why": "No barrier: step 3's emoji buttons have names (\"Pay with UPI\")"
+    },
+    {
+      "n": 33,
+      "why": "No barrier: step 2's file field has a name and an instruction above it"
+    },
+    {
+      "n": 40,
+      "why": "No barrier: step 2's form is fully labelled"
+    },
+    {
+      "n": 51,
+      "why": "No barrier at step 2: its Hindi text is marked lang=\"hi\"; the missing page language is on every step, not planted"
+    },
+    {
+      "n": 52,
+      "why": "No barrier: step 3 is a review list and a labelled button"
+    },
+    {
+      "n": 56,
+      "why": "Not clean: step 2 gives 45 seconds for the OTP, with no way to get more time"
+    },
+    {
+      "n": 57,
+      "why": "Not clean: the \"हिन्दी\" button on step 1 has no lang=\"hi\""
+    },
+    {
+      "n": 58,
+      "why": "No barrier: both PIN fields are labelled, and the text says it is a 4-digit PIN"
+    }
+  ]
+}
