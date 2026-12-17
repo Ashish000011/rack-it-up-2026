@@ -41,7 +41,13 @@ const SHOTS = [
   {
     // The Hindi form after auto-fix: open the first issue with an AI-written name and show that name.
     name: 'ai-names', hash: '#sample=gov-scholarship+fix', view: desktop, ready: '.ai-made',
-    prep: "const m = document.querySelector('.ai-made'); const card = m.closest('.issue'); const t = card.querySelector('.issue-toggle'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); card.scrollIntoView()",
+    // The image button, picked by its type: the form fields' card comes first on this page.
+    prep: "const m = [...document.querySelectorAll('.ai-made')].find(e => e.parentElement.textContent.includes('type=\"image\"')); const card = m.closest('.issue'); const t = card.querySelector('.issue-toggle'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); card.scrollIntoView()",
+  },
+  {
+    // The same form after auto-fix: the date-of-birth day box, labelled by the AI in Hindi.
+    name: 'ai-field', hash: '#sample=gov-scholarship+fix', view: desktop, ready: '.ai-made',
+    prep: "const m = [...document.querySelectorAll('.ai-made')].find(e => e.parentElement.textContent.includes('dob_d')); const card = m.closest('.issue'); const t = card.querySelector('.issue-toggle'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); m.parentElement.scrollIntoView(); window.scrollBy(0, -24)",
   },
   {
     name: 'listen', hash: '#sample=gov-scholarship+listen', view: desktop, ready: '.transcript',
