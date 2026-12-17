@@ -8,7 +8,8 @@
     "test": "node --test \"test/**/*.test.js\""
   },
   "bin": {
-    "pahunch": "bin/pahunch.js"
+    "pahunch": "bin/pahunch.js",
+    "pahunch-mcp": "bin/pahunch-mcp.js"
   },
   "engines": {
     "node": ">=20"

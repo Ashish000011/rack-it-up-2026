@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Pahunch on the command line: check HTML files or URLs, for use in a terminal or in CI.
-import { appendFile, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, writeFile } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
 import { auditHtml, fixHtml } from '../lib/node.js';
 import { IMPACTS } from '../web/js/engine/audit.js';
 import { WHO } from '../web/js/engine/refs.js';
+import { loadPage } from './load.js';
 import { elementText, toSarif } from './sarif.js';
 import { summaryMarkdown } from './summary.js';
 
@@ -53,15 +54,6 @@ const paint = (code, s) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
 const IMPACT_COLOR = { critical: '31;1', serious: '33;1', moderate: '33', minor: '2' };
 const worstAllowed = opts.failOn === 'none' ? -1 : IMPACTS.indexOf(opts.failOn);
 
-async function load(target) {
-  if (/^https?:\/\//i.test(target)) {
-    const res = await fetch(target, { headers: { 'user-agent': 'Pahunch accessibility checker' } });
-    if (!res.ok) throw new Error(`${target} answered ${res.status}`);
-    return { html: await res.text(), url: res.url || target };
-  }
-  return { html: await readFile(target, 'utf8'), url: undefined };
-}
-
 // The path the SARIF log and the summary show: relative to where Pahunch was run, with forward
 // slashes, so GitHub reads it the same on Windows and on Linux.
 function relativeUri(target) {
@@ -76,7 +68,7 @@ const pages = [];
 for (const target of opts.targets) {
   let page;
   try {
-    page = await load(target);
+    page = await loadPage(target);
   } catch (err) {
     errors++;
     console.error(`${target}: ${err.message}`);
