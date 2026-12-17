@@ -170,8 +170,19 @@
                 <button type="button" data-version="before" aria-pressed="true">Original</button>
                 <button type="button" data-version="after" aria-pressed="false" disabled>After auto-fix</button>
               </div>
+              <label class="see-as">See it as
+                <select id="see-as">
+                  <option value="">Normal vision</option>
+                  <option value="lowvision">Low vision (blurred)</option>
+                  <option value="protanopia">Red-blind (protanopia)</option>
+                  <option value="deuteranopia">Green-blind (deuteranopia)</option>
+                  <option value="tritanopia">Blue-blind (tritanopia)</option>
+                  <option value="achromatopsia">No colour at all</option>
+                </select>
+              </label>
               <span class="frame-note">Page scripts are switched off in this preview.</span>
             </div>
+            <p id="see-note" class="see-note" aria-live="polite" hidden></p>
             <div class="frames">
               <iframe id="frame-before" title="Preview of the original page" sandbox="allow-scripts allow-same-origin"></iframe>
               <iframe id="frame-after" class="offstage" title="Preview of the page after auto-fix" sandbox="allow-scripts allow-same-origin"></iframe>
@@ -281,5 +292,10 @@
       <p>WCAG checks by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Type: <a href="https://github.com/googlefonts/atkinson-hyperlegible-next">Atkinson Hyperlegible Next</a>, made by the Braille Institute for low-vision readers (SIL Open Font License). <a href="https://github.com/Ashish000011/rack-it-up-2026">Source on GitHub</a>.</p>
     </div>
   </footer>
+  <svg class="see-filters" aria-hidden="true" focusable="false" width="0" height="0">
+    <filter id="see-protanopia"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+    <filter id="see-deuteranopia"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+    <filter id="see-tritanopia"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
+  </svg>
 </body>
 </html>

@@ -943,6 +943,29 @@ function setVersion(v) {
   }
 }
 
+/* ---------- See it as: low vision and colour blindness ---------- */
+
+const SEE_AS = {
+  '': '',
+  lowvision: 'Blurred sight, before any zoom. Small, faint text is the first to go: this is who the contrast checks protect.',
+  protanopia: 'Red and green look alike. Red-green colour blindness affects about 1 in 12 men. Anything shown only by colour, like a red error, is lost.',
+  deuteranopia: 'Red and green look alike: the most common kind of colour blindness. A field marked only in red or green carries no message.',
+  tritanopia: 'Blue and yellow look alike. Rare, but it shows whether links and buttons stand out by more than colour.',
+  achromatopsia: 'No colour at all: only differences in lightness are left. Very rare, and the hardest test of colour-only signals.',
+};
+
+function setSeeAs(v) {
+  const frames = $('.frames');
+  const note = $('#see-note');
+  if (!(v in SEE_AS)) v = '';
+  frames.dataset.see = v;
+  note.hidden = !v;
+  note.textContent = SEE_AS[v];
+  const sel = $('#see-as');
+  if (sel.value !== v) sel.value = v;
+  say(v ? `Showing the page as ${sel.selectedOptions[0].textContent.toLowerCase()} would see it. A simulation, so a rough guide only.` : 'Showing the page with normal vision.');
+}
+
 /* ---------- Reports and downloads ---------- */
 
 function download(filename, text, type) {
@@ -1251,6 +1274,7 @@ function wire() {
   });
 
   for (const b of $$('.page-toolbar [data-version]')) b.addEventListener('click', () => setVersion(b.dataset.version));
+  $('#see-as').addEventListener('change', e => setSeeAs(e.target.value));
 
   const tablist = $('.tabs');
   tablist.addEventListener('click', e => {
