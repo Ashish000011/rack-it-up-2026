@@ -11,6 +11,7 @@ import { RULES } from './engine/rules.js';
 import { WHO, lawRefs } from './engine/refs.js';
 import { dominantScript } from './engine/scripts.js';
 import { journeyMap, finishLine } from './engine/journey.js';
+import { complaintLetter } from './engine/letter.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -71,6 +72,7 @@ const ui = {
   urlForm: $('#url-form'),
   urlBtn: $('#url-check'),
   journey: $('#journey'),
+  letter: $('#letter'),
   journeyTitle: $('#journey-title'),
   journeySource: $('#journey-source'),
   journeyBody: $('#journey-body'),
@@ -189,6 +191,8 @@ async function check({ html, label, name = 'page', base = '', fromJourney = fals
   ui.results.setAttribute('aria-busy', 'true');
   ui.source.textContent = label;
   ui.scorecard.innerHTML = '<p>Checking the page…</p>';
+  ui.letter.hidden = true;
+  ui.letter.innerHTML = '';
   ui.issues.innerHTML = '';
   ui.listen.innerHTML = '';
   setVersion('before');
@@ -214,6 +218,7 @@ async function check({ html, label, name = 'page', base = '', fromJourney = fals
   }
   ui.results.removeAttribute('aria-busy');
   renderScorecard();
+  renderLetter();
   renderIssues();
   renderListen();
   selectTab('issues');
@@ -605,6 +610,64 @@ function renderScorecard() {
       <button type="button" class="btn" id="download-report">Download report</button>
       <button type="button" class="btn" id="copy-report">Copy report as Markdown</button>
     </div>`;
+}
+
+/* ---------- Get it fixed: a complaint letter ---------- */
+
+// For someone the page stops: a letter to the company listing what Pahunch found, the Supreme
+// Court judgment, and where they go next if nobody replies. It lives outside the scorecard,
+// so auto-fix doesn't wipe the person's edits.
+const letterOpts = { lang: 'en', reg: 'rbi' };
+
+function letterPage() {
+  return /^https?:\/\//.test(state.base) && !state.base.startsWith(APP_URL) ? state.base : state.label;
+}
+
+function renderLetter() {
+  const r = state.before && state.before.result;
+  if (!r || r.empty || !r.issues.length) {
+    ui.letter.hidden = true;
+    ui.letter.innerHTML = '';
+    return;
+  }
+  const opt = (v, text) => `<option value="${v}"${letterOpts.reg === v ? ' selected' : ''}>${text}</option>`;
+  ui.letter.hidden = false;
+  ui.letter.innerHTML = `
+    <details id="letter-box">
+      <summary><span class="letter-q">${r.blockers ? 'Blocked by this page?' : 'Hard to use this page?'}</span> Write a complaint to get it fixed</summary>
+      <div class="letter-body">
+        <p>Pahunch writes a letter to whoever runs the page: what it found, who it stops, the Supreme Court judgment and where you'll go next if nobody replies. Fill in the parts in [square brackets] and check the list before you send it.</p>
+        <div class="letter-opts">
+          <fieldset>
+            <legend>Language</legend>
+            <label><input type="radio" name="letter-lang" value="en"${letterOpts.lang === 'en' ? ' checked' : ''}> English</label>
+            <label lang="hi"><input type="radio" name="letter-lang" value="hi"${letterOpts.lang === 'hi' ? ' checked' : ''}> हिन्दी</label>
+          </fieldset>
+          <label class="letter-reg">Who runs this page?
+            <select id="letter-reg">
+              ${opt('rbi', 'A bank, NBFC or payment app (RBI)')}
+              ${opt('sebi', 'A broker, mutual fund or other SEBI-regulated firm')}
+              ${opt('gov', 'A government department')}
+            </select>
+          </label>
+        </div>
+        <label for="letter-text" class="letter-label">Your letter</label>
+        <textarea id="letter-text" rows="22" spellcheck="true"></textarea>
+        <div class="actions">
+          <button type="button" class="btn primary" id="letter-copy">Copy the letter</button>
+          <button type="button" class="btn" id="letter-download">Download as a text file</button>
+        </div>
+        <p class="note">Send it to the grievance officer named on the company's website, or through its complaints page, and keep a copy: you'll need it if you go to the regulator. Changing the language or who runs the page writes the letter again.</p>
+      </div>
+    </details>`;
+  fillLetter();
+}
+
+function fillLetter() {
+  const ta = $('#letter-text');
+  if (!ta || !state.before) return;
+  ta.value = complaintLetter({ issues: state.before.result.issues, page: letterPage(), lang: letterOpts.lang, reg: letterOpts.reg }).text;
+  ta.lang = letterOpts.lang;
 }
 
 /* ---------- Issues ---------- */
@@ -1117,6 +1180,25 @@ function wire() {
     } catch {
       // Private browsing: the choice just isn't remembered.
     }
+  });
+
+  ui.letter.addEventListener('change', e => {
+    if (e.target.name === 'letter-lang') letterOpts.lang = e.target.value;
+    else if (e.target.id === 'letter-reg') letterOpts.reg = e.target.value;
+    else return;
+    fillLetter();
+    say(`Letter written again${e.target.name === 'letter-lang' ? (letterOpts.lang === 'hi' ? ' in Hindi' : ' in English') : ''}.`);
+  });
+  ui.letter.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    const ta = $('#letter-text');
+    if (!t || !ta) return;
+    if (t.id === 'letter-copy') {
+      navigator.clipboard.writeText(ta.value).then(
+        () => say('Letter copied. Paste it into an email or the company\'s complaints form.'),
+        () => say('Couldn\'t copy here. Use Download as a text file instead.'),
+      );
+    } else if (t.id === 'letter-download') download(`${state.name}-complaint-${letterOpts.lang}.txt`, ta.value, 'text/plain;charset=utf-8');
   });
 
   ui.scorecard.addEventListener('click', e => {
